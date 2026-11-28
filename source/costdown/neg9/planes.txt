@@ -1,0 +1,11 @@
+inner1 dropped 3 unconnected ground pieces 0.06 mm2
+inner4 dropped 6 unconnected ground pieces 0.07 mm2
+pre-claimed corridor cells 71518
+  unjoined VCC0V6_DDR joined near (10.3, -3.9) rest at [(7.7, -2.5)]
+VDD_CPU {'vias': 24, 'covered': 24, 'pieces': 1, 'area': 306.0, 'unjoined': 0}
+VDD_LOGIC {'vias': 21, 'covered': 21, 'pieces': 1, 'area': 69.1, 'unjoined': 0}
+VDD_GPU {'vias': 18, 'covered': 18, 'pieces': 1, 'area': 49.3, 'unjoined': 0}
+VDD_NPU {'vias': 16, 'covered': 16, 'pieces': 1, 'area': 433.8, 'unjoined': 0}
+VCC_DDR {'vias': 46, 'covered': 46, 'pieces': 1, 'area': 521.2, 'unjoined': 0}
+VCC0V6_DDR {'vias': 34, 'covered': 28, 'pieces': 1, 'area': 205.9, 'unjoined': 1}
+pours 8

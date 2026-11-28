@@ -49,7 +49,7 @@ const CURRENTS = await Bun.file(dir + "/../design/currents.json").json()
 const ampsOf = (n: string): number => CURRENTS.amps[n] ?? 0
 const NO_VIAS = new Set<string>(CURRENTS.no_vias ?? [])
 const widthOf = (n: string) => (ampsOf(n) >= 1 && !isPlane(n) ? W_BIG : !isPlane(n) && (ampsOf(n) > 0 || /^(VCC|VDD)/.test(n)) ? W_PWR : W_SIG)
-const NARROW_K = +(process.env.NARROW_K ?? 3)
+const NARROW_K = +(process.env.NARROW_K ?? 8)
 const SEED = +(process.env.SEED ?? 1), MAXIT = +(process.env.MAXIT ?? 60), VERB = !!process.env.VERB
 let rng = SEED * 2654435761 % 4294967296
 const rand = () => ((rng = (rng * 1664525 + 1013904223) % 4294967296) / 4294967296)
@@ -212,6 +212,7 @@ const padTerm = (p: any): Term => {
 const viaTerm = (v: any): Term => { const c = gy(v.y) * NX + gx(v.x); return { nodes: Int32Array.from(ALL_L.map((l) => l * NN + c)), x: v.x, y: v.y, label: "via" } }
 // fixed copper of a net, as connected groups touching pads: a pad covered by the net's fixed copper is done already
 const fixedNets = new Set<string>([...fixed.traces.map((t: any) => t.net), ...fixed.vias.map((v: any) => v.net)])
+const padCount = new Map<string, number>(); for (const p of padsIn.pads) padCount.set(p.ref, (padCount.get(p.ref) ?? 0) + 1)
 const padsByNet = new Map<string, any[]>()
 for (const p of padsIn.pads) if (p.net) (padsByNet.get(p.net) ?? padsByNet.set(p.net, []).get(p.net)!).push(p)
 const fixedViasByNet = new Map<string, any[]>()
@@ -299,6 +300,13 @@ function clearWideAt(n: Net, l: number, cc: number, lv: number): boolean {
   for (let k = 0; k < extra.length; k += 2) { const ii = i + extra[k], jj = j + extra[k + 1]; if (ii >= 0 && jj >= 0 && ii < NX && jj < NY && a[jj * NX + ii]) return false }
   return true
 }
+// the level a net takes at a cell: what the fixed copper allows, stepped down further where another net's routed
+// copper is in the way of the wider body (narrowing is priced; overlapping another net is a conflict)
+function dynLevel(n: Net, l: number, cc: number): number {
+  let lv = widthLevel(n, l, cc)
+  while (lv < 2 && !clearWideAt(n, l, cc, lv)) lv++
+  return lv
+}
 function corrWideOk(n: Net, cc: number, lv: number): boolean {
   const extra = extraOf(n, lv)
   if (!extra) return true
@@ -311,8 +319,9 @@ function corrWideOk(n: Net, cc: number, lv: number): boolean {
 // design/currents.json): the extra vias sit in a row beside the first at VIA_PITCH, joined on both layers by a link
 // of middle-class width. The row direction with the least cost is taken; where no full row fits, fewer vias are
 // accepted at a price per missing via (MISSING_K via costs), the same way a wide trace may narrow.
-const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 4)
-const viasFor = (n: Net) => (n.plane || !n.amps ? 1 : Math.max(1, Math.ceil(n.amps / (CURRENTS.via_amps ?? 0.6) - 1e-9)))
+const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 10)
+let stubMode = false  // routing a no-current stub of a supply net
+const viasFor = (n: Net) => (n.plane || !n.amps || stubMode ? 1 : Math.max(1, Math.ceil(n.amps / (CURRENTS.via_amps ?? 0.6) - 1e-9)))
 function viaPattern(n: Net, c: number, l: number, l2: number): { cost: number; vias: number[]; link: number[] } {
   const need = viasFor(n) - 1
   let best = { cost: need * 10 * MISSING_K, vias: [] as number[], link: [] as number[] }
@@ -321,19 +330,20 @@ function viaPattern(n: Net, c: number, l: number, l2: number): { cost: number; v
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const vias: number[] = [], link: number[] = []; let cost = 0
     for (let k = 1; k <= need; k++) {
-      let ok = true, segCost = 0; const seg: number[] = []
+      let ok = true; const seg: number[] = []
       for (let s = 1; s <= VP && ok; s++) {
         const ii = i + dx * ((k - 1) * VP + s), jj = j + dy * ((k - 1) * VP + s)
         if (ii < 1 || jj < 1 || ii >= NX - 1 || jj >= NY - 1) { ok = false; break }
         const cc = jj * NX + ii
-        if (blockTW[l][cc] || blockTW[l2][cc] || (hard && (occT[l][cc] || occT[l2][cc]))) { ok = false; break }
-        segCost += pres * (occT[l][cc] + occT[l2][cc]); seg.push(cc)
+        // extra vias never go where another net is: the row is shortened instead (priced below)
+        if (blockTW[l][cc] || blockTW[l2][cc] || occT[l][cc] || occT[l2][cc]) { ok = false; break }
+        seg.push(cc)
       }
       if (!ok) break
       const vc = seg[seg.length - 1]
-      if (blockV[vc] || !(corr[vc] < 0 || corrName[corr[vc]] === n.name) || (hard && occV[vc])) break
+      if (blockV[vc] || !(corr[vc] < 0 || corrName[corr[vc]] === n.name) || occV[vc]) break
       vias.push(vc); for (const cc of seg) link.push(cc)
-      cost += segCost + 10 * (1 + histV[vc]) * (1 + pres * occV[vc])
+      cost += 10 * (1 + histV[vc])
     }
     cost += (need - vias.length) * 10 * MISSING_K
     if (cost < best.cost) best = { cost, vias, link }
@@ -464,7 +474,7 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
       if (ii < bx0 || jj < by0 || ii > bx1 || jj > by1) continue
       const cc = jj * NX + ii, nid = l * NN + cc
       if (blockT[l][cc] && isGoal[nid] !== goalStamp) continue
-      const lv = wide ? widthLevel(n, l, cc) : 0
+      const lv = wide ? dynLevel(n, l, cc) : 0
       if (l === 3 && ((corrT[cc] >= 0 && corrName[corrT[cc]] !== n.name) || (wide && !corrWideOk(n, cc, lv)))) continue
       if (pairNet && neck[cc] && !ownZone[cc] && isGoal[nid] !== goalStamp) continue
       // the two wires may separate only near their own terminals (FOLLOW_T, to escape their balls); NECK_FREE=1 also frees
@@ -483,7 +493,7 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
         room = Math.min(side(oi, oj), side(-oi, -oj))
       }
       const cong = (1 + histT[l][cc]) * ((attractOn && attract[l][cc] ? 0.25 : 1) + pres * (occT[l][cc] + (wideHit ? 1 : 0) + room)) + (wide && occT[l][cc] ? 2 : 0) + (room >= 3 ? 2 : 0)
-      const ng = g + (d < 4 ? 1 : DIAG) * cong * (l >= 4 ? GND_COST : 1) * (1 + NARROW_K * lv / 2)
+      const ng = g + (d < 4 ? 1 : DIAG) * cong * (l >= 4 ? GND_COST : 1) * (stubMode ? 1 : 1 + NARROW_K * lv / 2)
       if (seen[nid] !== stamp || ng < gCost[nid]) { seen[nid] = stamp; gCost[nid] = ng; from[nid] = id; push(ng + h(cc), nid) }
     }
     if (!blockV[c] && corrOk(c) && !n.noVia) for (let l2 = 0; l2 < NL; l2++) {
@@ -531,7 +541,7 @@ function routeNet0(n: Net): boolean {
 function routeNet00(n: Net): boolean {
   lift(n.name, -1)
   const paths: Int32Array[] = [], vias: number[] = []
-  const mk = (p: number[]) => { const a = Int32Array.from(p); if (n.w > W_SIG) (a as any).thin = Uint8Array.from(p, (id) => widthLevel(n, (id / NN) | 0, id % NN)); return a }
+  const mk = (p: number[]) => { const a = Int32Array.from(p); if (n.w > W_SIG) (a as any).thin = Uint8Array.from(p, (id) => dynLevel(n, (id / NN) | 0, id % NN)); return a }
   const collectVias = (p: number[]) => {
     for (let k = 1; k < p.length; k++) {
       const a = p[k - 1], b = p[k]
@@ -556,16 +566,27 @@ function routeNet00(n: Net): boolean {
       paths.push(mk(p)); collectVias(p); vias.push(p[p.length - 1] % NN)
     }
   } else {
-    // join the terminals one by one, nearest first, to the growing tree
-    const left = [...n.terms]
+    // join the terminals one by one, nearest first, to the growing tree. A net with a known current source
+    // (design/currents.json) grows from the source: first the trunk to the other parts' pins, then the two-pad
+    // parts (decoupling capacitors, resistors: no load current) as stubs with a single via and no price on width --
+    // so the load current never has to pass through a capacitor's pad
+    const refOf = (t: Term) => t.label.split(".")[0], passive = (t: Term) => (padCount.get(refOf(t)) ?? 9) <= 2
+    const srcRef = CURRENTS.sources?.[n.name]
+    let left = [...n.terms]
+    if (srcRef && left.some((t) => refOf(t) === srcRef)) left = [...left.filter((t) => refOf(t) === srcRef), ...left.filter((t) => refOf(t) !== srcRef && !passive(t)), ...left.filter((t) => refOf(t) !== srcRef && passive(t))]
+    const phased = !!srcRef
     const tree: number[] = Array.from(left.shift()!.nodes)
     while (left.length) {
       const cx = tree.reduce((s, id) => s + wx((id % NN) % NX), 0) / tree.length, cy = tree.reduce((s, id) => s + wy(((id % NN) / NX) | 0), 0) / tree.length
-      left.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
+      // nearest first, within the phase (trunk pins before stubs)
+      const ph = (t: Term) => (!phased ? 0 : passive(t) && refOf(t) !== srcRef ? 1 : 0)
+      left.sort((a, b) => ph(a) - ph(b) || Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
       const t = left.shift()!
+      stubMode = phased && ph(t) === 1
       const p = search(n, tree, t.nodes, t.x, t.y, false)
+      stubMode = false
       if (!p) { ok = false; continue }
-      paths.push(mk(p)); collectVias(p)
+      paths.push(mk(p)); stubMode = phased && ph(t) === 1; collectVias(p); stubMode = false
       for (const id of p) tree.push(id)
       for (const id of t.nodes) tree.push(id)
     }

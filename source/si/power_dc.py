@@ -65,11 +65,15 @@ def run(cu, planes, pads):
         pts_by_layer = collections.defaultdict(list)
         for k in list(nodes): pts_by_layer[k[2]].append(k)
         Rvia = RHO * 1.6 / (math.pi * 0.15 * 0.018)
+        # a via is one node per layer it is attached on (trace point, pad or island); the barrel between two attached
+        # layers is a resistor, and the via's current is the largest barrel current -- current passing along a
+        # trace over the via stays on its layer and is not counted
+        vl = collections.defaultdict(set)  # via -> attached layers
+        vnode = lambda v, l: nid(("via", v["x"], v["y"], l))
         for v in vs:
-            vn = nid(("via", v["x"], v["y"]))
             for l, ks in pts_by_layer.items():
                 for k in ks:
-                    if math.hypot(k[0] - v["x"], k[1] - v["y"]) < v["d"] / 2 + 1e-3: edges.append((vn, nodes[k], Rvia / 4, "v", (v["x"], v["y"])))
+                    if math.hypot(k[0] - v["x"], k[1] - v["y"]) < v["d"] / 2 + 1e-3: edges.append((vnode(v, l), nodes[k], 1e-4, "j", None)); vl[(v["x"], v["y"])].add(l)
         pn = {}
         for i, p in enumerate(ps):
             pn[i] = nid(("pad", i)); g = padg(p).buffer(0.01)
@@ -87,13 +91,17 @@ def run(cu, planes, pads):
                             if best is None or d < best[0]: best = (d, q(*e, l), w, l)
                 if best: edges.append((pn[i], nodes[best[1]], RHO * max(best[0], 1e-3) / (best[2] * T[best[3]]), "p", None))
             for v in vs:  # a via touching the pad (in the pad, or overlapping its tip) joins it
-                if g.intersects(Point(v["x"], v["y"]).buffer(v["d"] / 2 - 0.02)): edges.append((pn[i], nid(("via", v["x"], v["y"])), Rvia / 4, "v", (v["x"], v["y"])))
+                if g.intersects(Point(v["x"], v["y"]).buffer(v["d"] / 2 - 0.02)): edges.append((pn[i], vnode(v, p["layer"]), 1e-4, "j", None)); vl[(v["x"], v["y"])].add(p["layer"])
         # vias on an island of this net (any inner plane): island node
         for j, isl in enumerate(q2 for q2 in planes if q2["net"] == net):
             poly = Polygon([(a["x"], a["y"]) for a in isl["outer"]], [[(a["x"], a["y"]) for a in h] for h in isl["holes"]]).buffer(0)
             inode = nid(("isl", j))
             for v in vs:
-                if poly.buffer(0.01).contains(Point(v["x"], v["y"])): edges.append((inode, nid(("via", v["x"], v["y"])), 1e-3 + Rvia / 4, "v", (v["x"], v["y"])))
+                if poly.buffer(0.01).contains(Point(v["x"], v["y"])): edges.append((inode, vnode(v, isl["layer"]), 1e-3, "j", None)); vl[(v["x"], v["y"])].add(isl["layer"])
+        for v in vs:
+            ls = sorted(vl[(v["x"], v["y"])], key=lambda l: Z[l])
+            for la, lb in zip(ls, ls[1:]):
+                edges.append((vnode(v, la), vnode(v, lb), RHO * (Z[lb] - Z[la]) / (math.pi * 0.15 * 0.018), "v", (v["x"], v["y"])))
         # points within a trace on the same layer (T-joins) and overlapping endpoints
         for l, ks in pts_by_layer.items():
             grid = collections.defaultdict(list)
@@ -126,7 +134,7 @@ def run(cu, planes, pads):
             if kind == "t":
                 layer, w, L, e0, e1 = info; cap = i_max(w, layer in ("top", "bottom"))
                 if i > cap: worst_t.append((round(i, 2), round(cap, 2), w, layer, round(L, 2), "neck" if L < NECK else "run")); over.append((layer, w, e0, e1, round(float(i), 3)))
-            if kind == "v": via_i[info] += i / 2
+            if kind == "v": via_i[info] = max(via_i[info], i)
         # an unconnected load shows up as a huge voltage: report instead of trusting the currents
         drop = float(V[si].max() - V[li].min())
         far = [f"{ps[i]['ref']}.{ps[i]['names'][0] if ps[i]['names'] else ''}" for i in pn if abs(V[pn[i]] - V[si[0]]) > 0.5] if drop > 0.5 else []
