@@ -49,7 +49,7 @@ const CURRENTS = await Bun.file(dir + "/../design/currents.json").json()
 const ampsOf = (n: string): number => CURRENTS.amps[n] ?? 0
 const NO_VIAS = new Set<string>(CURRENTS.no_vias ?? [])
 const widthOf = (n: string) => (ampsOf(n) >= 1 && !isPlane(n) ? W_BIG : !isPlane(n) && (ampsOf(n) > 0 || /^(VCC|VDD)/.test(n)) ? W_PWR : W_SIG)
-const NARROW_K = +(process.env.NARROW_K ?? 8)
+const NARROW_K = +(process.env.NARROW_K ?? 3)
 const SEED = +(process.env.SEED ?? 1), MAXIT = +(process.env.MAXIT ?? 60), VERB = !!process.env.VERB
 let rng = SEED * 2654435761 % 4294967296
 const rand = () => ((rng = (rng * 1664525 + 1013904223) % 4294967296) / 4294967296)
@@ -319,7 +319,7 @@ function corrWideOk(n: Net, cc: number, lv: number): boolean {
 // design/currents.json): the extra vias sit in a row beside the first at VIA_PITCH, joined on both layers by a link
 // of middle-class width. The row direction with the least cost is taken; where no full row fits, fewer vias are
 // accepted at a price per missing via (MISSING_K via costs), the same way a wide trace may narrow.
-const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 10)
+const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 4)
 let stubMode = false  // routing a no-current stub of a supply net
 const viasFor = (n: Net) => (n.plane || !n.amps || stubMode ? 1 : Math.max(1, Math.ceil(n.amps / (CURRENTS.via_amps ?? 0.6) - 1e-9)))
 function viaPattern(n: Net, c: number, l: number, l2: number): { cost: number; vias: number[]; link: number[] } {
@@ -613,6 +613,13 @@ function conflictsOf(n: Net): number {
     if (n.follows?.path) for (const p of n.follows.path) for (const id of p) histT[(id / NN) | 0][id % NN] += 0.2
   }
   return k
+}
+// WHY="x,y,layer": what limits the trace width at a point (the obstacles within each class's reach)
+if (process.env.WHY) {
+  const [wxs, wys, ln] = process.env.WHY.split(","); const l = LAYERS.indexOf(ln as any), c = gy(+wys) * NX + gx(+wxs)
+  console.log("WHY", wxs, wys, ln, "blockT", blockT[l][c], "blockTW", blockTW[l][c], "blockTB", blockTB[l][c], "occT", occT[l][c], "blockV", blockV[c])
+  for (const o of objs) if (o.layers.includes(l) && o.tb && o.tb.includes(c)) console.log("  in wide reach of", o.net, JSON.stringify(o.shape), o.tw!.includes(c) ? "(also middle)" : "", o.t!.includes(c) ? "(also signal)" : "")
+  process.exit(0)
 }
 // ---------------- single-net debug ----------------
 if (process.env.ONLY) {
@@ -960,7 +967,11 @@ function geometry(n: Net) {
     }
     for (let k = 0; k < p.length; k++) {
       if (k && ((p[k] / NN) | 0) !== ((p[k - 1] / NN) | 0)) flush()
-      else if (k && lvAt(k) !== runLv) { run.push(p[k]); runLv = Math.max(runLv, lvAt(k)); flush() }  // the boundary cell takes the narrower width
+      else if (k && lvAt(k) !== runLv) {
+        // the step between two widths is drawn at the narrower one; each run keeps its own width
+        if (lvAt(k) > runLv) { const last = run[run.length - 1]; flush(); run = [last]; runLv = lvAt(k) }
+        else { run.push(p[k]); flush() }
+      }
       if (!run.length) runLv = lvAt(k)
       else runLv = Math.max(runLv, lvAt(k))
       run.push(p[k])
