@@ -1,0 +1,10 @@
+{
+  "_doc": "Design currents (A) of the supply and switch-node nets: upper estimates from the regulator ratings and the loads. The router sizes traces and via counts from them (route/route.ts), the DC audit checks the result (si/power_dc.py). no_vias: nets that must stay on one layer (buck switch nodes). share: split of a net's current between load parts where it is not even.",
+  "amps": {"VCC5V0_SYS": 2.5, "VCC3V3_SYS": 2.0, "VCC_1V8": 0.8, "VCC_3V3": 0.6, "VCC3V3_PMU": 0.2, "VCCA_1V8": 0.3, "VCCA1V8_PMU": 0.2,
+           "VDDA_0V9": 0.3, "VDDA0V9_PMU": 0.1, "VCCIO_SD": 0.3, "VCC3V3_SD": 0.5, "VCCIO6": 0.1, "VCCIO_ACODEC": 0.1, "VCCA1V8_IMAGE": 0.1,
+           "VDDA0V9_IMAGE": 0.1, "SW1": 2.5, "SW2": 2.0, "SW3": 1.5, "SW4": 1.0, "SW5": 1.5, "SW_CPU": 3.0, "SW_3V3": 2.5,
+           "VDD_CPU": 3.0, "VDD_LOGIC": 2.5, "VDD_GPU": 2.0, "VDD_NPU": 1.0, "VCC_DDR": 1.5},
+  "no_vias": ["SW1", "SW2", "SW3", "SW4", "SW5", "SW_CPU", "SW_3V3"],
+  "via_amps": 0.6,
+  "share": {"VCC5V0_SYS": {"U4": 0.32, "U5": 0.68}}
+}

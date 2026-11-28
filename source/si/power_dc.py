@@ -19,12 +19,7 @@ RHO = 1.72e-5  # ohm mm
 T = {"top": 0.035, "bottom": 0.035, "inner1": 0.017, "inner2": 0.017, "inner3": 0.017, "inner4": 0.017}
 Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
 VIA_WARN, VIA_FAIL, NECK = 0.6, 1.0, 1.0  # NECK: a piece this short between wider copper / pads dissipates milliwatts into them
-CUR = {"VCC5V0_SYS": 2.5, "VCC3V3_SYS": 2.0, "VCC_1V8": 0.8, "VCC_3V3": 0.6, "VCC3V3_PMU": 0.2, "VCCA_1V8": 0.3, "VCCA1V8_PMU": 0.2,
-       "VDDA_0V9": 0.3, "VDDA0V9_PMU": 0.1, "VCCIO_SD": 0.3, "VCC3V3_SD": 0.5, "VCCIO6": 0.1, "VCCIO_ACODEC": 0.1, "VCCA1V8_IMAGE": 0.1,
-       "VDDA0V9_IMAGE": 0.1, "SW1": 2.5, "SW2": 2.0, "SW3": 1.5, "SW4": 1.0, "SW5": 1.5, "SW_CPU": 3.0, "SW_3V3": 2.5,
-       "VDD_CPU": 3.0, "VDD_LOGIC": 2.5, "VDD_GPU": 2.0, "VDD_NPU": 1.0, "VCC_DDR": 1.5}
-# 5 V input: CPU buck 3 A at ~1 V -> ~0.8 A in; 3.3 V buck 2.5 A at 3.3 V -> ~1.7 A in
-SHARE = {"VCC5V0_SYS": {"U4": 0.32, "U5": 0.68}}
+_C = json.load(open(S + "/design/currents.json")); CUR, SHARE = _C["amps"], _C.get("share", {})  # one table for the router and this audit
 def i_max(w, outer):
     a = w / 0.0254 * (1.378 if outer else 0.669)
     return 0.048 * 10 ** 0.44 * a ** 0.725  # IPC-2152: buried traces run no hotter than outer ones, so the external curve for both
@@ -40,6 +35,7 @@ def run(cu, planes, pads):
         else:  # LDO / PMIC rail: the regulator is the U-part pin named like an output; loads are the other ICs' pins
             outp = [p for p in ps if p["ref"].startswith("U") and re.match(r"(LDO|VOUT|OUT|SW|BUCK|VBUCK)", p["names"][0] if p["names"] else "")]
             src = outp[:1] or [p for p in ps if p["ref"] == "U3"][:1]; snk = [p for p in ps if p["ref"].startswith(("U", "J")) and p not in src]
+        snk = [p for p in snk if not re.match(r"FB", p["names"][0] if p["names"] else "")]  # feedback / sense pins draw nothing
         if not src or not snk: res.append({"net": net, "note": "no source/load pins"}); continue
         nodes = {}; edges = []  # (a, b, R, kind, info)
         nid = lambda k: nodes.setdefault(k, len(nodes))

@@ -42,12 +42,14 @@ const HOLES = [[0, 0], [33, 0], [0, -48], [33, -48]], HOLE_R = 1.35
 const PLANE_GND = new Set(["GND"])
 const PLANE_PWR = new Set(["VDD_CPU", "VDD_LOGIC", "VDD_GPU", "VDD_NPU", "VCC_DDR", "VCC0V6_DDR"])
 const isPlane = (n: string) => PLANE_GND.has(n) || PLANE_PWR.has(n)
-// buck switch nodes and the 5 V / 3.3 V input rails carry 1-3 A: widest class; other supplies the middle class
-// BIG_NETS: the nets drawn at W_BIG (default: the two system rails)
-const BIG_NETS = (process.env.BIG_NETS ?? "VCC3V3_SYS,VCC5V0_SYS").split(",")
-// NET_W="NET:0.5,NET2:0.3": a width for one net, over the classes below
-const NET_W = new Map((process.env.NET_W ?? "").split(",").filter(Boolean).map((q) => { const [k, v] = q.split(":"); return [k, +v] as [string, number] }))
-const widthOf = (n: string) => NET_W.has(n) ? NET_W.get(n)! : (BIG_NETS.includes(n) || /^SW(\d|_)/.test(n) ? W_BIG : !isPlane(n) && /^(VCC|VDD)/.test(n) ? W_PWR : W_SIG)
+// net classes from the design currents (design/currents.json): >= 1 A the widest class, any other supply net the
+// middle class, everything else signal width. A wide net is drawn at its class width wherever that fits and steps
+// down (middle class, then signal width) only where it does not, at a price per cell (NARROW_K).
+const CURRENTS = await Bun.file(dir + "/../design/currents.json").json()
+const ampsOf = (n: string): number => CURRENTS.amps[n] ?? 0
+const NO_VIAS = new Set<string>(CURRENTS.no_vias ?? [])
+const widthOf = (n: string) => (ampsOf(n) >= 1 && !isPlane(n) ? W_BIG : !isPlane(n) && (ampsOf(n) > 0 || /^(VCC|VDD)/.test(n)) ? W_PWR : W_SIG)
+const NARROW_K = +(process.env.NARROW_K ?? 3)
 const SEED = +(process.env.SEED ?? 1), MAXIT = +(process.env.MAXIT ?? 60), VERB = !!process.env.VERB
 let rng = SEED * 2654435761 % 4294967296
 const rand = () => ((rng = (rng * 1664525 + 1013904223) % 4294967296) / 4294967296)
@@ -112,19 +114,12 @@ for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
   if (d < EDGE + W_BIG / 2) for (let l = 0; l < NL; l++) blockTB[l][c] += 1000
   if (d < EDGE + VIA_D / 2) blockV[c] += 1000
 }
-// neck-down zones: inside a BGA ball field a power trace narrows to signal width
+// BGA / fine-pitch zones (used by the pair rules; trace width is decided cell by cell, see widthLevel)
 const neck = new Uint8Array(NN), bgaBox = new Map<string, number[]>()
 {
   const bgas = bgaBox
   for (const p of padsIn.pads) if (/^[UJQ]\d/.test(p.ref)) { const b = bgas.get(p.ref) ?? [1e9, 1e9, -1e9, -1e9]; bgas.set(p.ref, [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]) }
-  // NECK_J=pads: a connector (J*) narrows wide traces only within 0.3 mm of its pads, not over its whole footprint
-  const JP = process.env.NECK_J === "pads"
-  const box = (x0: number, y0: number, x1: number, y1: number) => { for (let j = gy(y0); j <= gy(y1); j++) for (let i = gx(x0); i <= gx(x1); i++) if (i >= 0 && j >= 0 && i < NX && j < NY) neck[j * NX + i] = 1 }
-  for (const [ref, b] of bgas) if (!(JP && ref.startsWith("J"))) box(b[0] - 0.6, b[1] - 0.6, b[2] + 0.6, b[3] + 0.6)
-  if (JP) for (const p of padsIn.pads) if (/^J\d/.test(p.ref)) box(p.x - p.w / 2 - 0.3, p.y - p.h / 2 - 0.3, p.x + p.w / 2 + 0.3, p.y + p.h / 2 + 0.3)
-  // NECK_PAD (mm): the wide nets (BIG_NETS) also narrow within that distance of their own small-part pads
-  const NP = +(process.env.NECK_PAD ?? 0)
-  if (NP > 0) for (const p of padsIn.pads) if (!/^[UJQ]\d/.test(p.ref) && BIG_NETS.includes(p.net)) box(p.x - p.w / 2 - NP, p.y - p.h / 2 - NP, p.x + p.w / 2 + NP, p.y + p.h / 2 + NP)
+  for (const [, b] of bgas) for (let j = gy(b[1] - 0.6); j <= gy(b[3] + 0.6); j++) for (let i = gx(b[0] - 0.6); i <= gx(b[2] + 0.6); i++) if (i >= 0 && j >= 0 && i < NX && j < NY) neck[j * NX + i] = 1
 }
 // inner2 belongs to the core-rail islands under the SoC and their feeds from the regulators: no traces there
 // (except in the DDR corner, where the supplied fanout drops some small rails onto inner2)
@@ -164,6 +159,9 @@ if (GND_SIG) {
 // inner2 corridors of the supply islands (planes.py, from a plane-drops-only run): another net's via there would
 // cut the island off from its regulator, so only the rail's own vias may go there (outside the BGA fields)
 const corr = new Int16Array(NN).fill(-1), corrName: string[] = []
+// corrT: the same corridors for traces on inner2, enforced inside the SoC ball field too (a foreign trace along a
+// feed between the balls cuts it just as well; only vias get the exemption below)
+const corrT = new Int16Array(NN).fill(-1)
 // the SoC ball field: there the island feeds are deliberately thin and run between the ball vias, so they are not
 // enforced as corridors; everywhere else (other parts' fine-pitch zones included) they are
 const SOCB = bgaBox.get("U1")!
@@ -172,7 +170,7 @@ if (!process.env.PLANES_ONLY && (await Bun.file(dir + "/corridors.json").exists(
   const cs = await Bun.file(dir + "/corridors.json").json()
   for (const c of cs) {
     const id = corrName.length; corrName.push(c.net)
-    for (const [x, y] of c.cells) { const i = gx(x), j = gy(y); if (i >= 0 && j >= 0 && i < NX && j < NY && !socField(j * NX + i) && corr[j * NX + i] < 0) corr[j * NX + i] = id }
+    for (const [x, y] of c.cells) { const i = gx(x), j = gy(y); if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const q = j * NX + i; if (corrT[q] < 0) corrT[q] = id; if (!socField(q) && corr[q] < 0) corr[q] = id }
   }
   console.log("corridors", cs.length, "cells", corr.reduce((s, v) => s + (v >= 0 ? 1 : 0), 0))
   // INNER2_OPEN: between the SoC and the RK809 the islands keep only their feed corridors (widened by KEEP on each
@@ -203,7 +201,7 @@ function lift(net: string, s: 1 | -1) {
 // ---------------- nets and terminals ----------------
 // A terminal is a set of graph nodes (layer * NN + cell): a pad's cells on its layer, or a via's cell on all layers.
 type Term = { nodes: Int32Array; x: number; y: number; label: string }
-type Net = { name: string; w: number; plane: boolean; inner2?: boolean; fast?: boolean; gnd?: boolean; decoupled?: boolean; partner?: Net; follows?: Net; terms: Term[]; drops: Term[]; path?: Int32Array[]; vias?: number[]; conflicts?: number; order: number }
+type Net = { name: string; w: number; amps?: number; noVia?: boolean; plane: boolean; inner2?: boolean; fast?: boolean; gnd?: boolean; decoupled?: boolean; partner?: Net; follows?: Net; terms: Term[]; drops: Term[]; path?: Int32Array[]; vias?: number[]; conflicts?: number; order: number }
 const padTerm = (p: any): Term => {
   const l = L_OF[p.layer]
   const shape: Shape = p.shape === "circle" ? { kind: "circle", x: p.x, y: p.y, r: p.w / 2 } : { kind: "rect", x: p.x, y: p.y, w: p.w, h: p.h }
@@ -244,7 +242,7 @@ for (const [name, ps] of padsByNet) {
   // islands do not; high-speed nets (HDMI, MIPI, PCIe, USB, eMMC, SD) stay on top / inner3 / bottom
   const fast = /^(HDMI_TX_[CD]|MIPI_|PCIE20_|USB_OTG0_D|EMMC_|CM4_SD_)/.test(name)
   // ground-layer crossings: slow nets up to small-rail width only (wide supply traces would cut the plane too much)
-  if (terms.length >= 2) nets.push({ name, w: widthOf(name), plane: false, inner2: !fast, fast, gnd: GND_SIG && !fast && widthOf(name) <= W_PWR, terms, drops: [], order: rand() })
+  if (terms.length >= 2) nets.push({ name, w: widthOf(name), amps: ampsOf(name), noVia: NO_VIAS.has(name), plane: false, inner2: !fast, fast, gnd: GND_SIG && !fast && widthOf(name) <= W_PWR, terms, drops: [], order: rand() })
 }
 // differential pairs: the negative net follows the positive one at the pair spacing
 {
@@ -270,17 +268,77 @@ function stampDisk(arr: Uint16Array, c: number, offs: number[], s: number) {
   const i = c % NX, j = (c / NX) | 0
   for (let k = 0; k < offs.length; k += 2) { const ii = i + offs[k], jj = j + offs[k + 1]; if (ii >= 0 && jj >= 0 && ii < NX && jj < NY) arr[jj * NX + ii] += s }
 }
+// width level of a net at a cell: 0 = its class width, 1 = middle class, 2 = signal width (what the fixed copper
+// around the cell leaves room for; evaluated with the net's own pads lifted, stored with the path as `thin`)
+function widthLevel(n: Net, l: number, c: number): number {
+  if (n.w <= W_SIG) return 0
+  if (n.w > W_PWR) return blockTB[l][c] ? (blockTW[l][c] ? 2 : 1) : 0
+  return blockTW[l][c] ? 2 : 0
+}
+const levelWidth = (n: Net, lv: number) => (lv === 0 ? n.w : lv === 1 ? Math.min(n.w, W_PWR) : W_SIG)
 function stampNet(n: Net, s: 1 | -1) {
   if (!n.path) return
   const DT = n.w > W_PWR ? D_TTB : n.w > W_SIG ? D_TTW : D_TT, DTV = n.w > W_PWR ? D_BTV : n.w > W_SIG ? D_WTV : D_TV
   const ref = GND_SIG && n.fast
   for (const p of n.path) for (let k = 0; k < p.length; k++) {
     const id = p[k], l = (id / NN) | 0, c = id - l * NN
-    // inside a neck zone a wide trace is drawn at signal width (geometry()), so it keeps signal-width clearance there
-    if (neck[c]) { stampDisk(occT[l], c, D_TT, s); stampDisk(occV, c, D_TV, s) } else { stampDisk(occT[l], c, DT, s); stampDisk(occV, c, DTV, s) }
+    // a cell where the net is drawn narrower keeps the clearance of that width
+    const lv = (p as any).thin ? (p as any).thin[k] : 0
+    if (lv === 2) { stampDisk(occT[l], c, D_TT, s); stampDisk(occV, c, D_TV, s) } else if (lv === 1) { stampDisk(occT[l], c, D_TTW, s); stampDisk(occV, c, D_WTV, s) } else { stampDisk(occT[l], c, DT, s); stampDisk(occV, c, DTV, s) }
     if (ref && (l === 0 || l === 2)) stampDisk(occT[l === 0 ? 4 : 5], c, D_REF, s)
   }
   for (const c of n.vias!) { for (let l = 0; l < NL; l++) stampDisk(occT[l], c, D_TV, s); stampDisk(occV, c, D_VV, s) }
+}
+// A trace wider than signal width at a cell (width level lv) must keep its extra half width clear of the other
+// nets' keep-outs (occT is sized for a signal-width intruder) and, on inner2, of the supply-island corridors.
+function extraOf(n: Net, lv: number): number[] | null { return n.w <= W_SIG || lv === 2 ? null : lv === 1 || n.w <= W_PWR ? D_EXW : D_EXB }
+function clearWideAt(n: Net, l: number, cc: number, lv: number): boolean {
+  const extra = extraOf(n, lv)
+  if (!extra) return true
+  const i = cc % NX, j = (cc / NX) | 0, a = occT[l]
+  for (let k = 0; k < extra.length; k += 2) { const ii = i + extra[k], jj = j + extra[k + 1]; if (ii >= 0 && jj >= 0 && ii < NX && jj < NY && a[jj * NX + ii]) return false }
+  return true
+}
+function corrWideOk(n: Net, cc: number, lv: number): boolean {
+  const extra = extraOf(n, lv)
+  if (!extra) return true
+  const i = cc % NX, j = (cc / NX) | 0
+  for (let k = 0; k < extra.length; k += 2) { const ii = i + extra[k], jj = j + extra[k + 1]; if (ii >= 0 && jj >= 0 && ii < NX && jj < NY) { const q = corrT[jj * NX + ii]; if (q >= 0 && corrName[q] !== n.name) return false } }
+  return true
+}
+// ---------------- vias by current ----------------
+// A layer change of a net that carries current takes as many vias as the current needs (via_amps each, from
+// design/currents.json): the extra vias sit in a row beside the first at VIA_PITCH, joined on both layers by a link
+// of middle-class width. The row direction with the least cost is taken; where no full row fits, fewer vias are
+// accepted at a price per missing via (MISSING_K via costs), the same way a wide trace may narrow.
+const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 4)
+const viasFor = (n: Net) => (n.plane || !n.amps ? 1 : Math.max(1, Math.ceil(n.amps / (CURRENTS.via_amps ?? 0.6) - 1e-9)))
+function viaPattern(n: Net, c: number, l: number, l2: number): { cost: number; vias: number[]; link: number[] } {
+  const need = viasFor(n) - 1
+  let best = { cost: need * 10 * MISSING_K, vias: [] as number[], link: [] as number[] }
+  if (!need) return { cost: 0, vias: [], link: [] }
+  const i = c % NX, j = (c / NX) | 0
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const vias: number[] = [], link: number[] = []; let cost = 0
+    for (let k = 1; k <= need; k++) {
+      let ok = true, segCost = 0; const seg: number[] = []
+      for (let s = 1; s <= VP && ok; s++) {
+        const ii = i + dx * ((k - 1) * VP + s), jj = j + dy * ((k - 1) * VP + s)
+        if (ii < 1 || jj < 1 || ii >= NX - 1 || jj >= NY - 1) { ok = false; break }
+        const cc = jj * NX + ii
+        if (blockTW[l][cc] || blockTW[l2][cc] || (hard && (occT[l][cc] || occT[l2][cc]))) { ok = false; break }
+        segCost += pres * (occT[l][cc] + occT[l2][cc]); seg.push(cc)
+      }
+      if (!ok) break
+      const vc = seg[seg.length - 1]
+      if (blockV[vc] || !(corr[vc] < 0 || corrName[corr[vc]] === n.name) || (hard && occV[vc])) break
+      vias.push(vc); for (const cc of seg) link.push(cc)
+      cost += segCost + 10 * (1 + histV[vc]) * (1 + pres * occV[vc])
+    }
+    cost += (need - vias.length) * 10 * MISSING_K
+    if (cost < best.cost) best = { cost, vias, link }
+  }
+  return best
 }
 // ---------------- search ----------------
 const gCost = new Float32Array(NL * NN), from = new Int32Array(NL * NN), seen = new Uint32Array(NL * NN)
@@ -384,16 +442,10 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
   stamp++; goalStamp++
   heapK.length = 0; heapV.length = 0
   if (goals) for (const g of goals) isGoal[g] = goalStamp
-  const wide = n.w > W_SIG, bT = n.w > W_PWR ? blockTB : wide ? blockTW : blockT, leadPair = !!n.partner
+  const wide = n.w > W_SIG, leadPair = !!n.partner, multiVia = viasFor(n) > 1
   // other nets' keep-outs in occT are sized for a 0.1 mm trace; a wider trace must also keep its extra half-width
   // clear of them, or it lands inside a thin neighbour's clearance (hard mode treats that as an obstacle)
-  const extra = wide ? (n.w > W_PWR ? D_EXB : D_EXW) : null
-  const clearWide = (l: number, cc: number) => {
-    if (!extra || neck[cc]) return true
-    const i = cc % NX, j = (cc / NX) | 0, a = occT[l]
-    for (let k = 0; k < extra.length; k += 2) { const ii = i + extra[k], jj = j + extra[k + 1]; if (ii >= 0 && jj >= 0 && ii < NX && jj < NY && a[jj * NX + ii]) return false }
-    return true
-  }
+  const clearWide = (l: number, cc: number, lv: number) => clearWideAt(n, l, cc, lv)
   const h = (c: number) => goalVia ? 0 : Math.hypot(wx(c % NX) - gx0, wy((c / NX) | 0) - gy0) / P * HW
   for (const s of sources) { gCost[s] = 0; from[s] = -1; seen[s] = stamp; push(h(s % NN), s) }
   let expanded = 0
@@ -411,14 +463,15 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
       const ii = i + di, jj = j + dj
       if (ii < bx0 || jj < by0 || ii > bx1 || jj > by1) continue
       const cc = jj * NX + ii, nid = l * NN + cc
-      if ((neck[cc] ? blockT : bT)[l][cc] && isGoal[nid] !== goalStamp) continue
-      if (l === 3 && !corrOk(cc)) continue
+      if (blockT[l][cc] && isGoal[nid] !== goalStamp) continue
+      const lv = wide ? widthLevel(n, l, cc) : 0
+      if (l === 3 && ((corrT[cc] >= 0 && corrName[corrT[cc]] !== n.name) || (wide && !corrWideOk(n, cc, lv)))) continue
       if (pairNet && neck[cc] && !ownZone[cc] && isGoal[nid] !== goalStamp) continue
       // the two wires may separate only near their own terminals (FOLLOW_T, to escape their balls); NECK_FREE=1 also frees
       // the whole BGA / fine-pitch zones (that let pairs wander apart for millimetres under the SoC)
       if (followOn && ((!followM[l][cc] && !(NECK_FREE && neck[cc])) || leadKO[l][cc]) && isGoal[nid] !== goalStamp) continue
       // a wide trace also needs its extra half width clear of other nets: an obstacle in strict mode, priced otherwise
-      const wideHit = extra !== null && !clearWide(l, cc)
+      const wideHit = wide && !clearWide(l, cc, lv)
       if (hard && (occT[l][cc] || wideHit) && isGoal[nid] !== goalStamp) continue
       // the pair attraction discounts only the distance, never the price of another net's space
       // a pair's lead also pays for the room its follower needs beside it (the cheaper of the two sides, at the pair
@@ -430,18 +483,19 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
         room = Math.min(side(oi, oj), side(-oi, -oj))
       }
       const cong = (1 + histT[l][cc]) * ((attractOn && attract[l][cc] ? 0.25 : 1) + pres * (occT[l][cc] + (wideHit ? 1 : 0) + room)) + (wide && occT[l][cc] ? 2 : 0) + (room >= 3 ? 2 : 0)
-      const ng = g + (d < 4 ? 1 : DIAG) * cong * (l >= 4 ? GND_COST : 1)
+      const ng = g + (d < 4 ? 1 : DIAG) * cong * (l >= 4 ? GND_COST : 1) * (1 + NARROW_K * lv / 2)
       if (seen[nid] !== stamp || ng < gCost[nid]) { seen[nid] = stamp; gCost[nid] = ng; from[nid] = id; push(ng + h(cc), nid) }
     }
-    if (!blockV[c] && corrOk(c)) for (let l2 = 0; l2 < NL; l2++) {
+    if (!blockV[c] && corrOk(c) && !n.noVia) for (let l2 = 0; l2 < NL; l2++) {
       if (l2 === l || (l2 === 3 && !n.inner2) || (l2 >= 4 && !n.gnd)) continue
       if (followOn && ((!followM[l2][c] && !(NECK_FREE && neck[c])) || leadKOV[c] || leadKO[l2][c])) continue
       // the follower changes layer only beside one of the lead's vias, so P and N get the same vias (PAIR_VIA=0: off)
       if (followOn && PAIR_VIA && !pairViaOK[c]) continue
       if (hard && occV[c]) continue
       const nid = l2 * NN + c
-      if ((neck[c] ? blockT : bT)[l2][c] && isGoal[nid] !== goalStamp) continue
-      const ng = g + VIA_COST * (1 + histV[c]) * ((attractOn && attractV[c] ? 0.3 : 1) + pres * occV[c])
+      if (blockT[l2][c] && isGoal[nid] !== goalStamp) continue
+      if (l2 === 3 && wide && !corrWideOk(n, c, widthLevel(n, 3, c))) continue
+      const ng = g + VIA_COST * (1 + histV[c]) * ((attractOn && attractV[c] ? 0.3 : 1) + pres * occV[c]) + (multiVia ? viaPattern(n, c, l, l2).cost : 0)
       if (seen[nid] !== stamp || ng < gCost[nid]) { seen[nid] = stamp; gCost[nid] = ng; from[nid] = id; push(ng + h(c), nid) }
     }
   }
@@ -477,13 +531,29 @@ function routeNet0(n: Net): boolean {
 function routeNet00(n: Net): boolean {
   lift(n.name, -1)
   const paths: Int32Array[] = [], vias: number[] = []
-  const collectVias = (p: number[]) => { for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k]; if ((a % NN) === (b % NN) && a !== b) vias.push(a % NN) } }
+  const mk = (p: number[]) => { const a = Int32Array.from(p); if (n.w > W_SIG) (a as any).thin = Uint8Array.from(p, (id) => widthLevel(n, (id / NN) | 0, id % NN)); return a }
+  const collectVias = (p: number[]) => {
+    for (let k = 1; k < p.length; k++) {
+      const a = p[k - 1], b = p[k]
+      if ((a % NN) !== (b % NN) || a === b) continue
+      const c = a % NN; vias.push(c)
+      if (viasFor(n) > 1) {  // the row of extra vias for the net's current, and its link on both layers
+        const la = (a / NN) | 0, lb = (b / NN) | 0, pat = viaPattern(n, c, la, lb)
+        for (const v of pat.vias) vias.push(v)
+        if (pat.link.length) for (const L of [la, lb]) {
+          const arr = Int32Array.from([L * NN + c, ...pat.link.map((cc) => L * NN + cc)]);
+          const th = new Uint8Array(arr.length).fill(n.w > W_PWR ? 1 : 0); if (blockTW[L][c]) th[0] = 2  // at the first via the link is as wide as the room there allows
+          ;(arr as any).thin = th; paths.push(arr)
+        }
+      }
+    }
+  }
   let ok = true
   if (n.plane) {
     for (const t of n.drops) {
       const p = search(n, Array.from(t.nodes), null, t.x, t.y, true)
       if (!p) { ok = false; if (VERB) console.log("    drop failed", n.name, t.label, t.x.toFixed(2), t.y.toFixed(2)); continue }
-      paths.push(Int32Array.from(p)); collectVias(p); vias.push(p[p.length - 1] % NN)
+      paths.push(mk(p)); collectVias(p); vias.push(p[p.length - 1] % NN)
     }
   } else {
     // join the terminals one by one, nearest first, to the growing tree
@@ -495,7 +565,7 @@ function routeNet00(n: Net): boolean {
       const t = left.shift()!
       const p = search(n, tree, t.nodes, t.x, t.y, false)
       if (!p) { ok = false; continue }
-      paths.push(Int32Array.from(p)); collectVias(p)
+      paths.push(mk(p)); collectVias(p)
       for (const id of p) tree.push(id)
       for (const id of t.nodes) tree.push(id)
     }
@@ -509,7 +579,11 @@ function conflictsOf(n: Net): number {
   if (!n.path) return 1e9
   stampNet(n, -1)
   let k = 0
-  for (const p of n.path) for (const id of p) { const l = (id / NN) | 0, c = id - l * NN; if (occT[l][c]) { k++; histT[l][c] += 0.4 } }
+  for (const p of n.path) for (let q = 0; q < p.length; q++) {
+    const id = p[q], l = (id / NN) | 0, c = id - l * NN
+    // the centre line inside another net's keep-out, or (a wide trace) its body within clearance of another net
+    if (occT[l][c] || (n.w > W_SIG && !clearWideAt(n, l, c, (p as any).thin ? (p as any).thin[q] : 0))) { k++; histT[l][c] += 0.4 }
+  }
   for (const c of n.vias!) if (occV[c]) { k++; histV[c] += 0.4 }
   stampNet(n, 1)
   if (n.decoupled) {
@@ -855,17 +929,19 @@ for (let it = 0; it < MAXIT; it++) {
 function geometry(n: Net) {
   const segs: any[] = [], vs = (n.vias ?? []).map((c) => ({ x: +wx(c % NX).toFixed(4), y: +wy((c / NX) | 0).toFixed(4), d: VIA_D, hole: VIA_H, net: n.name }))
   for (const p of n.path ?? []) {
-    let run: number[] = []
+    let run: number[] = [], runLv = 0
+    const lvAt = (k: number) => ((p as any).thin ? (p as any).thin[k] : 0)
     const flush = () => {
       if (run.length < 2) { run = []; return }
       const l = (run[0] / NN) | 0, pts = run.map((id) => ({ x: +wx((id % NN) % NX).toFixed(4), y: +wy(((id % NN) / NX) | 0).toFixed(4) }))
       const simp = pts.filter((q, k) => k === 0 || k === pts.length - 1 || (pts[k + 1].x - q.x) * (q.y - pts[k - 1].y) !== (pts[k + 1].y - q.y) * (q.x - pts[k - 1].x))
-      const narrow = n.w > W_SIG && run.some((id) => neck[id % NN])
-      segs.push({ layer: LAYERS[l], pts: simp, w: narrow ? W_SIG : n.w, net: n.name }); run = []
+      segs.push({ layer: LAYERS[l], pts: simp, w: levelWidth(n, runLv), net: n.name }); run = []
     }
     for (let k = 0; k < p.length; k++) {
       if (k && ((p[k] / NN) | 0) !== ((p[k - 1] / NN) | 0)) flush()
-      else if (k && n.w > W_SIG && neck[p[k] % NN] !== neck[p[k - 1] % NN]) { run.push(p[k]); flush() }
+      else if (k && lvAt(k) !== runLv) { run.push(p[k]); runLv = Math.max(runLv, lvAt(k)); flush() }  // the boundary cell takes the narrower width
+      if (!run.length) runLv = lvAt(k)
+      else runLv = Math.max(runLv, lvAt(k))
       run.push(p[k])
     }
     flush()
