@@ -21,9 +21,11 @@ for n in set(rt['nets'])|{t['net'] for t in T}: rt['nets'][n]={'segs':[dict(t) f
 json.dump(rt,open(F+'/routes.json','w')); print('traces',len(T),'vias',len(V))
 PY
 (cd route && COPPER=../$F/copper.json ROUTES=../$F/routes.json python3 fatten_power.py > ../$F/fat.txt; head -1 ../$F/fat.txt
+ export EXTRA_RAILS=VCC3V3_SYS   # the 3.3 V system rail also gets an inner2 island (in parallel with its traces)
  COPPER=../$F/copper.json PLANES_OUT=../$F/planes.json python3 planes.py > ../$F/planes.txt 2>&1
+ COPPER=../$F/copper.json PLANES=../$F/planes.json python3 strap.py | tee ../$F/strap.txt
  COPPER=../$F/copper.json PLANES=../$F/planes.json python3 via_parallel.py | tee ../$F/via_parallel.txt
- COPPER=../$F/copper.json PLANES_OUT=../$F/planes.json python3 planes.py > ../$F/planes.txt 2>&1)
+ COPPER=../$F/copper.json PLANES_OUT=../$F/planes.json python3 planes.py > ../$F/planes.txt 2>&1; grep -E "^V" ../$F/planes.txt | cut -c1-100)
 python3 - "$F" <<'PY'
 import json,sys
 F=sys.argv[1]; cu=json.load(open(F+'/copper.json')); rt=json.load(open(F+'/routes.json'))

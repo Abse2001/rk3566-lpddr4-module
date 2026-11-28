@@ -1,0 +1,29 @@
+traces 1999 vias 1294
+widened 2103 segments, 1 of them moved to a wider parallel lane
+round 0: 17 vias added
+round 1: 4 vias added
+round 2: 1 vias added
+round 3: 1 vias added
+  VCC5V0_SYS: still 2 vias over 0.6 A (max 0.99 A)
+  VCC3V3_SYS: still 6 vias over 0.6 A (max 1.8 A)
+  VCC_1V8: still 6 vias over 0.6 A (max 0.8 A)
+total added 23
+check exit 0
+Reference planes: 0 slow traces under fast traces []
+DRC: 0 clearance violations (< 0.1 mm), 0 copper too close to edge/holes, 0 pours near edge, 0 via-hole spacing issues, 0 pad pairs < 0.15 mm
+Connectivity: 236/236 nets complete
+Differential pairs: 0 over the P/N skew limit (ps, calibrated via delay), 8 with unequal P/N via counts -- WARNING: prefer the same number of vias on P and N
+FAIL VCC5V0_SYS     2.5A viaMax 0.99 >0.6:2 >1.0:0 runs [(2.5, 0.57, 0.14, 'top', 2.25, 'run'), (0.8, 0.34, 0.14, 'inner3', 1.55, 'run')] necks 120 drop 139mV []
+      hot vias [(-1.85, -33.95, 0.99), (25.9, -35.35, 0.63)]
+FAIL VCC3V3_SYS     2.0A viaMax 1.80 >0.6:6 >1.0:3 runs [(1.0, 0.57, 0.14, 'bottom', 2.05, 'run'), (2.0, 1.53, 0.54, 'bottom', 1.55, 'run')] necks 108 drop 84mV []
+      hot vias [(11.85, -36.8, 1.8), (14.3, -34.45, 1.4), (11.6, -36.1, 1.4), (16.75, -34.15, 1.0), (14.65, -34.1, 0.7), (6.8, -42.1, 0.69)]
+FAIL VCC_1V8        0.8A viaMax 0.80 >0.6:6 >1.0:0 runs [(0.71, 0.27, 0.1, 'inner2', 1.35, 'run'), (0.71, 0.27, 0.1, 'inner2', 2.5, 'run')] necks 185 drop 181mV []
+      hot vias [(18.75, -37.85, 0.8), (9.3, -28.05, 0.71), (11.3, -33.75, 0.71), (18.4, -37.85, 0.71), (21.1, -39.25, 0.67), (13.2, -17, 0.62)]
+WARN VCC_3V3        0.6A viaMax 0.60 >0.6:0 >1.0:0 runs [] necks 92 drop 101mV []
+WARN VDDA_0V9       0.3A viaMax 0.30 >0.6:0 >1.0:0 runs [] necks 1 drop 26mV []
+WARN SW1            2.5A viaMax 0.00 >0.6:0 >1.0:0 runs [] necks 13 drop 5mV []
+WARN SW2            2.0A viaMax 0.00 >0.6:0 >1.0:0 runs [] necks 8 drop 3mV []
+WARN SW3            1.5A viaMax 0.00 >0.6:0 >1.0:0 runs [] necks 2 drop 3mV []
+WARN SW5            1.5A viaMax 0.00 >0.6:0 >1.0:0 runs [] necks 5 drop 2mV []
+WARN SW_CPU         3.0A viaMax 0.00 >0.6:0 >1.0:0 runs [(3.0, 2.8, 1.24, 'top', 1.22, 'run')] necks 4 drop 2mV []
+WARN SW_3V3         2.5A viaMax 0.00 >0.6:0 >1.0:0 runs [(2.5, 2.43, 1.02, 'top', 1.55, 'run')] necks 12 drop 6mV []

@@ -48,8 +48,9 @@ def run(cu, planes, pads):
         vs = list({(round(v["x"], 3), round(v["y"], 3)): v for v in cu["vias"] if v["net"] == net}.values())
         # trace pieces, each split where another piece's end point lands on it (T-joins)
         segs = [(t["layer"], t["w"], (a["x"], a["y"]), (b["x"], b["y"])) for t in ts for a, b in zip(t["pts"], t["pts"][1:])]
-        ends = collections.defaultdict(set)
-        for l, w, a, b in segs: ends[l].add(q(*a, l)); ends[l].add(q(*b, l))
+        ends = collections.defaultdict(set); endw = {}  # end point -> widest piece ending there
+        for l, w, a, b in segs:
+            for e in (a, b): ends[l].add(q(*e, l)); endw[q(*e, l)] = max(endw.get(q(*e, l), 0), w)
         for v in vs:  # a via sitting in the middle of a piece splits it too
             for l in {s_[0] for s_ in segs}: ends[l].add(q(v["x"], v["y"], l))
         for l, w, a, b in segs:
@@ -57,13 +58,13 @@ def run(cu, planes, pads):
             if L > 1e-6:
                 for k in ends[l]:
                     u = ((k[0] - a[0]) * (b[0] - a[0]) + (k[1] - a[1]) * (b[1] - a[1])) / L ** 2
-                    if 1e-6 < u < 1 - 1e-6 and math.hypot(a[0] + u * (b[0] - a[0]) - k[0], a[1] + u * (b[1] - a[1]) - k[1]) < w / 2: cuts.append(u)
+                    if 1e-6 < u < 1 - 1e-6 and math.hypot(a[0] + u * (b[0] - a[0]) - k[0], a[1] + u * (b[1] - a[1]) - k[1]) < w / 2 + max(endw.get(k, 0) / 2 - 0.02, 0): cuts.append(u)  # the two coppers overlap
             cuts = sorted(set(cuts)); pt = lambda u: (a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))
             for u0, u1 in zip(cuts, cuts[1:]):
                 p0, p1 = pt(u0), pt(u1); Lp = (u1 - u0) * L
                 k0 = q(*a, l) if u0 == 0 else min(ends[l], key=lambda k: math.hypot(k[0] - p0[0], k[1] - p0[1]))
                 k1 = q(*b, l) if u1 == 1 else min(ends[l], key=lambda k: math.hypot(k[0] - p1[0], k[1] - p1[1]))
-                edges.append((nid(k0), nid(k1), RHO * max(Lp, 1e-3) / (w * T[l]), "t", (l, w, Lp)))
+                edges.append((nid(k0), nid(k1), RHO * max(Lp, 1e-3) / (w * T[l]), "t", (l, w, Lp, k0[:2], k1[:2])))
         # trace points that land on a via, on a pad or on another trace's point join them
         pts_by_layer = collections.defaultdict(list)
         for k in list(nodes): pts_by_layer[k[2]].append(k)
@@ -123,12 +124,12 @@ def run(cu, planes, pads):
         Gd = Gd + sp_eye(len(keep)) * 1e-9  # floating copper pieces (a stub of another branch) stay solvable
         V = np.zeros(N); V[keep] = spsolve(Gd.tocsc(), I[keep])
         # current per trace piece and per via (sum of its pad/trace/island links, halved: in = out)
-        worst_t = []; via_i = collections.defaultdict(float)
+        worst_t = []; over = []; via_i = collections.defaultdict(float)
         for a, b, R, kind, info in edges:
             i = abs(V[a] - V[b]) / R
             if kind == "t":
-                layer, w, L = info; cap = i_max(w, layer in ("top", "bottom"))
-                if i > cap: worst_t.append((round(i, 2), round(cap, 2), w, layer, round(L, 2), "neck" if L < NECK else "run"))
+                layer, w, L, e0, e1 = info; cap = i_max(w, layer in ("top", "bottom"))
+                if i > cap: worst_t.append((round(i, 2), round(cap, 2), w, layer, round(L, 2), "neck" if L < NECK else "run")); over.append((layer, w, e0, e1, round(float(i), 3)))
             if kind == "v": via_i[info] += i / 2
         # an unconnected load shows up as a huge voltage: report instead of trusting the currents
         drop = float(V[si].max() - V[li].min())
@@ -139,11 +140,11 @@ def run(cu, planes, pads):
         r = {"net": net, "amps": amps, "vias": len(vs), "via_max_A": round(vmax, 2), "vias_over_warn": sum(1 for x in via_i.values() if x > VIA_WARN),
              "vias_over_fail": sum(1 for x in via_i.values() if x > VIA_FAIL), "runs_over": runs[:3], "necks_over": len(necks),
              "drop_mV": round(drop * 1000, 1), "sw_vias": len(vs) if sw else 0, "not_joined": far[:8],
-             "via_currents": [(k[0], k[1], round(float(x), 3)) for k, x in via_i.items()]}
+             "over_pieces": over, "via_currents": [(k[0], k[1], round(float(x), 3)) for k, x in via_i.items()]}
         r["level"] = "FAIL" if (r["vias_over_fail"] or any(x[0] > 1.6 * x[1] for x in runs) or r["sw_vias"] or drop > 0.5) else ("WARN" if (r["vias_over_warn"] or runs or necks) else "PASS")
         res.append(r)
     return res
 if __name__ == "__main__":
     cu = json.load(open(os.environ.get("COPPER", S + "/route/final/copper.json"))); pl = json.load(open(os.environ.get("PLANES", S + "/route/final/planes.json")))
     for r in run(cu, pl, json.load(open(S + "/design/pads.json"))["pads"]):
-        r.pop("via_currents", None); print(r)
+        r.pop("via_currents", None); r.pop("over_pieces", None); print(r)

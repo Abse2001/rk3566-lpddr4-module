@@ -101,7 +101,7 @@ report("R3_group_timing", "FAIL" if bad3 else "PASS", "; ".join(f"{k}: worst {v[
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import power_dc
 r4 = power_dc.run(cu, pl, pads)
 for r in r4:
-    r.pop("via_currents", None)
+    r.pop("via_currents", None); r.pop("over_pieces", None)
     for k, v in list(r.items()):
         if hasattr(v, "item"): r[k] = v.item()
     r["runs_over"] = [[float(x) if hasattr(x, "item") else x for x in rr] for rr in r.get("runs_over", [])]

@@ -12,15 +12,16 @@ CP, RP = os.environ["COPPER"], os.environ["ROUTES"]
 cu, rt = json.load(open(CP)), json.load(open(RP))
 P = json.load(open(D + "/../design/pads.json")); pads, fvias = P["pads"], P["footprintVias"]
 GAP, STEP = 0.1, 0.02
+SLIDE, SLIDE_MIN, slid = float(os.environ.get("SLIDE", 0.8)), 1.0, 0
 import re
 FAST = re.compile(r"^(HDMI_TX_[CD]|MIPI_|PCIE20_|USB_OTG0_D|EMMC_|CM4_SD_|DDR_)")
-REF_OF = {"inner1": ("top",), "inner4": ("bottom", "inner3"), "inner2": ("inner3",)}  # layer -> layers whose fast traces it references
+REF_OF = {"inner1": ("top",), "inner4": ("bottom", "inner3")}  # ground layer -> layers whose fast traces it references. inner2 is the supply layer: a supply trace already there cuts its island whatever its width, so widening it adds no gap under a fast trace
 CUR = {"VCC5V0_SYS": 2.5, "VCC3V3_SYS": 2.0, "VCC_1V8": 0.8, "VCC_3V3": 0.6, "VCC3V3_PMU": 0.2, "VCCA_1V8": 0.3, "VCCA1V8_PMU": 0.2,
        "VDDA_0V9": 0.3, "VDDA0V9_PMU": 0.1, "VCCIO_SD": 0.3, "VCC3V3_SD": 0.5, "VCCIO6": 0.1, "VCCIO_ACODEC": 0.1, "VCCA1V8_IMAGE": 0.1,
        "VDDA0V9_IMAGE": 0.1, "SW1": 2.5, "SW2": 2.0, "SW3": 1.5, "SW4": 1.0, "SW5": 1.5, "SW_CPU": 3.0, "SW_3V3": 2.5}
 def i_max(w, outer):
     a = w / 0.0254 * (1.378 if outer else 0.669)
-    return (0.048 if outer else 0.024) * 10 ** 0.44 * a ** 0.725
+    return 0.048 * 10 ** 0.44 * a ** 0.725  # external curve for inner layers too (IPC-2152), as si/power_dc.py
 def w_need(amps, outer):
     w = 0.1
     while i_max(w, outer) < amps and w < 3: w += 0.02
@@ -30,8 +31,12 @@ plane_geo = []
 if os.environ.get("PLANES") and os.path.exists(os.environ["PLANES"]):
     for q in json.load(open(os.environ["PLANES"])):
         plane_geo.append((q["layer"], q["net"], Polygon([(a["x"], a["y"]) for a in q["outer"]], [[(a["x"], a["y"]) for a in h] for h in q["holes"]]).buffer(0)))
+B = P["board"]; EDGE = 0.3 - GAP  # copper stays 0.3 mm from the board edge and the mounting holes (GAP is added by the test)
+edge_geo = [box(B["x0"] - 5, B["y0"] - 5, B["x0"] + EDGE, B["y1"] + 5), box(B["x1"] - EDGE, B["y0"] - 5, B["x1"] + 5, B["y1"] + 5),
+            box(B["x0"] - 5, B["y0"] - 5, B["x1"] + 5, B["y0"] + EDGE), box(B["x0"] - 5, B["y1"] - EDGE, B["x1"] + 5, B["y1"] + 5)]
+edge_geo += [Point(h).buffer(1.35 + EDGE) for h in ((0, 0), (33, 0), (0, -48), (33, -48))]
 def obstacles(layer, net):
-    g = [padg(p) for p in pads if p["layer"] == layer and p["net"] != net]
+    g = [padg(p) for p in pads if p["layer"] == layer and p["net"] != net] + edge_geo
     g += [LineString([(q["x"], q["y"]) for q in t["pts"]]).buffer(t["w"] / 2) for t in cu["traces"] if t["layer"] == layer and t["net"] != net and len(t["pts"]) > 1]
     g += [Point(v["x"], v["y"]).buffer(v["d"] / 2) for v in cu["vias"] + [dict(v, net="GND") for v in fvias] if v["net"] != net]
     # the return path of fast traces on the next layer (check.py / rules_check R1): no widening into w/2 + 3h around
@@ -60,6 +65,22 @@ for t in cu["traces"]:
         while w + STEP <= target + 1e-9:
             if u is not None and seg.buffer((w + STEP) / 2, cap_style=1).difference(seg.buffer(t["w"] / 2, cap_style=1)).distance(u) < GAP - 1e-6: break
             w = round(w + STEP, 3)
+        if w < target - 1e-9 and seg.length >= SLIDE_MIN and u is not None and SLIDE:
+            # slide: the same piece on a parallel lane up to SLIDE mm to either side, where it can be wider; two short
+            # jogs (same width) join it to the old end points. Taken only if it is at least 0.1 mm wider than in place.
+            (ax, ay), (bx, by) = seg.coords; nx, ny = -(by - ay) / seg.length, (bx - ax) / seg.length; best = None
+            wide = unary_union(near + [gs[i] for i in tree.query(seg.buffer(SLIDE + target / 2 + GAP + 0.01))] + [g for nn, g in grown[t["layer"]] if nn != n and g.distance(seg) < SLIDE + target])
+            for k in range(1, int(SLIDE / 0.05) + 1):
+                for sgn in (1, -1):
+                    o = sgn * k * 0.05; path = LineString([(ax, ay), (ax + nx * o, ay + ny * o), (bx + nx * o, by + ny * o), (bx, by)])
+                    w2 = t["w"]
+                    while w2 + STEP <= target + 1e-9 and path.buffer((w2 + STEP) / 2, cap_style=1).difference(seg.buffer(t["w"] / 2, cap_style=1)).distance(wide) >= GAP - 1e-6: w2 = round(w2 + STEP, 3)
+                    if w2 >= w + 0.1 and (best is None or w2 > best[0] + 1e-9): best = (w2, path)
+            if best:
+                w, path = best; cs = list(path.coords)
+                new.append({"pts": [{"x": round(x, 4), "y": round(y, 4)} for x, y in cs], "layer": t["layer"], "w": w, "net": n})
+                grown[t["layer"]].append((n, path.buffer(w / 2, cap_style=1))); changed += 1; slid += 1
+                report[n].append((round(seg.length, 2), w, target, t["layer"])); continue
         new.append({"pts": [dict(a), dict(b)], "layer": t["layer"], "w": w, "net": n})
         if w > t["w"]: grown[t["layer"]].append((n, seg.buffer(w / 2, cap_style=1)))
         if w > t["w"]: changed += 1
@@ -68,7 +89,7 @@ cu["traces"] = new
 for n in rt["nets"]:
     if n in CUR: rt["nets"][n]["segs"] = [dict(t) for t in cu["traces"] if t["net"] == n]
 json.dump(cu, open(CP, "w")); json.dump(rt, open(RP, "w"))
-print(f"widened {changed} segments")
+print(f"widened {changed} segments, {slid} of them moved to a wider parallel lane")
 for n, segs in report.items():
     short = [s for s in segs if s[1] < s[2]]
     worst = max((s for s in short), key=lambda s: s[0], default=None)
