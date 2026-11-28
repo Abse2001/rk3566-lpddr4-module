@@ -1,4 +1,4 @@
-gerber files: F_Cu.gbr (312k), F_SilkScreen.gbr (27k), F_Mask.gbr (41k), F_Paste.gbr (42k), B_Cu.gbr (238k), B_SilkScreen.gbr (13k), B_Mask.gbr (15k), B_Paste.gbr (15k), Edge_Cuts.gbr (0k), In1_Cu.gbr (1568k), In2_Cu.gbr (2596k), In3_Cu.gbr (287k), In4_Cu.gbr (1571k), F_Fab.gbr (9k), drill-L1-L6.drl (22k), drill_npth.drl (0k)
+gerber files: F_Cu.gbr (312k), F_SilkScreen.gbr (27k), F_Mask.gbr (41k), F_Paste.gbr (42k), B_Cu.gbr (238k), B_SilkScreen.gbr (13k), B_Mask.gbr (15k), B_Paste.gbr (15k), Edge_Cuts.gbr (0k), In1_Cu.gbr (409k), In2_Cu.gbr (869k), In3_Cu.gbr (287k), In4_Cu.gbr (412k), F_Fab.gbr (9k), drill-L1-L6.drl (22k), drill_npth.drl (0k)
 bom: 45 lines, 219 parts (112 top, 107 bottom)
 U1    C2943786   top    pcb   0 -> JLC   0
 U2    C2920249   top    pcb   0 -> JLC   0
