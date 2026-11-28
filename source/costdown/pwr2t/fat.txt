@@ -1,0 +1,18 @@
+widened 3277 segments
+VCCA1V8_PMU    target 0.18 mm outer / 0.18 inner: 9 of 97 segments still narrower; longest such (0.14, 0.16, 0.18, 'inner3')
+VCC3V3_PMU     target 0.18 mm outer / 0.18 inner: 35 of 116 segments still narrower; longest such (0.5, 0.14, 0.18, 'inner2')
+VCC_1V8        target 0.24 mm outer / 1.2 inner: 377 of 623 segments still narrower; longest such (2.8, 0.12, 1.2, 'inner2')
+VCC3V3_SD      target 0.12 mm outer / 0.62 inner: 0 of 1 segments still narrower; longest such None
+VCC_3V3        target 0.16 mm outer / 0.8 inner: 379 of 674 segments still narrower; longest such (4.35, 0.14, 0.16, 'bottom')
+SW4            target 0.32 mm outer / 1.62 inner: 8 of 8 segments still narrower; longest such (1.55, 0.94, 1.62, 'inner3')
+SW5            target 2.82 mm outer / 2.82 inner: 28 of 28 segments still narrower; longest such (1.35, 1.1, 2.82, 'inner2')
+SW1            target 1.08 mm outer / 3.0 inner: 33 of 38 segments still narrower; longest such (1.25, 0.82, 1.08, 'bottom')
+SW_CPU         target 1.38 mm outer / 3.0 inner: 61 of 61 segments still narrower; longest such (0.9, 0.82, 3.0, 'inner3')
+SW2            target 3.0 mm outer / 3.0 inner: 51 of 51 segments still narrower; longest such (1.65, 0.84, 3.0, 'inner3')
+VCCIO_SD       target 0.32 mm outer / 0.32 inner: 135 of 206 segments still narrower; longest such (0.4, 0.14, 0.32, 'inner3')
+VDDA_0V9       target 0.32 mm outer / 0.32 inner: 124 of 279 segments still narrower; longest such (2.1, 0.14, 0.32, 'inner3')
+SW_3V3         target 1.08 mm outer / 3.0 inner: 16 of 34 segments still narrower; longest such (1.75, 0.14, 1.08, 'top')
+VCCA_1V8       target 0.32 mm outer / 0.32 inner: 121 of 194 segments still narrower; longest such (3.3, 0.12, 0.32, 'inner3')
+SW3            target 2.82 mm outer / 2.82 inner: 28 of 28 segments still narrower; longest such (1.5, 0.84, 2.82, 'inner3')
+VCC5V0_SYS     target 1.08 mm outer / 3.0 inner: 381 of 515 segments still narrower; longest such (8.7, 0.84, 3.0, 'inner2')
+VCC3V3_SYS     target 0.8 mm outer / 3.0 inner: 243 of 369 segments still narrower; longest such (1.55, 0.54, 0.8, 'bottom')

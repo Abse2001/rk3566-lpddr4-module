@@ -27,8 +27,10 @@ def R(a, b, value, role=None, group=""):
     return comp(nxt("R"), role or "R_" + value, {"1": a, "2": b}, value, group)
 def C(a, b, value, role=None, group=""):
     return comp(nxt("C"), role or "C_" + value, {"1": a, "2": b}, value, group)
-def L(a, b, value, role, group=""):
-    return comp(nxt("L"), role, {"1": a, "2": b}, value, group)
+def L(a, b, value, role, group="", flip=False):
+    # flip: the switch node on pin 2 (inductors are not polar) -- puts the switch-node pad on the side facing the
+    # converter so the switch node is a short top-layer run with no vias
+    return comp(nxt("L"), role, {"1": b, "2": a} if flip else {"1": a, "2": b}, value, group)
 
 def ball(name):
     hits = [b for b, n in io.items() if any(re.fullmatch(re.escape(name) + r"(_[udz])?", p) for p in n.split("/"))]
@@ -124,13 +126,13 @@ for _ in range(5): C(SYS, "GND", "1uF", "C_1U_0201", "pmic")     # VCC5..VCC8, V
 C(SYS, "GND", "10uF", "C_10U_0402", "pmic")                       # VCC9
 BUCK = {1: "VDD_LOGIC", 2: "VDD_GPU", 4: "VDD_NPU"}
 for k, rail in BUCK.items():  # remote-sensed 0.9 V bucks: FB from the SoC with 100 R to the local output
-    L(f"SW{k}", rail, "470nH", "L_470N", "pmic")
+    L(f"SW{k}", rail, "470nH", "L_470N", "pmic", flip=True)
     C(rail, "GND", "22uF", "C_22U_0603", "pmic"); C(rail, "GND", "10uF", "C_10U_0402", "pmic"); C(rail, "GND", "100nF", "C_100N_0201", "pmic")
     R(rail, f"FB{k}", "100R", "R_100R", "pmic")
 L("SW3", "VCC_DDR", "470nH", "L_470N", "pmic")
 C("VCC_DDR", "GND", "22uF", "C_22U_0603", "pmic"); C("VCC_DDR", "GND", "10uF", "C_10U_0402", "pmic")
 R("VCC_DDR", "FB3", "47k", "R_47K_1%", "pmic"); R("FB3", "GND", "120k", "R_120K_1%", "pmic")  # 1.1 V for LPDDR4
-L("SW5", "VCC_1V8", "470nH", "L_470N", "pmic")
+L("SW5", "VCC_1V8", "470nH", "L_470N", "pmic", flip=True)
 C("VCC_1V8", "GND", "22uF", "C_22U_0603", "pmic"); C("VCC_1V8", "GND", "10uF", "C_10U_0402", "pmic"); C("VCC_1V8", "GND", "10uF", "C_10U_0402", "pmic")
 for rail in ("VDDA0V9_IMAGE", "VDDA_0V9", "VDDA0V9_PMU", "VCCIO_ACODEC", "VCCIO_SD", "VCC3V3_PMU", "VCCA_1V8", "VCCA1V8_PMU", "VCCA1V8_IMAGE", "VCC3V3_SD"):
     C(rail, "GND", "1uF", "C_1U_0201", "pmic")
@@ -155,7 +157,7 @@ R("FLASH_VOL_SEL", "VCC3V3_PMU", "10k", "R_10K", "pmic")  # eMMC at 1.8 V
 # ---------------- VDD_CPU buck (role BUCK_CPU, pins named in parts.json) and 3.3 V buck ----------------
 comp("U4", "BUCK_CPU", {"VIN": "VCC5V0_SYS", "SW": "SW_CPU", "VOUT": "CPU_FB", "EN": "CPU_EN", "VSEL": "CPU_VSEL",
      "SDA": "CPU_SDA", "SCL": "CPU_SCL", "AGND": "GND", "GND": "GND"}, group="cpu")
-L("SW_CPU", "VDD_CPU", "0.22uH", "L_CPU", "cpu")
+L("SW_CPU", "VDD_CPU", "0.22uH", "L_CPU", "cpu", flip=True)
 C("VCC5V0_SYS", "GND", "22uF", "C_22U_0805_25V", "cpu"); C("VCC5V0_SYS", "GND", "10uF", "C_10U_0603_25V", "cpu"); C("VCC5V0_SYS", "GND", "100nF", "C_100N_0201", "cpu")
 for _ in range(2): C("VDD_CPU", "GND", "22uF", "C_22U_0603", "cpu")
 C("VDD_CPU", "GND", "100nF", "C_100N_0201", "cpu")

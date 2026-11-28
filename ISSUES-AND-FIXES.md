@@ -153,3 +153,13 @@ Final routing: `source/route/final/` (run 61 + reroute of 4 nets + tune + repair
 | A4 | 10 pairs side by side for < 70 % of their length; 16 long fast-to-other-net parallel runs at < 0.2 mm | router let pair members split / run tight to neighbours | `si/rules_check.py` R2, R5 | warning |
 
 Final board (`source/route/final/`): check.py exit 0 (0 clearance / edge / hole / pad / reference-plane issues, 234/234 nets, every island one piece), 17/17 pairs, DDR Rockchip rules + delay check pass, 0 JLCPCB spacing issues, 211/211 placement rotations verified.
+
+## Power audit follow-up (work in progress — board NOT released)
+
+| ID | Finding | Status |
+|---|---|---|
+| P4 | Every buck switch node (SW1–SW5, SW_CPU, SW_3V3) went through single 0.15 mm vias and inner layers at 1–3 A | Fixed: inductor pin nets swapped on L1/L2/L3/L5/L6 (`design/netlist.py` `flip=True`), switch nodes redrawn as short top-layer copper with no vias (`route/sw_direct.py`), 6 vias at each inductor output pad into its inner2 island |
+| P5 | `route.ts` printed SOLVED while nets that found no path were dropped from the retry list after the endgame | Fixed (failed nets stay on the list) |
+| P6 | `fatten_power.py` let two neighbouring nets widen into each other, and into the return-path zone of fast traces | Fixed |
+| P7 | Old R4 only looked at the narrowest trace and never at vias | Replaced by `si/power_dc.py`: DC current solve on the copper, per trace piece and per via |
+| P8 | VCC5V0_SYS, VCC3V3_SYS, VCC_1V8 still fail `power_dc.py` (a 0.14 mm piece of the 5 V trunk at the connector carries the full current; single vias at 1–1.8 A on VCC3V3_SYS; 0.1 mm inner2 runs on VCC_1V8) | OPEN — do not order |

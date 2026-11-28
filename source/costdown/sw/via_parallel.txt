@@ -1,0 +1,8 @@
+round 0: 48 vias added
+round 1: 7 vias added
+round 2: 5 vias added
+round 3: 3 vias added
+  VCC5V0_SYS: still 17 vias over 0.6 A (max 2.0 A)
+  VCC3V3_SYS: still 5 vias over 0.6 A (max 1.4 A)
+  VCC_1V8: still 4 vias over 0.6 A (max 0.71 A)
+total added 63

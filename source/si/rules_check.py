@@ -6,8 +6,8 @@
 #  R3 group timing (calibrated delay model): MIPI data lane to clock (AMD UG863: +-8 ps), HDMI lane to lane
 #     (HDMI: 0.2 Tcharacter = 588 ps at 340 MHz; guideline 25 ps), eMMC HS200 / SD SDR104 data+cmd to clock
 #     (vendor guideline ~ +-50 mil = 7.5 ps on the outer layers -> 25 ps used as a WARN level)
-#  R4 power traces: narrowest trace of each supply net routed as traces vs its estimated current (IPC-2221,
-#     10 C rise; outer 35 um, inner 17 um copper)
+#  R4 power: DC current flow solved on the copper (si/power_dc.py): current in each trace piece vs IPC width rating,
+#     current per via, switch nodes without vias, every load connected
 #  R5 crosstalk: parallel run of a fast trace within 2 trace widths (edge gap < 0.2 mm) of another net on the same
 #     layer, longer than 3 mm
 #  R6 branches: a fast net's copper must be a chain (no T-branch / stub)
@@ -97,22 +97,23 @@ sd = [n for n in names if re.match(r"CM4_SD_(DAT\d|CMD)$", n)]
 w_sd = group("SD data/cmd to clock", "CM4_SD_CLK", sorted(sd), 25) if "CM4_SD_CLK" in names else 0
 bad3 = [k for k, v in grp.items() if v["worst_ps"] > v["limit_ps"]]
 report("R3_group_timing", "FAIL" if bad3 else "PASS", "; ".join(f"{k}: worst {v['worst_ps']} ps (limit {v['limit_ps']})" for k, v in grp.items()), grp)
-# ---------- R4 power trace widths (IPC-2221, 10 C rise) ----------
-CUR = {"VCC5V0_SYS": 2.5, "VCC3V3_SYS": 2.0, "VCC_1V8": 0.8, "VCC_3V3": 0.6, "VCC3V3_PMU": 0.2, "VCCA_1V8": 0.3, "VCCA1V8_PMU": 0.2,
-       "VDDA_0V9": 0.3, "VDDA0V9_PMU": 0.1, "VCCIO_SD": 0.3, "VCC3V3_SD": 0.5, "VCCIO6": 0.1, "VCCIO_ACODEC": 0.1, "VCCA1V8_IMAGE": 0.1,
-       "VDDA0V9_IMAGE": 0.1, "SW1": 2.5, "SW2": 2.0, "SW3": 1.5, "SW4": 1.0, "SW5": 1.5, "SW_CPU": 3.0, "SW_3V3": 2.5}
-def i_max(w_mm, outer):
-    a = w_mm / 0.0254 * (1.378 if outer else 0.669)  # mil^2 (35 um = 1.378 mil, 17 um = 0.669 mil)
-    return (0.048 if outer else 0.024) * 10 ** 0.44 * a ** 0.725
-r4 = []
-for net, amps in CUR.items():
-    ts = [t for t in cu["traces"] if t["net"] == net and len(t["pts"]) > 1]
-    if not ts: continue
-    worst = min(ts, key=lambda t: i_max(t["w"], t["layer"] in ("top", "bottom")))
-    cap = i_max(worst["w"], worst["layer"] in ("top", "bottom"))
-    r4.append({"net": net, "est_A": amps, "narrowest_mm": worst["w"], "layer": worst["layer"], "capacity_A": round(cap, 2), "ok": cap >= amps})
-bad4 = [r for r in r4 if not r["ok"]]
-report("R4_power_width", "FAIL" if bad4 else "PASS", f"{len(bad4)} supply nets have a trace too narrow for their estimated current: " + ", ".join(f"{r['net']} {r['narrowest_mm']} mm on {r['layer']} carries ~{r['capacity_A']} A, needs {r['est_A']} A" for r in bad4), r4)
+# ---------- R4 power: DC current in every trace piece and via (power_dc.py) ----------
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import power_dc
+r4 = power_dc.run(cu, pl, pads)
+for r in r4:
+    r.pop("via_currents", None)
+    for k, v in list(r.items()):
+        if hasattr(v, "item"): r[k] = v.item()
+    r["runs_over"] = [[float(x) if hasattr(x, "item") else x for x in rr] for rr in r.get("runs_over", [])]
+bad4 = [r for r in r4 if r.get("level") == "FAIL"]; warn4 = [r for r in r4 if r.get("level") == "WARN"]
+def why(r):
+    w = []
+    if r["sw_vias"]: w.append(f"switch node through {r['sw_vias']} vias")
+    if r["vias_over_fail"]: w.append(f"{r['vias_over_fail']} vias over {power_dc.VIA_FAIL} A (max {r['via_max_A']} A)")
+    if r["runs_over"] and r["runs_over"][0][0] > 1.6 * r["runs_over"][0][1]: w.append(f"a {r['runs_over'][0][2]} mm {r['runs_over'][0][3]} run carries {r['runs_over'][0][0]} A (rated {r['runs_over'][0][1]} A)")
+    if r["drop_mV"] > 500: w.append("a load is not connected")
+    return f"{r['net']}: " + "; ".join(w)
+report("R4_power_dc", "FAIL" if bad4 else ("WARN" if warn4 else "PASS"), f"{len(bad4)} supply nets fail, {len(warn4)} warn (DC current per trace piece / via): " + " | ".join(why(r) for r in bad4), r4)
 # ---------- R5 crosstalk ----------
 r5 = []
 lay = collections.defaultdict(list)

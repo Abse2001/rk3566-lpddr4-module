@@ -43,7 +43,11 @@ const PLANE_GND = new Set(["GND"])
 const PLANE_PWR = new Set(["VDD_CPU", "VDD_LOGIC", "VDD_GPU", "VDD_NPU", "VCC_DDR", "VCC0V6_DDR"])
 const isPlane = (n: string) => PLANE_GND.has(n) || PLANE_PWR.has(n)
 // buck switch nodes and the 5 V / 3.3 V input rails carry 1-3 A: widest class; other supplies the middle class
-const widthOf = (n: string) => (["VCC3V3_SYS", "VCC5V0_SYS"].includes(n) || /^SW(\d|_)/.test(n) ? W_BIG : !isPlane(n) && /^(VCC|VDD)/.test(n) ? W_PWR : W_SIG)
+// BIG_NETS: the nets drawn at W_BIG (default: the two system rails)
+const BIG_NETS = (process.env.BIG_NETS ?? "VCC3V3_SYS,VCC5V0_SYS").split(",")
+// NET_W="NET:0.5,NET2:0.3": a width for one net, over the classes below
+const NET_W = new Map((process.env.NET_W ?? "").split(",").filter(Boolean).map((q) => { const [k, v] = q.split(":"); return [k, +v] as [string, number] }))
+const widthOf = (n: string) => NET_W.has(n) ? NET_W.get(n)! : (BIG_NETS.includes(n) || /^SW(\d|_)/.test(n) ? W_BIG : !isPlane(n) && /^(VCC|VDD)/.test(n) ? W_PWR : W_SIG)
 const SEED = +(process.env.SEED ?? 1), MAXIT = +(process.env.MAXIT ?? 60), VERB = !!process.env.VERB
 let rng = SEED * 2654435761 % 4294967296
 const rand = () => ((rng = (rng * 1664525 + 1013904223) % 4294967296) / 4294967296)
@@ -113,7 +117,14 @@ const neck = new Uint8Array(NN), bgaBox = new Map<string, number[]>()
 {
   const bgas = bgaBox
   for (const p of padsIn.pads) if (/^[UJQ]\d/.test(p.ref)) { const b = bgas.get(p.ref) ?? [1e9, 1e9, -1e9, -1e9]; bgas.set(p.ref, [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)]) }
-  for (const [, b] of bgas) for (let j = gy(b[1] - 0.6); j <= gy(b[3] + 0.6); j++) for (let i = gx(b[0] - 0.6); i <= gx(b[2] + 0.6); i++) if (i >= 0 && j >= 0 && i < NX && j < NY) neck[j * NX + i] = 1
+  // NECK_J=pads: a connector (J*) narrows wide traces only within 0.3 mm of its pads, not over its whole footprint
+  const JP = process.env.NECK_J === "pads"
+  const box = (x0: number, y0: number, x1: number, y1: number) => { for (let j = gy(y0); j <= gy(y1); j++) for (let i = gx(x0); i <= gx(x1); i++) if (i >= 0 && j >= 0 && i < NX && j < NY) neck[j * NX + i] = 1 }
+  for (const [ref, b] of bgas) if (!(JP && ref.startsWith("J"))) box(b[0] - 0.6, b[1] - 0.6, b[2] + 0.6, b[3] + 0.6)
+  if (JP) for (const p of padsIn.pads) if (/^J\d/.test(p.ref)) box(p.x - p.w / 2 - 0.3, p.y - p.h / 2 - 0.3, p.x + p.w / 2 + 0.3, p.y + p.h / 2 + 0.3)
+  // NECK_PAD (mm): the wide nets (BIG_NETS) also narrow within that distance of their own small-part pads
+  const NP = +(process.env.NECK_PAD ?? 0)
+  if (NP > 0) for (const p of padsIn.pads) if (!/^[UJQ]\d/.test(p.ref) && BIG_NETS.includes(p.net)) box(p.x - p.w / 2 - NP, p.y - p.h / 2 - NP, p.x + p.w / 2 + NP, p.y + p.h / 2 + NP)
 }
 // inner2 belongs to the core-rail islands under the SoC and their feeds from the regulators: no traces there
 // (except in the DDR corner, where the supplied fanout drops some small rails onto inner2)
@@ -830,7 +841,8 @@ for (let it = 0; it < MAXIT; it++) {
     // negotiate on from the cleaned-up routing with a low present price (the learned history stays), so the next
     // pass refines it instead of scattering it
     pres = +(process.env.PRESET ?? 2)
-    dirty = nets.filter((n) => n.conflicts)
+    // nets that found no path at all must be tried again too (they have no conflicts to put them on the list)
+    dirty = nets.filter((n) => n.conflicts || failed.includes(n.name))
     for (const n of [...dirty]) { if (n.partner && !dirty.includes(n.partner)) dirty.push(n.partner); if (n.follows && !dirty.includes(n.follows)) dirty.push(n.follows) }
     continue
   }
