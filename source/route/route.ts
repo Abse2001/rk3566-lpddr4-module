@@ -321,6 +321,12 @@ function corrWideOk(n: Net, cc: number, lv: number): boolean {
 // accepted at a price per missing via (MISSING_K via costs), the same way a wide trace may narrow.
 const VP = Math.ceil(0.45 / P), MISSING_K = +(process.env.MISSING_K ?? 4)
 let stubMode = false  // routing a no-current stub of a supply net
+// Trunk branches of a net with a known source start from tree points at a price: TREE_ALPHA x the routing cost of the
+// tree path from the source to that point (narrow cells and missing vias included). A branch therefore prefers to
+// leave the trunk where the copper back to the source is wide and well connected, instead of hanging a whole side of
+// the net behind one pin's via (the Prim-Dijkstra trade-off between wire length and path cost).
+const TREE_ALPHA = +(process.env.TREE_ALPHA ?? 0.5)
+let seedCost: Map<number, number> | null = null
 const viasFor = (n: Net) => (n.plane || !n.amps || stubMode ? 1 : Math.max(1, Math.ceil(n.amps / (CURRENTS.via_amps ?? 0.6) - 1e-9)))
 function viaPattern(n: Net, c: number, l: number, l2: number): { cost: number; vias: number[]; link: number[] } {
   const need = viasFor(n) - 1
@@ -457,7 +463,7 @@ function searchIn(n: Net, sources: number[], goals: Int32Array | null, gx0: numb
   // clear of them, or it lands inside a thin neighbour's clearance (hard mode treats that as an obstacle)
   const clearWide = (l: number, cc: number, lv: number) => clearWideAt(n, l, cc, lv)
   const h = (c: number) => goalVia ? 0 : Math.hypot(wx(c % NX) - gx0, wy((c / NX) | 0) - gy0) / P * HW
-  for (const s of sources) { gCost[s] = 0; from[s] = -1; seen[s] = stamp; push(h(s % NN), s) }
+  for (const s of sources) { const g0 = seedCost ? TREE_ALPHA * (seedCost.get(s) ?? 0) : 0; gCost[s] = g0; from[s] = -1; seen[s] = stamp; push(g0 + h(s % NN), s) }
   let expanded = 0
   while (heapK.length) {
     const id = pop(), l = (id / NN) | 0, c = id - l * NN, g = gCost[id]
@@ -576,6 +582,7 @@ function routeNet00(n: Net): boolean {
     if (srcRef && left.some((t) => refOf(t) === srcRef)) left = [...left.filter((t) => refOf(t) === srcRef), ...left.filter((t) => refOf(t) !== srcRef && !passive(t)), ...left.filter((t) => refOf(t) !== srcRef && passive(t))]
     const phased = !!srcRef
     const tree: number[] = Array.from(left.shift()!.nodes)
+    const tcost = new Map<number, number>(); for (const id of tree) tcost.set(id, 0)
     while (left.length) {
       const cx = tree.reduce((s, id) => s + wx((id % NN) % NX), 0) / tree.length, cy = tree.reduce((s, id) => s + wy(((id % NN) / NX) | 0), 0) / tree.length
       // nearest first, within the phase (trunk pins before stubs)
@@ -583,7 +590,15 @@ function routeNet00(n: Net): boolean {
       left.sort((a, b) => ph(a) - ph(b) || Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
       const t = left.shift()!
       stubMode = phased && ph(t) === 1
+      seedCost = phased && !stubMode ? tcost : null
       const p = search(n, tree, t.nodes, t.x, t.y, false)
+      seedCost = null
+      if (p && phased) {  // tree cost of the new nodes: the start point's cost plus the path cost from it
+        const t0 = tcost.get(p[0]) ?? 0, g0 = gCost[p[0]]
+        for (const id of p) if (!tcost.has(id)) tcost.set(id, t0 + gCost[id] - g0)
+        const tend = tcost.get(p[p.length - 1]) ?? 0
+        for (const id of t.nodes) if (!tcost.has(id)) tcost.set(id, tend)
+      }
       stubMode = false
       if (!p) { ok = false; continue }
       paths.push(mk(p)); stubMode = phased && ph(t) === 1; collectVias(p); stubMode = false
