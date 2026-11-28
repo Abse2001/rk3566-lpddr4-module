@@ -70,16 +70,25 @@ for t in cu["traces"]:
             # jogs (same width) join it to the old end points. Taken only if it is at least 0.1 mm wider than in place.
             (ax, ay), (bx, by) = seg.coords; nx, ny = -(by - ay) / seg.length, (bx - ax) / seg.length; best = None
             wide = unary_union(near + [gs[i] for i in tree.query(seg.buffer(SLIDE + target / 2 + GAP + 0.01))] + [g for nn, g in grown[t["layer"]] if nn != n and g.distance(seg) < SLIDE + target])
+            old = seg.buffer(t["w"] / 2, cap_style=1)
+            def fit(line, w0):  # widest the line can be (from w0 up), None if it does not even fit at w0
+                if line.buffer(w0 / 2, cap_style=1).difference(old).distance(wide) < GAP - 1e-6: return None
+                while w0 + STEP <= target + 1e-9 and line.buffer((w0 + STEP) / 2, cap_style=1).difference(old).distance(wide) >= GAP - 1e-6: w0 = round(w0 + STEP, 3)
+                return w0
             for k in range(1, int(SLIDE / 0.05) + 1):
                 for sgn in (1, -1):
-                    o = sgn * k * 0.05; path = LineString([(ax, ay), (ax + nx * o, ay + ny * o), (bx + nx * o, by + ny * o), (bx, by)])
-                    w2 = t["w"]
-                    while w2 + STEP <= target + 1e-9 and path.buffer((w2 + STEP) / 2, cap_style=1).difference(seg.buffer(t["w"] / 2, cap_style=1)).distance(wide) >= GAP - 1e-6: w2 = round(w2 + STEP, 3)
-                    if w2 >= w + 0.1 and (best is None or w2 > best[0] + 1e-9): best = (w2, path)
+                    o = sgn * k * 0.05; A2, B2 = (ax + nx * o, ay + ny * o), (bx + nx * o, by + ny * o)
+                    w2 = fit(LineString([A2, B2]), t["w"])
+                    if w2 is None or w2 < w + 0.1 or (best is not None and w2 <= best[0] + 1e-9): continue
+                    j1, j2 = fit(LineString([(ax, ay), A2]), t["w"]), fit(LineString([B2, (bx, by)]), t["w"])  # the two jogs: as wide as fits, up to the lane
+                    if j1 is None or j2 is None: continue
+                    best = (w2, [((ax, ay), A2, min(j1, w2)), (A2, B2, w2), (B2, (bx, by), min(j2, w2))])
             if best:
-                w, path = best; cs = list(path.coords)
-                new.append({"pts": [{"x": round(x, 4), "y": round(y, 4)} for x, y in cs], "layer": t["layer"], "w": w, "net": n})
-                grown[t["layer"]].append((n, path.buffer(w / 2, cap_style=1))); changed += 1; slid += 1
+                w, parts = best
+                for p0, p1, wp in parts:
+                    new.append({"pts": [{"x": round(p0[0], 4), "y": round(p0[1], 4)}, {"x": round(p1[0], 4), "y": round(p1[1], 4)}], "layer": t["layer"], "w": wp, "net": n})
+                    grown[t["layer"]].append((n, LineString([p0, p1]).buffer(wp / 2, cap_style=1)))
+                changed += 1; slid += 1
                 report[n].append((round(seg.length, 2), w, target, t["layer"])); continue
         new.append({"pts": [dict(a), dict(b)], "layer": t["layer"], "w": w, "net": n})
         if w > t["w"]: grown[t["layer"]].append((n, seg.buffer(w / 2, cap_style=1)))

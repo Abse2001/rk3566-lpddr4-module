@@ -1,4 +1,4 @@
-widened 2254 segments, 1 of them moved to a wider parallel lane
+widened 2254 segments, 17 of them moved to a wider parallel lane
 VDDA_0V9       target 0.12 mm outer / 0.12 inner: 25 of 46 segments still narrower; longest such (0.25, 0.1, 0.12, 'inner4')
 SW1            target 1.08 mm outer / 2.2 inner: 13 of 13 segments still narrower; longest such (0.72, 0.32, 1.08, 'top')
 SW2            target 0.8 mm outer / 1.62 inner: 9 of 9 segments still narrower; longest such (0.72, 0.34, 0.8, 'top')
@@ -8,7 +8,7 @@ SW5            target 0.54 mm outer / 1.1 inner: 5 of 5 segments still narrower;
 SW_CPU         target 1.38 mm outer / 2.82 inner: 5 of 5 segments still narrower; longest such (1.22, 1.24, 1.38, 'top')
 SW_3V3         target 1.08 mm outer / 2.2 inner: 14 of 14 segments still narrower; longest such (1.55, 1.02, 1.08, 'top')
 VCCA_1V8       target 0.12 mm outer / 0.12 inner: 49 of 49 segments still narrower; longest such (0.85, 0.1, 0.12, 'inner4')
-VCC5V0_SYS     target 1.08 mm outer / 2.2 inner: 386 of 490 segments still narrower; longest such (8.75, 0.58, 2.2, 'inner2')
+VCC5V0_SYS     target 1.08 mm outer / 2.2 inner: 381 of 490 segments still narrower; longest such (8.75, 1.04, 2.2, 'inner2')
 VCC_3V3        target 0.16 mm outer / 0.32 inner: 211 of 726 segments still narrower; longest such (4.35, 0.14, 0.16, 'bottom')
 VCC_1V8        target 0.24 mm outer / 0.46 inner: 312 of 603 segments still narrower; longest such (3.7, 0.36, 0.46, 'inner3')
 VCC3V3_SYS     target 0.8 mm outer / 1.62 inner: 404 of 509 segments still narrower; longest such (2.05, 0.14, 0.8, 'bottom')

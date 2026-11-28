@@ -1,0 +1,1 @@
+components 228, pads 1652, traces 4230, vias 1326, pours 11
