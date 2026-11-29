@@ -126,6 +126,10 @@ print(f"DRC: {len(viol)} clearance violations (< {GAP} mm), {len(edge_v)} copper
 for v in viol[:25]: print("  ", v)
 for v in edge_v[:5]: print("   edge", v)
 print(f"Via hole to other-net copper (>= {HOLE_CU} mm, JLCPCB DFM 'Danger' below 0.18; fails the check only with HOLE_RULE=1): {len(holecu_v)} issues (+{holecu_ddr} inside the frozen DDR block)", holecu_v[:5])
+# the agreed floor: no via hole closer than HOLE_FLOOR (0.15 mm) to other-net copper, anywhere outside the frozen DDR block
+HOLE_FLOOR = float(os.environ.get("HOLE_FLOOR", 0.15))
+hole_floor_v = [x for x in holecu_v if x[1] < HOLE_FLOOR - 1e-3]
+print(f"Via hole to other-net copper: smallest {min((x[1] for x in holecu_v), default=None)} mm; below the {HOLE_FLOOR} mm floor: {len(hole_floor_v)}", hole_floor_v[:5])
 print(f"Connectivity: {len(pad_items) - len(open_nets)}/{len(pad_items)} nets complete")
 for o in open_nets[:40]: print("   open", o)
 # differential pairs. Equal P/N via counts are preferred (WARNING when they differ); what must hold is the P/N skew
@@ -160,4 +164,4 @@ for _n in sorted(_tn):
 print(f"Differential pairs: {len(pairskew_v)} over the P/N skew limit (ps, calibrated via delay), {len(pairvia_v)} with unequal P/N via counts" + (" -- WARNING: prefer the same number of vias on P and N" if pairvia_v else ""))
 for _x in pairskew_v: print("   SKEW", _x)
 for _x in pairvia_v: print("   WARNING pair vias", _x)
-sys.exit(1 if viol or edge_v or open_nets or hole_v or pad_v or ref_v or (holecu_v and os.environ.get("HOLE_RULE")) or pairskew_v else 0)
+sys.exit(1 if viol or edge_v or open_nets or hole_v or pad_v or ref_v or hole_floor_v or (holecu_v and os.environ.get("HOLE_RULE")) or pairskew_v else 0)

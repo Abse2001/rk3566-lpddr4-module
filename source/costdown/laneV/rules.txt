@@ -1,0 +1,7 @@
+FAIL R1_reference: 60 inner3 fast-trace pieces cross inner2 island splits/gaps, 25 have foreign copper under them on inner4
+WARN R2_coupling: 10 pairs run side by side for less than 70 % of their length: PCIE20_TXP 0%, MIPI_DSI_TX1_D0P 4%, MIPI_DSI_TX1_D1P 6%, MIPI_CSI_RX_D2P 16%, MIPI_DSI_TX1_CLKP 42%, MIPI_CSI_RX_CLK1P 44%, PCIE20_RXP 47%, PCIE20_TXP_C 53%, MIPI_CSI_RX_D3P 54%, HDMI_TX_CLKP 61%
+FAIL R3_group_timing: MIPI DSI data to clock: worst 36.0 ps (limit 8); MIPI CSI data to clock: worst 4.0 ps (limit 8); HDMI lane to lane: worst 83.0 ps (limit 25); eMMC data/cmd to clock: worst 23.6 ps (limit 25); SD data/cmd to clock: worst 1.9 ps (limit 25)
+WARN R4_power_dc: 0 supply nets fail, 11 warn (DC current per trace piece / via): 
+WARN R5_crosstalk: 13 fast-net / other-net parallel runs longer than 3 mm at < 0.2 mm edge gap
+PASS R6_branches: 0 fast nets with a T-branch
+SUMMARY: {'R1_reference': 'FAIL', 'R2_coupling': 'WARN', 'R3_group_timing': 'FAIL', 'R4_power_dc': 'WARN', 'R5_crosstalk': 'WARN', 'R6_branches': 'PASS'}

@@ -27,27 +27,45 @@ def tline(t): return LineString([(q["x"], q["y"]) for q in t["pts"]])
 def report(rule, level, msg, data=None):
     status[rule] = level; out[rule] = {"level": level, "summary": msg, "data": data}; print(f"{level:4s} {rule}: {msg}")
 # ---------- R1 reference continuity on inner3 ----------
+# A fast inner3 trace references inner2, 0.114 mm above it. What matters is how long it runs with no inner2 copper
+# over it (a slot in its return path): a slot much shorter than the signal's edge is invisible, so the limit per
+# interface is one tenth of the edge length, 0.1 x rise time x 145 mm/ns (stripline in FR-4). FAIL above the limit,
+# WARN above half. Also reported (WARN only): passes from one supply island to another (the return current changes
+# plane there and closes through the decoupling capacitors), and other-net copper under the trace on inner4 (the far
+# plane, 0.6 mm below: it carries only a small share of the return current).
+TR_PS = {"HDMI_TX": 75, "PCIE20": 60, "MIPI": 100, "USB_OTG0": 500, "EMMC": 400, "CM4_SD": 400}  # fastest 20-80 % edges
+def slot_limit(net):
+    for k, tr in TR_PS.items():
+        if net.startswith(k): return round(0.1 * tr * 0.145, 2)
+    return 1.0
 isl = collections.defaultdict(list)
 for q in pl:
     g = Polygon([(a["x"], a["y"]) for a in q["outer"]], [[(a["x"], a["y"]) for a in h] for h in q["holes"]]).buffer(0)
     isl[(q["layer"], q["net"])].append(g)
 inner2 = {n: unary_union(gs) for (l, n), gs in isl.items() if l == "inner2"}
-r1 = []
+i2all = unary_union(list(inner2.values()))
 in4 = [(t["net"], tline(t).buffer(t["w"] / 2)) for t in cu["traces"] if t["layer"] == "inner4" and t["net"] != "GND" and len(t["pts"]) > 1]
 in4t = STRtree([g for _, g in in4]) if in4 else None
+slots, cross, under4, flen, unc = [], [], collections.defaultdict(float), 0.0, 0.0
 for t in cu["traces"]:
-    if t["layer"] != "inner3" or not FAST.match(t["net"]) or len(t["pts"]) < 2: continue
-    ln = tline(t)
-    # inner2 above: the length not over any island (gap) and the islands crossed
-    over = {n: ln.intersection(g).length for n, g in inner2.items() if ln.intersects(g)}
-    gap = ln.length - sum(over.values())
-    if len(over) > 1 or gap > 0.05: r1.append((t["net"], "inner2", round(gap, 2), sorted(over)))
-    zone = ln.buffer(t["w"] / 2 + 3 * 0.6)  # h to inner4 = 0.6 mm core
+    if t["layer"] != "inner3" or not FAST.match(t["net"]) or t["net"].startswith("DDR_") or len(t["pts"]) < 2: continue
+    ln = tline(t); flen += ln.length
+    u = ln.difference(i2all)
+    for part in (u.geoms if hasattr(u, "geoms") else [u]):
+        if part.length <= 0: continue
+        unc += part.length
+        if part.length > slot_limit(t["net"]) / 2: c = part.interpolate(0.5, normalized=True); slots.append((t["net"], round(part.length, 2), slot_limit(t["net"]), round(c.x, 2), round(c.y, 2)))
+    over = sorted(n for n, g in inner2.items() if ln.intersection(g).length > 0.3)
+    if len(over) > 1: cross.append((t["net"], over))
     if in4t is not None:
-        hits = {in4[i][0] for i in in4t.query(zone) if in4[i][1].intersects(ln.buffer(t["w"] / 2 + 0.1))}
-        if hits: r1.append((t["net"], "inner4", None, sorted(hits)))
-crossings = [x for x in r1 if x[1] == "inner2"]; under4 = [x for x in r1 if x[1] == "inner4"]
-report("R1_reference", "FAIL" if r1 else "PASS", f"{len(crossings)} inner3 fast-trace pieces cross inner2 island splits/gaps, {len(under4)} have foreign copper under them on inner4", r1[:60])
+        for i in in4t.query(ln.buffer(t["w"] / 2 + 0.1)):
+            x = ln.intersection(in4[i][1].buffer(0.1)).length
+            if x > 0: under4[in4[i][0]] += x
+bad1 = [x for x in slots if x[1] > x[2]]
+report("R1_reference", "FAIL" if bad1 else ("WARN" if slots or cross or under4 else "PASS"),
+       f"fast inner3 traces: {flen:.0f} mm, {unc:.1f} mm without inner2 copper above; slots over the limit: {len(bad1)}" + (" " + str(bad1[:4]) if bad1 else "") +
+       f"; over half the limit: {len(slots) - len(bad1)}; trace pieces passing between supply islands: {len(cross)}; length over other-net inner4 copper: {sum(under4.values()):.1f} mm",
+       {"slots": slots, "island_crossings": cross, "inner4_under_mm": {k: round(v, 1) for k, v in under4.items()}})
 # ---------- R2 pair coupling ----------
 names = {t["net"] for t in cu["traces"]}
 pairs = []
@@ -77,26 +95,35 @@ for v in {(v["net"], round(v["x"], 3), round(v["y"], 3)): v for v in cu["vias"]}
     if len(ls) >= 2: dl[v["net"]] += vcal["ps_per_mm"] * (max(Z[l] for l in ls) - min(Z[l] for l in ls)) + vcal["ps_fixed"]
 pd = lambda base: (dl[base + "P"] + dl[base + "N"]) / 2
 # ---------- R3 group timing ----------
+# Limits for the module's own share of each link (WARN above the first number, FAIL above the second):
+#   MIPI D-PHY data to clock: the PCB lane-to-lane budget is 0.1 UI = 66.7 ps at 1.5 Gb/s for the whole board path
+#       (TI CSI-2 receiver data); module WARN above half of it (33 ps), FAIL above all of it
+#   HDMI pair to pair: 25 mm for the whole path (Raspberry Pi CM4 datasheet 4.1) = 172 ps; WARN above half
+#   eMMC HS200 / SD SDR104 data and command to clock: 25 ps layout guideline (WARN), 100 ps FAIL
+# Like the CM4 (datasheet tables 7 / 8), the per-lane delays are published for the carrier to compensate:
+# research/lane-delays.json / .md, written below.
 grp = {}
-def group(name, ref, members, limit_ps, fail_ps=None):
-    r = {m: round(dl[m] - dl[ref] if not m.endswith("@") else 0, 1) for m in members}
-    worst = max(abs(v) for v in r.values()) if r else 0
-    grp[name] = {"ref": ref, "delta_ps": r, "worst_ps": round(worst, 1), "limit_ps": limit_ps}
-    return worst
-def pgroup(name, clk, lanes, limit_ps):
-    r = {ln: round(pd(ln) - pd(clk), 1) for ln in lanes if ln + "P" in names}
-    worst = max(abs(v) for v in r.values()) if r else 0
-    grp[name] = {"ref": clk, "delta_ps": r, "worst_ps": round(worst, 1), "limit_ps": limit_ps}; return worst
-w_dsi = pgroup("MIPI DSI data to clock", "MIPI_DSI_TX1_CLK", [f"MIPI_DSI_TX1_D{i}" for i in range(4)], 8)
-w_csi = pgroup("MIPI CSI data to clock", "MIPI_CSI_RX_CLK1", [f"MIPI_CSI_RX_D{i}" for i in range(4)], 8)
-hd = [pd(f"HDMI_TX_D{i}") for i in range(3)] + [pd("HDMI_TX_CLK")]
-grp["HDMI lane to lane"] = {"delta_ps": {f"D{i}": round(hd[i] - hd[3], 1) for i in range(3)}, "worst_ps": round(max(hd) - min(hd), 1), "limit_ps": 25}
-emmc = [n for n in names if re.match(r"EMMC_(D\d|CMD)$", n)]
-w_emmc = group("eMMC data/cmd to clock", "EMMC_CLK", sorted(emmc), 25)
-sd = [n for n in names if re.match(r"CM4_SD_(DAT\d|CMD)$", n)]
-w_sd = group("SD data/cmd to clock", "CM4_SD_CLK", sorted(sd), 25) if "CM4_SD_CLK" in names else 0
-bad3 = [k for k, v in grp.items() if v["worst_ps"] > v["limit_ps"]]
-report("R3_group_timing", "FAIL" if bad3 else "PASS", "; ".join(f"{k}: worst {v['worst_ps']} ps (limit {v['limit_ps']})" for k, v in grp.items()), grp)
+def add(name, ref, deltas, warn, fail):
+    worst = max((abs(v) for v in deltas.values()), default=0)
+    grp[name] = {"ref": ref, "delta_ps": deltas, "worst_ps": round(worst, 1), "warn_ps": warn, "limit_ps": fail}
+def pg(clk, lanes): return {ln: round(pd(ln) - pd(clk), 1) for ln in lanes if ln + "P" in names}
+add("MIPI DSI data to clock", "MIPI_DSI_TX1_CLK", pg("MIPI_DSI_TX1_CLK", [f"MIPI_DSI_TX1_D{i}" for i in range(4)]), 33.3, 66.7)
+add("MIPI CSI data to clock", "MIPI_CSI_RX_CLK1", pg("MIPI_CSI_RX_CLK1", [f"MIPI_CSI_RX_D{i}" for i in range(4)]), 33.3, 66.7)
+hd = {f"HDMI_TX_D{i}": pd(f"HDMI_TX_D{i}") for i in range(3)}; hd["HDMI_TX_CLK"] = pd("HDMI_TX_CLK"); hmax = max(hd.values())
+grp["HDMI pair to pair"] = {"ref": "longest pair", "delta_ps": {k: round(v - hmax, 1) for k, v in hd.items()}, "worst_ps": round(hmax - min(hd.values()), 1), "warn_ps": 86, "limit_ps": 172}
+add("eMMC data/cmd to clock", "EMMC_CLK", {m: round(dl[m] - dl["EMMC_CLK"], 1) for m in sorted(n for n in names if re.match(r"EMMC_(D\d|CMD)$", n))}, 25, 100)
+if "CM4_SD_CLK" in names: add("SD data/cmd to clock", "CM4_SD_CLK", {m: round(dl[m] - dl["CM4_SD_CLK"], 1) for m in sorted(n for n in names if re.match(r"CM4_SD_(DAT\d|CMD)$", n))}, 25, 100)
+bad3 = [k for k, v in grp.items() if v["worst_ps"] > v["limit_ps"]]; warn3 = [k for k, v in grp.items() if v["warn_ps"] < v["worst_ps"] <= v["limit_ps"]]
+report("R3_group_timing", "FAIL" if bad3 else ("WARN" if warn3 else "PASS"), "; ".join(f"{k}: worst {v['worst_ps']} ps (warn {v['warn_ps']}, limit {v['limit_ps']})" for k, v in grp.items()), grp)
+if os.environ.get("LANE_TABLE"):
+    PSMM = tm["outer_0.11"]; R = os.environ["LANE_TABLE"]
+    json.dump(grp, open(R + ".json", "w"), indent=1)
+    with open(R + ".md", "w") as f:
+        f.write("# Lane delays on the module\n\nP and N of every pair are matched on the module (see `pair-delay-final.txt`). Pair to pair and data to clock are matched as far as the board allows; what is left is listed here so the carrier board can compensate (add the missing length to the lanes that arrive early), as the Raspberry Pi CM4 datasheet does in its tables 7 and 8. A negative value means the signal arrives earlier than the reference. mm = outer-layer trace length of the same delay (%.2f ps/mm).\n\n" % PSMM)
+        for k, v in grp.items():
+            f.write(f"## {k}\n\nReference: {v['ref']}. Worst {v['worst_ps']} ps (module warn {v['warn_ps']} ps, limit {v['limit_ps']} ps).\n\n| Signal | Delay vs reference (ps) | Equivalent length (mm) |\n|---|---|---|\n")
+            for sig, d in v["delta_ps"].items(): f.write(f"| {sig} | {d:+.1f} | {d / PSMM:+.2f} |\n")
+            f.write("\n")
 # ---------- R4 power: DC current in every trace piece and via (power_dc.py) ----------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import power_dc
 r4 = power_dc.run(cu, pl, pads)

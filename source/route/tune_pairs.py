@@ -9,6 +9,7 @@ RP, CP = os.environ.get("ROUTES", D + "/routes.json"), os.environ.get("COPPER", 
 rt = json.load(open(RP)); cu = json.load(open(CP))
 pads = json.load(open(D + "/../design/pads.json"))["pads"]
 GAP, TOL, VIA_LEN = 0.1, 0.05, 0.6
+DEV = float(os.environ.get("DEV", 0.06))
 nets = rt["nets"]
 # DELAY=1: match P and N in time, not millimetres: each layer's length is weighted by its delay relative to the
 # outer layers (inner stripline is slower), and a via counts its barrel between the layers the net uses there
@@ -65,20 +66,33 @@ def lengthen(short, need, long_=None):
     MIN_L = float(os.environ.get("MIN_L", 0.5)); AMPS = tuple(float(a) for a in os.environ.get("AMPS", "0.45,0.35,0.25,0.15").split(",")); PITCH, BW = 0.4, 0.2  # bump every 0.4 mm, 0.2 mm wide
     for rnd in range(40):  # one bumped piece per round: the straight pieces change as bumps go in
         before = done
-        cands = sorted(((math.hypot(b["x"] - a["x"], b["y"] - a["y"]), si, k) for si, s in enumerate(segs) for k, (a, b) in enumerate(zip(s["pts"], s["pts"][1:]))), reverse=True)
+        # candidate runs: stretches of a trace that follow a straight chord within DEV (the router draws slanted
+        # traces as fine staircases; such a stretch is one run). (chord length, trace index, (first, last point))
+        cands = []
+        for si, s_ in enumerate(segs):
+            P_ = s_["pts"]; i = 0
+            while i < len(P_) - 1:
+                j = i + 1
+                while j + 1 < len(P_):
+                    ax_, ay_, bx_, by_ = P_[i]["x"], P_[i]["y"], P_[j + 1]["x"], P_[j + 1]["y"]; Lc = math.hypot(bx_ - ax_, by_ - ay_)
+                    if Lc < 1e-9 or max(abs((q["x"] - ax_) * (by_ - ay_) - (q["y"] - ay_) * (bx_ - ax_)) / Lc for q in P_[i + 1:j + 1]) > DEV: break
+                    j += 1
+                cands.append((math.hypot(P_[j]["x"] - P_[i]["x"], P_[j]["y"] - P_[i]["y"]), si, (i, j))); i = j
+        cands.sort(key=lambda c: -c[0])
         # skew from extra vias is compensated next to them (Intel P/N de-skew: fix it where it arises): the long
         # member's vias with no partner via within 1 mm; long-enough pieces nearest to one go first
         extra = [v for v in nets[long_]["vias"] if not any(math.hypot(v["x"] - u["x"], v["y"] - u["y"]) < 1.0 for u in nets[short]["vias"])] if long_ and not GROUP else []
         if extra and DELAY:
             def _d(c):
-                a, b = segs[c[1]]["pts"][c[2]], segs[c[1]]["pts"][c[2] + 1]
+                a, b = segs[c[1]]["pts"][c[2][0]], segs[c[1]]["pts"][c[2][1]]
                 return min(math.hypot((a["x"] + b["x"]) / 2 - v["x"], (a["y"] + b["y"]) / 2 - v["y"]) for v in extra)
             cands = sorted([c for c in cands if c[0] >= MIN_L], key=_d)
         used = set()
         for L, si, k in cands:
             if done >= need - TOL or L < MIN_L: break
             if (si, k) in used: continue
-            s = segs[si]; a, b = s["pts"][k], s["pts"][k + 1]; w = s["w"]
+            s = segs[si]; a, b = s["pts"][k[0]], s["pts"][k[1]]; w = s["w"]
+            old_len = sum(math.hypot(q1["x"] - q0["x"], q1["y"] - q0["y"]) for q0, q1 in zip(s["pts"][k[0]:k[1]], s["pts"][k[0] + 1:k[1] + 1]))
             obs = obstacles(s["layer"], short); tree = STRtree(obs)
             ux, uy = (b["x"] - a["x"]) / L, (b["y"] - a["y"]) / L
             nx, ny = -uy, ux
@@ -88,7 +102,7 @@ def lengthen(short, need, long_=None):
             nb = int((L - 0.3) / PITCH)
             if nb < 1: continue
             kl = K[s["layer"]] if DELAY else 1.0
-            rem = (need - done) / kl  # physical length still to add on this layer
+            rem = (need - done) / kl + (old_len - L)  # physical length still to add on this layer (the chord replaces a slightly longer staircase)
             best = None
             for side in (1, -1):
                 for amp_max in AMPS:
@@ -105,11 +119,12 @@ def lengthen(short, need, long_=None):
                     pts.append(b)
                     geom = LineString([(q["x"], q["y"]) for q in pts]).buffer(w / 2)
                     if any(obs[j].distance(geom) < GAP - 1e-6 for j in tree.query(geom.buffer(GAP))): continue
-                    best = (pts, 2 * amp * nb_use * kl); break
+                    best = (pts, (2 * amp * nb_use - (old_len - L)) * kl); break
                 if best: break
             if not best: continue
             pts, gain = best
-            s["pts"] = s["pts"][:k] + [{"x": round(q["x"], 4), "y": round(q["y"], 4)} for q in pts] + s["pts"][k + 2:]
+            if gain <= 0.01: continue
+            s["pts"] = s["pts"][:k[0]] + [{"x": round(q["x"], 4), "y": round(q["y"], 4)} for q in pts] + s["pts"][k[1] + 1:]
             done += gain
             # keep the copper list in step for the next obstacle checks
             cu["traces"] = [t for t in cu["traces"] if t["net"] != short] + [dict(t, net=short) for t in segs]

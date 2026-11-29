@@ -1,0 +1,66 @@
+{
+ "MIPI DSI data to clock": {
+  "ref": "MIPI_DSI_TX1_CLK",
+  "delta_ps": {
+   "MIPI_DSI_TX1_D0": -33.5,
+   "MIPI_DSI_TX1_D1": -16.9,
+   "MIPI_DSI_TX1_D2": -10.9,
+   "MIPI_DSI_TX1_D3": 33.6
+  },
+  "worst_ps": 33.6,
+  "warn_ps": 33.3,
+  "limit_ps": 66.7
+ },
+ "MIPI CSI data to clock": {
+  "ref": "MIPI_CSI_RX_CLK1",
+  "delta_ps": {
+   "MIPI_CSI_RX_D2": -2.9,
+   "MIPI_CSI_RX_D3": 4.0
+  },
+  "worst_ps": 4.0,
+  "warn_ps": 33.3,
+  "limit_ps": 66.7
+ },
+ "HDMI pair to pair": {
+  "ref": "longest pair",
+  "delta_ps": {
+   "HDMI_TX_D0": -53.1,
+   "HDMI_TX_D1": -16.0,
+   "HDMI_TX_D2": -80.1,
+   "HDMI_TX_CLK": 0.0
+  },
+  "worst_ps": 80.1,
+  "warn_ps": 86,
+  "limit_ps": 172
+ },
+ "eMMC data/cmd to clock": {
+  "ref": "EMMC_CLK",
+  "delta_ps": {
+   "EMMC_CMD": 21.6,
+   "EMMC_D0": -21.5,
+   "EMMC_D1": -15.8,
+   "EMMC_D2": -8.0,
+   "EMMC_D3": 23.6,
+   "EMMC_D4": -10.4,
+   "EMMC_D5": -21.4,
+   "EMMC_D6": -13.4,
+   "EMMC_D7": 14.2
+  },
+  "worst_ps": 23.6,
+  "warn_ps": 25,
+  "limit_ps": 100
+ },
+ "SD data/cmd to clock": {
+  "ref": "CM4_SD_CLK",
+  "delta_ps": {
+   "CM4_SD_CMD": -1.9,
+   "CM4_SD_DAT0": -0.0,
+   "CM4_SD_DAT1": -0.0,
+   "CM4_SD_DAT2": -0.0,
+   "CM4_SD_DAT3": -0.0
+  },
+  "worst_ps": 1.9,
+  "warn_ps": 25,
+  "limit_ps": 100
+ }
+}

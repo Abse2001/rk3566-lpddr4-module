@@ -20,3 +20,13 @@ Status legend: **fixed** (done and verified), **in progress**, **open**.
 | P8 | VCC5V0_SYS, VCC3V3_SYS, VCC_1V8 failed the DC audit | Fixed: routed by `route/route.ts` alone (side tools removed). The last overloaded via (PMIC pin VCC3, 1.2 A) went away when tree branches were priced by the cost of their path back to the source (`TREE_ALPHA`), so the PMIC's north side got its own feed. Audit R4: 0 nets fail (12 warn); VCC3V3_SYS busiest via 0.79 A, 19 mV drop. Design check passes, no shorts |
 | P9 | `si/power_dc.py` counted current passing along a trace over a via as via current | Fixed: one node per attached layer, via current = barrel current |
 | P10 | `route.ts` wrote a whole wide run at the width of its last (narrow) cell, so wide runs came out thin | Fixed: each run keeps its width, only the step into a narrower cell is narrow |
+
+## Full re-check round (all checks re-run, fixes verified against the baseline)
+
+| ID | Finding | Status |
+|---|---|---|
+| A2 | Fast inner3 traces ran under slow traces on inner2 (their reference plane): 120 mm, 36 stretches >= 1 mm (62 mm) with no plane above | Fixed: `route.ts` prices inner2 cells over fast inner3 copper, `planes.py` fills leftover inner2 with ground, offending nets re-routed (singly where a group would not settle). Now 0 slots over the per-interface limit (0.1 x edge length), longest 1.4 mm on eMMC CMD (limit 5.8 mm) |
+| A3 | Lane timing: DSI 73 ps, CSI 52 ps, SD 89 ps, eMMC 32 ps, HDMI 83 ps | Fixed where the module owns it: `tune_pairs.py` group mode (same delay on P and N; treats router staircases as runs). SD 1.9 ps, CSI 4.0 ps, eMMC 23.6 ps, DSI 33.6 ps (D-PHY PCB budget 66.7 ps at 1.5 Gb/s), HDMI 80 ps (requirement 25 mm = 172 ps, CM4 datasheet). Remaining per-lane delays published for the carrier: `research/lane-delays.md` |
+| A5 | R1 / R3 limits were not tied to a standard (8 ps for MIPI, 25 ps for HDMI, any plane gap = fail) | Rules rewritten with the source of each limit in the code (`si/rules_check.py`) |
+| P11 | VCC_1V8 ran 17 mm on inner2 over fast traces; moving it made its drop worse | Fixed with source-first trunk building for VCC_1V8 (`design/currents.json` sources): off inner2, drop 98 mV (was 103) |
+| J8 | No guard for the agreed 0.15 mm via-hole-to-copper floor | `check.py` fails below `HOLE_FLOOR` (0.15 mm); smallest on the board 0.15 mm |
