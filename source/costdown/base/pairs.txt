@@ -1,0 +1,18 @@
+HDMI_TX_CLKP            32.24 mm  HDMI_TX_CLKN            32.26 mm  skew  0.02 mm OK  WARNING: vias 3/5 (P and N must use the same number of vias)
+HDMI_TX_D0P             20.39 mm  HDMI_TX_D0N             20.39 mm  skew  0.00 mm OK
+HDMI_TX_D1P             25.56 mm  HDMI_TX_D1N             25.56 mm  skew  0.00 mm OK
+HDMI_TX_D2P             18.08 mm  HDMI_TX_D2N             18.11 mm  skew  0.03 mm OK
+MIPI_CSI_RX_CLK1P       30.41 mm  MIPI_CSI_RX_CLK1N       30.44 mm  skew  0.04 mm OK  WARNING: vias 2/3 (P and N must use the same number of vias)
+MIPI_CSI_RX_D2P         38.13 mm  MIPI_CSI_RX_D2N         38.13 mm  skew  0.00 mm OK
+MIPI_CSI_RX_D3P         39.32 mm  MIPI_CSI_RX_D3N         39.32 mm  skew  0.00 mm OK  WARNING: vias 2/4 (P and N must use the same number of vias)
+MIPI_DSI_TX1_CLKP       39.93 mm  MIPI_DSI_TX1_CLKN       39.92 mm  skew  0.01 mm OK  WARNING: vias 4/2 (P and N must use the same number of vias)
+MIPI_DSI_TX1_D0P        27.42 mm  MIPI_DSI_TX1_D0N        27.47 mm  skew  0.05 mm OK  WARNING: vias 2/3 (P and N must use the same number of vias)
+MIPI_DSI_TX1_D1P        32.03 mm  MIPI_DSI_TX1_D1N        31.99 mm  skew  0.04 mm OK  WARNING: vias 3/4 (P and N must use the same number of vias)
+MIPI_DSI_TX1_D2P        29.73 mm  MIPI_DSI_TX1_D2N        29.73 mm  skew  0.00 mm OK
+MIPI_DSI_TX1_D3P        47.50 mm  MIPI_DSI_TX1_D3N        47.53 mm  skew  0.02 mm OK  WARNING: vias 4/6 (P and N must use the same number of vias)
+PCIE20_REFCLKP          27.95 mm  PCIE20_REFCLKN          27.99 mm  skew  0.05 mm OK  WARNING: vias 4/5 (P and N must use the same number of vias)
+PCIE20_RXP              20.90 mm  PCIE20_RXN              20.90 mm  skew  0.00 mm OK
+PCIE20_TXP               8.75 mm  PCIE20_TXN               8.78 mm  skew  0.03 mm OK
+PCIE20_TXP_C            17.69 mm  PCIE20_TXN_C            17.69 mm  skew  0.00 mm OK
+USB_OTG0_DP             13.63 mm  USB_OTG0_DM             13.63 mm  skew  0.00 mm OK
+17 pairs; worst skew / limit = 0.4; WARNING: 8 pairs with unequal P/N via counts: ['HDMI_TX_CLKP', 'MIPI_CSI_RX_CLK1P', 'MIPI_CSI_RX_D3P', 'MIPI_DSI_TX1_CLKP', 'MIPI_DSI_TX1_D0P', 'MIPI_DSI_TX1_D1P', 'MIPI_DSI_TX1_D3P', 'PCIE20_REFCLKP']

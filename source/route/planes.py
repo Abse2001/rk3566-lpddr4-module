@@ -247,6 +247,23 @@ for r in RAILS:
     report[r] = dict(vias=len(vs), covered=covered, pieces=len(holding), area=round(sum(p.area for p in holding), 1), unjoined=unjoined.get(r, 0))
     for p in holding: emit("inner2", r, p)
     placed.extend(holding)
+# inner2 ground fill: everything on inner2 that no supply island took becomes ground copper, so a fast inner3 trace
+# always has a plane 0.11 mm above it (without it the nearest reference there is inner4, 0.6 mm away, and the trace
+# impedance about doubles). SPLIT from the islands, CLR from every non-ground via and inner2 trace; only pieces tied
+# to ground by at least one ground via are kept (no floating copper).
+if os.environ.get("INNER2_GND", "1") != "0":
+    fill = outline.difference(unary_union([via_disc(v, CLR) for v in VIAS if v["net"] != "GND"] +
+                                          [ls.buffer(t["w"] / 2 + CLR) for t, ls in inner2_traces if t["net"] != "GND"]))
+    if placed: fill = fill.difference(unary_union(placed).buffer(SPLIT))
+    fill = fill.buffer(-0.06).buffer(0.06)  # drop slivers narrower than 0.12 mm
+    gv = [Point(v["x"], v["y"]) for v in VIAS if v["net"] == "GND"]
+    from shapely.strtree import STRtree as _ST
+    gt = _ST(gv); kept = 0; area = 0.0
+    for part in (fill.geoms if isinstance(fill, MultiPolygon) else [fill]):
+        if part.is_empty or part.area < 0.3: continue
+        if not any(part.contains(gv[i]) for i in gt.query(part)): continue
+        emit("inner2", "GND", part); kept += 1; area += part.area
+    print("inner2 ground fill:", kept, "pieces,", round(area, 1), "mm2")
 json.dump(out, open(os.environ.get("PLANES_OUT", D + "/planes.json"), "w"))
 if os.environ.get("CORRIDORS_OUT"):
     # corridor centre-lines widened to CORR: the router keeps other nets' vias and inner2 copper out of them

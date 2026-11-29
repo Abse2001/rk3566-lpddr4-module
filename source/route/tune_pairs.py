@@ -57,13 +57,9 @@ def obstacles(layer, skip_net):
     for p in pads:
         if p["layer"] == layer and p["net"] != skip_net: gs.append(box(p["x"] - p["w"] / 2, p["y"] - p["h"] / 2, p["x"] + p["w"] / 2, p["y"] + p["h"] / 2))
     return gs
-report = []
-for P_, N_ in pairs:
-    lp, ln = length(P_), length(N_)
-    short, long_ = (P_, N_) if lp < ln else (N_, P_)
-    need = abs(lp - ln)
-    if need <= TOL: report.append((P_, round(need, 3), "ok")); continue
-    partner_geom = [LineString([(a["x"], a["y"]), (b["x"], b["y"])]) for s in nets[long_]["segs"] for a, b in zip(s["pts"], s["pts"][1:])]
+def lengthen(short, need, long_=None):
+    """adds `need` (mm, outer-equivalent with DELAY) to net `short` with bumps; returns what was added"""
+    partner_geom = [LineString([(a["x"], a["y"]), (b["x"], b["y"])]) for s in nets[long_]["segs"] for a, b in zip(s["pts"], s["pts"][1:])] if long_ else []
     done = 0.0
     segs = nets[short]["segs"]
     MIN_L = float(os.environ.get("MIN_L", 0.5)); AMPS = tuple(float(a) for a in os.environ.get("AMPS", "0.45,0.35,0.25,0.15").split(",")); PITCH, BW = 0.4, 0.2  # bump every 0.4 mm, 0.2 mm wide
@@ -72,7 +68,7 @@ for P_, N_ in pairs:
         cands = sorted(((math.hypot(b["x"] - a["x"], b["y"] - a["y"]), si, k) for si, s in enumerate(segs) for k, (a, b) in enumerate(zip(s["pts"], s["pts"][1:]))), reverse=True)
         # skew from extra vias is compensated next to them (Intel P/N de-skew: fix it where it arises): the long
         # member's vias with no partner via within 1 mm; long-enough pieces nearest to one go first
-        extra = [v for v in nets[long_]["vias"] if not any(math.hypot(v["x"] - u["x"], v["y"] - u["y"]) < 1.0 for u in nets[short]["vias"])]
+        extra = [v for v in nets[long_]["vias"] if not any(math.hypot(v["x"] - u["x"], v["y"] - u["y"]) < 1.0 for u in nets[short]["vias"])] if long_ and not GROUP else []
         if extra and DELAY:
             def _d(c):
                 a, b = segs[c[1]]["pts"][c[2]], segs[c[1]]["pts"][c[2] + 1]
@@ -121,6 +117,39 @@ for P_, N_ in pairs:
             break
         if done == before: break
         if done < need - TOL: continue
+    return done
+report = []
+# GROUP=file.json {"net": ps to add, ...}: lane-to-lane matching. A listed pair member and its partner get the same
+# delay (bumps on each, away from the other), single-ended nets alone; the P/N pass below then removes what is left
+# between the two. Without GROUP only the P/N pass runs.
+GROUP = json.load(open(os.environ["GROUP"])) if os.environ.get("GROUP") else None
+if GROUP:
+    PS = json.load(open(D + "/ddr_timing.json"))["ps_per_mm"]["outer_0.11"]
+    partner = {}; 
+    for P_, N_ in pairs: partner[P_] = N_; partner[N_] = P_
+    import copy
+    def sync(n): cu["traces"] = [t for t in cu["traces"] if t["net"] != n] + [dict(t, net=n) for t in nets[n]["segs"]]
+    for net, ps in GROUP.items():
+        if net not in nets: print("group: no net", net); continue
+        need = ps / PS; mate = partner.get(net)
+        if not mate:
+            got = lengthen(net, need); print(f"group {net}: wanted {ps:.1f} ps, added {got * PS:.1f} ps"); continue
+        # a pair: the same delay on both members, or nothing (P/N skew must not change)
+        keep = {n: copy.deepcopy(nets[n]["segs"]) for n in (net, mate)}; sk0 = abs(length(net) - length(mate))
+        got = lengthen(net, need, mate); got2 = lengthen(mate, got, net) if got > TOL else 0.0
+        if got > TOL and abs(got2 - got) > TOL:  # the mate could not take as much: give the first one only that much
+            nets[net]["segs"] = copy.deepcopy(keep[net]); sync(net); nets[mate]["segs"] = copy.deepcopy(keep[mate]); sync(mate)
+            got = lengthen(net, got2, mate) if got2 > TOL else 0.0; got2b = lengthen(mate, got, net) if got > TOL else 0.0
+            if abs(got2b - got) > TOL or abs(abs(length(net) - length(mate)) - sk0) > TOL:
+                for n in (net, mate): nets[n]["segs"] = copy.deepcopy(keep[n]); sync(n)
+                got = 0.0
+        print(f"group {net} + {mate}: wanted {ps:.1f} ps, added {got * PS:.1f} ps to each")
+for P_, N_ in pairs:
+    lp, ln = length(P_), length(N_)
+    short, long_ = (P_, N_) if lp < ln else (N_, P_)
+    need = abs(lp - ln)
+    if need <= TOL: report.append((P_, round(need, 3), "ok")); continue
+    lengthen(short, need, long_)
     report.append((P_, round(abs(length(P_) - length(N_)), 3), "tuned" if abs(length(P_) - length(N_)) <= TOL + 0.02 else "STILL SKEWED"))
 json.dump(rt, open(RP, "w"))
 json.dump(cu, open(CP, "w"))

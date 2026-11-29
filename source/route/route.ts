@@ -136,6 +136,7 @@ const neck = new Uint8Array(NN), bgaBox = new Map<string, number[]>()
 }
 // ground layers (GND_SIG): kept solid under the BGA / fine-pitch fields and under the routed DDR copper (fast: the
 // DDR traces on top reference inner1, those on the bottom inner4)
+const REF3_CELLS: number[] = []  // inner2 cells over fixed fast inner3 copper (priced below, once the cost maps exist)
 if (GND_SIG) {
   const blk = (l: number, c: number) => { blockT[l][c] += 1000; blockTW[l][c] += 1000; blockTB[l][c] += 1000 }
   // GND_SIG_BGA: the ground layers under the SoC ball field also take slow signals (still never next to a fast trace);
@@ -147,12 +148,17 @@ if (GND_SIG) {
     blk(4, c); blk(5, c)
   }
   const RR = W_SIG / 2 + 3 * 0.0764 + W_SIG / 2 + GAP
+  const RR3 = W_SIG / 2 + 3 * 0.114 + W_SIG / 2 + GAP  // inner3 to inner2: 0.114 mm of dielectric
+  // on inner2 this is a price, not a block: a short crossing cuts a slot of ~0.5 mm (harmless), running along the fast
+  // trace for millimetres is what must not happen -- each cell there costs (1 + REF3_COST) times a free one
   let n = 0
   for (const t of fixed.traces) {
     // fixed copper of a fast net (the DDR block, and kept fast traces of an ECO) needs its reference plane too
-    if (!(t.net.startsWith("DDR_") || /^(HDMI_TX_[CD]|MIPI_|PCIE20_|USB_OTG0_D|EMMC_|CM4_SD_)/.test(t.net)) || (t.layer !== "top" && t.layer !== "bottom")) continue
-    const l = t.layer === "top" ? 4 : 5
-    for (let i = 1; i < t.pts.length; i++) for (const c of cellsWithin({ kind: "seg", x: t.pts[i - 1].x, y: t.pts[i - 1].y, x2: t.pts[i].x, y2: t.pts[i].y, r: t.w / 2 }, RR)) { blk(l, c); n++ }
+    // top references inner1, bottom inner4, inner3 its near plane inner2 (0.114 mm above it): no other net's trace
+    // may run or cross there (it would cut a slot in the plane right over the fast trace)
+    if (!(t.net.startsWith("DDR_") || /^(HDMI_TX_[CD]|MIPI_|PCIE20_|USB_OTG0_D|EMMC_|CM4_SD_)/.test(t.net)) || (t.layer !== "top" && t.layer !== "bottom" && t.layer !== "inner3")) continue
+    const l = t.layer === "top" ? 4 : t.layer === "bottom" ? 5 : 3
+    for (let i = 1; i < t.pts.length; i++) for (const c of cellsWithin({ kind: "seg", x: t.pts[i - 1].x, y: t.pts[i - 1].y, x2: t.pts[i].x, y2: t.pts[i].y, r: t.w / 2 }, l === 3 ? RR3 : RR)) { if (l === 3) REF3_CELLS.push(c); else blk(l, c); n++ }
   }
   console.log("ground layers open to slow signals; kept solid under BGAs and", n, "DDR reference cells")
 }
@@ -258,6 +264,7 @@ for (const [name, ps] of padsByNet) {
 // ---------------- occupancy (other nets' routed copper) ----------------
 const occT = ALL_L.map(() => new Uint16Array(NN)), occV = new Uint16Array(NN)
 const histT = ALL_L.map(() => new Float32Array(NN)), histV = new Float32Array(NN)
+for (const c of REF3_CELLS) histT[3][c] = +(process.env.REF3_COST ?? 6)
 const disk = (r: number) => { const o: number[] = []; const k = Math.ceil(r / P); for (let dj = -k; dj <= k; dj++) for (let di = -k; di <= k; di++) if (Math.hypot(di, dj) * P < r - EPS) o.push(di, dj); return o }
 const D_TT = disk(W_SIG + GAP + 0.0), D_TTW = disk(W_PWR / 2 + W_SIG / 2 + GAP), D_TTB = disk(W_BIG / 2 + W_SIG / 2 + GAP), D_BTV = disk(W_BIG / 2 + VGAP + VIA_D / 2), D_TV = disk(W_SIG / 2 + VGAP + VIA_D / 2), D_VV = disk(VIA_D + VGAP)
 const D_WTV = disk(W_PWR / 2 + VGAP + VIA_D / 2)
