@@ -1,1 +1,1 @@
-parts whose pads conflict with fixed copper: {'U7': [('OUT', 'VCC0V6_DDR', 'DDR_DQ11_a', 'trace', 0.0), ('OUT', 'VCC0V6_DDR', 'DDR_DQ10_a', 'trace', 0.0475), ('OUT', 'VCC0V6_DDR', 'DDR_DMI1_a', 'trace', 0.0)], 'C147': [('pin1', 'VCC_1V8', 'DDR_DMI0_a', 'trace', 0.0), ('pin2', 'GND', 'DDR_DMI0_a', 'trace', 0.0), ('pin2', 'GND', 'DDR_DQ6_a', 'trace', 0.0)], 'C148': [('pin1', 'VCC0V6_DDR', 'DDR_DQS1_c_a', 'trace', 0.0753), ('pin1', 'VCC0V6_DDR', 'DDR_DMI0_a', 'trace', 0.0), ('pin1', 'VCC0V6_DDR', 'DDR_DQ6_a', 'trace', 0.0)]}
+parts whose pads conflict with fixed copper: {}

@@ -230,7 +230,7 @@ for _ in range(3): C("VCC0V6_DDR", "GND", "100nF", "C_100N_0201", "decap")  # LP
 # A DDR via between an outer layer and inner3 moves its return current between the ground plane and the VCC_DDR
 # plane (inner2): a VCC_DDR-to-ground capacitor within 5 mm carries it across, at most 4 vias per capacitor
 # (Rockchip RK356x design guide, layer changes; route/ddr_return.py checks it). Placed by eco_return_caps.py.
-N_RETURN = 9
+N_RETURN = 8
 for _ in range(N_RETURN): C("VCC_DDR", "GND", "100nF", "C_100N_0201", "return")
 
 # ---------------- sanity ----------------
