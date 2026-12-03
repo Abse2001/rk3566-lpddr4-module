@@ -43,7 +43,7 @@ for b, g in pw.items():
     u1[b] = rails.RK3566[g]
 for c in ddr["connections"]:  # routed LPDDR4 nets
     for p in c["pointsToConnect"]:
-        if p["pointId"].startswith("U1_"):
+        if p["pointId"][:3] in ("U1_", "U1."):
             u1[p["pointId"][3:]] = "DDR_" + c["name"]
 for pin, v in cm4.items():
     if v["ball"]:
@@ -71,7 +71,7 @@ comp("U1", "RK3566", u1, group="soc")
 u2 = {}
 for c in ddr["connections"]:
     for p in c["pointsToConnect"]:
-        if p["pointId"].startswith("U2_"):
+        if p["pointId"][:3] in ("U2_", "U2."):
             u2[p["pointId"][3:]] = "DDR_" + c["name"]
 for c in pmeta["powerConnections"]:
     if c["name"].startswith("power_U2_"):
@@ -225,6 +225,13 @@ comp("U7", "LDO_VDDQ", {"1": "VCC_1V8", "2": "GND", "3": "VCC_DDR", "4": "VDDQ_F
 R("VCC0V6_DDR", "VDDQ_FB", "1.8k", "R_1K8", "pmic"); R("VDDQ_FB", "GND", "20k", "R_20K_1%", "pmic")
 C("VCC_1V8", "GND", "1uF", "C_1U_0201", "pmic"); C("VCC0V6_DDR", "GND", "10uF", "C_10U_0402", "pmic")
 for _ in range(3): C("VCC0V6_DDR", "GND", "100nF", "C_100N_0201", "decap")  # LPDDR4X VDDQ, at U2
+
+# ---------------- LPDDR4 return-path capacitors ----------------
+# A DDR via between an outer layer and inner3 moves its return current between the ground plane and the VCC_DDR
+# plane (inner2): a VCC_DDR-to-ground capacitor within 5 mm carries it across, at most 4 vias per capacitor
+# (Rockchip RK356x design guide, layer changes; route/ddr_return.py checks it). Placed by eco_return_caps.py.
+N_RETURN = 9
+for _ in range(N_RETURN): C("VCC_DDR", "GND", "100nF", "C_100N_0201", "return")
 
 # ---------------- sanity ----------------
 nets = {}
