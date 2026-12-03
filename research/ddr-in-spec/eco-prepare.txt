@@ -1,0 +1,21 @@
+168 routed nets: keep 148 (plane nets partly: 50 drop pieces removed), re-route 20
+   CM4_ID_SC - trace bottom near GND
+   CM4_ID_SD - trace top near DDR_DQ9_b
+   CM4_PCIe_CLK_nREQ - trace inner3 near DDR_DMI1_b
+   CM4_PCIe_nRST - trace bottom near DDR_DQ8_b
+   CM4_nRPIBOOT - trace inner3 near DDR_RZQ
+   EMMC_CLK - via bottom near DDR_DQ8_b
+   EMMC_CMD - trace top near DDR_DQS1_c_b
+   EMMC_D0 - trace top near DDR_DQS1_t_b
+   EMMC_D1 - trace top near DDR_DQS1_c_b
+   EMMC_D3 - trace bottom near GND
+   EMMC_D4 - trace bottom near VCC_1V8
+   EMMC_D5 - trace top near DDR_DQS1_c_b
+   EMMC_D6 - trace top near DDR_DQS1_c_b
+   EMMC_D7 - trace inner3 near DDR_DMI1_b
+   EMMC_RSTN - via top near DDR_DQS1_c_b
+   LPDDR4_ZQ0 - pad ('U2', 'A5') moved
+   VCCA1V8_PMU - pad ('U2', 'F1') moved
+   VCC_1V8 - pad ('C134', 'pin1') moved
+   VCC_3V3 - trace inner3 near DDR_DQ14_a
+   VDDQ_FB - pad ('U7', 'FB') moved

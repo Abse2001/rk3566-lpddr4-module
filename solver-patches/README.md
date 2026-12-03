@@ -22,3 +22,21 @@ What they change in the negotiated-lane DDR router:
 
 The RK3566 runner (`source/route/run-lane.ts`) passes the JLC06161H-1080A stackup:
 `layerZ`, `layerDelay` (inner3 1.16) and `viaDelayFactor` 1.2.
+
+## Solver state behind the in-spec LPDDR4 block
+
+The in-spec block in `source/route/ddr.lane.routed.json` (branch `ddr-in-spec`) was solved with a later working state of the
+solver that is not a patch series yet. The files are recorded whole in `bus-lanes-solver/in-spec-ddr/` (copies; they
+replace the files of the same name in the solver's `lib/`, the two scripts are stand-alone):
+
+- `lib/negotiated-lane-router.ts`, `lib/negotiated-lane-solver.ts`, `lib/negotiated-net-router.ts`
+- `scripts/repair.ts`, `scripts/capacity.py`
+
+What they add (short list; the code is the reference):
+
+1. In-pad power vias centred.
+2. Cross-layer pricing of later groups' lone paths (`laterLoneCost` / `laterLoneCrossLayers`).
+3. Frozen-copper spacing symmetric at the breakout boundary.
+4. Rip-up-and-reroute repair script (`scripts/repair.ts`): rips up the named nets and routes them again with every
+   other trace of the routed board frozen.
+5. Escape-capacity ILP (`scripts/capacity.py`): how many DDR balls can leave a BGA field at once on the signal layers.
