@@ -1,5 +1,5 @@
-# Via-in-pad for the supply and ground balls of the RK3566 inner 0.65 mm grid and of the eMMC (0.5 mm), where
-# the supplied DDR-corner fanout has not already dropped the ball. A via goes on the ball centre when it clears
+# Via-in-pad for the supply and ground balls of the RK3566 inner 0.65 mm grid, of the LPDDR4 (U2) and of the eMMC
+# (0.5 mm), where fixed copper has not already dropped the ball. A via goes on the ball centre when it clears
 # all other copper by 0.1 mm on every layer; the decoupling capacitors under the SoC (place.py) sit on these vias.
 # Output: bga_vias.json [{x, y, d, hole, net, ball}]
 import json, os, math
@@ -25,7 +25,7 @@ NFIXED = sum(len(t["pts"]) - 1 for t in fixed["traces"]) + len(fixed["vias"])
 tree = STRtree([g for g, _ in copper])
 out = []
 for p in pads:
-    if p["ref"] not in ("U1", "U6") or not p["net"]: continue
+    if p["ref"] not in ("U1", "U2", "U6") or not p["net"]: continue
     n = p["net"]
     if not (n == "GND" or n.startswith(("VDD", "VCC"))): continue
     ball = p["names"][0]

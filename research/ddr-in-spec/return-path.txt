@@ -1,0 +1,7 @@
+112 DDR signal vias; ground vias considered 254; VCC_DDR capacitors 20; layer changes to/from inner3: 54
+without a ground via within 0.762 mm: 4
+   DDR_CK_t_b via at board (10.105, -11.510) = RK3566 + (-5.10, 7.49): nearest ground via 1.01 mm
+   DDR_DQS1_c_a via at board (5.355, -7.160) = RK3566 + (-9.85, 11.84): nearest ground via 0.80 mm
+   DDR_DQ3_a via at board (6.605, -7.110) = RK3566 + (-8.60, 11.89): nearest ground via 0.78 mm
+   DDR_DQ3_a via at board (6.605, -7.110) = RK3566 + (-8.60, 11.89): nearest ground via 0.78 mm
+without a VCC_DDR capacitor left within 5.0 mm (4 vias per capacitor): 0

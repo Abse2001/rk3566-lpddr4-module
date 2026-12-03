@@ -30,3 +30,19 @@ Status legend: **fixed** (done and verified), **in progress**, **open**.
 | A5 | R1 / R3 limits were not tied to a standard (8 ps for MIPI, 25 ps for HDMI, any plane gap = fail) | Rules rewritten with the source of each limit in the code (`si/rules_check.py`) |
 | P11 | VCC_1V8 ran 17 mm on inner2 over fast traces; moving it made its drop worse | Fixed with source-first trunk building for VCC_1V8 (`design/currents.json` sources): off inner2, drop 98 mV (was 103) |
 | J8 | No guard for the agreed 0.15 mm via-hole-to-copper floor | `check.py` fails below `HOLE_FLOOR` (0.15 mm); smallest on the board 0.15 mm |
+
+## In-spec LPDDR4 block (branch `ddr-in-spec`): integration in progress, board NOT rebuilt yet
+
+The routed copper, `index.circuit.json` and `fab/` in this branch are still the 0.1.22 board. The new block, the
+placement ECO and the return-path parts are in the design data; the re-route is blocked by D2.
+
+| ID | Finding | Status |
+|---|---|---|
+| D1 | New block (`route/ddr.lane.routed.json`, 68 nets, 116 vias; old one kept as `ddr.lane.routed.v22.json`) was solved with the RAM at RK3566 + (-5.0, 16.75) | U2, R1, C75, C95, C134, C139-C144, C149-C151 moved by (-1.00, +0.15) mm (`design/eco_ram_shift.py`); all 921 pads of the solver's problem (U1 565, U2 200, 78 passives) coincide with the board pads (name, net, layer, size; largest offset 8e-15 mm) |
+| D2 | **U7 (VDDQ LDO, top), C147 and C148 (its capacitors, bottom) sit on the new block's channel-A data copper** (pads shorted to DDR_DQ9/10/11_a, DMI0/1_a, DQ6_a, DQ14_a; `research/ddr-in-spec/pad-conflicts.txt`). They were not in the solver's problem | **open: needs a decision**; these parts are outside the ECO group. A legal spot exists 3.4 mm south-west: U7 (0.35, -15.65) top, C147 (-0.45, -14.95) and C148 (2.05, -16.35) bottom |
+| D3 | R1 at its moved position is inside the 2.6 mm screw-head keep-out of the (0,0) hole (outline 1.94 mm from the hole centre) | open: nearest legal spot is 0.7 mm south, (1.249, -3.412); its nets are not part of the frozen block |
+| D4 | DQS1_c_b came 0.0986 mm from DQS1_t_b (rule 0.1) at a 5 um jog | fixed in `route/ddr_import.py` (jog 20 um later, length unchanged); no gap under 0.1 mm left in the block |
+| D5 | Via hole to other DDR copper: 272 places under 0.2 mm (107 under 0.18), smallest 0.1615 mm | above the 0.15 mm floor the board uses; block not altered |
+| D6 | Return paths (`route/ddr_return.py`): after via-in-pad on every supply/ground ball of U2 and the U1 inner grid, 62 of 112 DDR vias had no ground via within 30 mil, 24 of 54 inner3 layer changes no VCC_DDR capacitor within 5 mm | 40 ground vias added (`route/ddr_return_vias.json`), 9 capacitors added (C152-C160, `design/eco_return_caps.py`; 5 of the solver problem's 8 positions are legal on the board). Left: CK_t_b via at RK+(-5.10, 7.49) (nearest ground via 1.01 mm), DQS1_c_a at RK+(-9.85, 11.84) (0.80 mm), DQ3_a at RK+(-8.60, 11.89) (0.78 mm): no room within 0.762 mm. Capacitors: all 54 served |
+| D7 | Plain-length table (`rk-check.ts`): DQS0_a P/N differ by 15.8 mil (limit 12) | The solver matched delay, not length: P runs 11.6 mm on inner3, N 9.5 mm on inner3 and 3.8 mm on top. Delay check (`ddr_timing.py`) 0.3 ps (limit 1.8), ngspice 1.7 ps. DQS1_a likewise has N on top for 10 mm while P is on the bottom (0.5 ps / 0.7-0.8 ps). Reported, not changed |
+| D8 | DQ3_a carries a via at RK+(-8.60, 11.89) that returns to the same layer at the same point (top -> bottom -> top): a 1.5 mm stub via | reported, not changed (it counts twice in the via total of 116) |

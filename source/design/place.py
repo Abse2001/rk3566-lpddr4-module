@@ -19,7 +19,7 @@ HOLES = [(0, 0), (33, 0), (0, -48), (33, -48)]
 RK = (15.2, -19.0)
 FIXED = {
     "U1": dict(x=RK[0], y=RK[1], rot=0, layer="top"),
-    "U2": dict(x=RK[0] - 4, y=RK[1] + 16.6, rot=0, layer="top"),
+    "U2": dict(x=RK[0] - 5, y=RK[1] + 16.75, rot=0, layer="top"),  # in-spec DDR block (was RK + (-4, 16.6); eco_ram_shift.py moved the placed parts)
     "U6": dict(x=25.6, y=-4.6, rot=0, layer="top"),
     # CM4 connectors: centred 26.5 mm from the (0,0)/(33,0) hole row (pins 1/101 at -16.7, 99/199 at -36.3)
     "J1": dict(x=-0.46, y=-26.5, rot=0, layer="bottom", oddSide=1),
@@ -126,7 +126,7 @@ top_block = unary_union(top + vias_ddr)
 # and under the eMMC (0.5 mm pitch: its inner balls escape only through vias in their pads)
 EM = FIXED["U6"]
 bottom_block = unary_union(bot + vias_ddr + [box(EM["x"] - 4.0, EM["y"] - 3.75, EM["x"] + 4.0, EM["y"] + 3.75), box(RK[0] - 7.6, RK[1] - 7.0, RK[0] + 7.6, RK[1] + 7.0),
-                                   box(RK[0] - 4 - 7.0, RK[1] + 16.6 - 4.6, RK[0] - 4 + 7.0, RK[1] + 16.6 + 4.6)])
+                                   box(RK[0] - 5 - 7.0, RK[1] + 16.75 - 4.6, RK[0] - 5 + 7.0, RK[1] + 16.75 + 4.6)])
 
 # escape corridor: the signals leaving the SoC ball field need the band just outside it on every layer, so no part
 # goes there (the 0201 decaps under the SoC sit on the ball vias, inside the field, and are placed separately).

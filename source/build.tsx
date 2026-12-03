@@ -60,7 +60,7 @@ if (process.env.MODE === "pads") {
   await Bun.write(dir + "/design/pads.json", JSON.stringify({ pads, footprintVias: vias, board: BOARD, rk: RK }))
   const unnamed = pads.filter((p) => p.net === null && !["U1", "U2", "U6"].includes(p.ref) && !/^NC/.test(p.names[0] ?? ""))
   console.log(`pads ${pads.length}, footprint vias ${vias.length}; pads without a net: ${unnamed.length}`, unnamed.slice(0, 12).map((p) => `${p.ref}.${p.names[0]}`).join(" "))
-  const errs = cj.filter((e) => e.type.includes("error")); console.log("errors", errs.length, errs.slice(0, 3).map((e) => e.message?.slice(0, 120)))
+  const errs = cj.filter((e) => e.type.includes("error")); console.log("errors", errs.length, errs.slice(0, +(process.env.NERR ?? 3)).map((e) => e.message?.slice(0, 120)))
   process.exit(0)
 }
 // ---------- copper made outside tscircuit ----------
