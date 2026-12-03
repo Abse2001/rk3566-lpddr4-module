@@ -9,13 +9,13 @@ PASS  DQS1_a P/N mismatch 3.2 mil (< 12)
 PASS  BYTE1_a DQ/DM to DQS worst mismatch 330 mil (< 600)
 PASS  DQS1_a to CLK_a mismatch 365 mil (< 1200)
 PASS  CK_b P/N mismatch 0.1 mil (< 12)
-PASS  CA_b to CLK worst mismatch 218 mil (< 500)
+PASS  CA_b to CLK worst mismatch 243 mil (< 500)
 PASS  DQS0_b P/N mismatch 0.5 mil (< 12)
-PASS  BYTE0_b DQ/DM to DQS worst mismatch 258 mil (< 600)
+PASS  BYTE0_b DQ/DM to DQS worst mismatch 347 mil (< 600)
 PASS  DQS0_b to CLK_b mismatch 110 mil (< 1200)
 PASS  DQS1_b P/N mismatch 0.3 mil (< 12)
-PASS  BYTE1_b DQ/DM to DQS worst mismatch 531 mil (< 600)
+PASS  BYTE1_b DQ/DM to DQS worst mismatch 557 mil (< 600)
 PASS  DQS1_b to CLK_b mismatch 520 mil (< 1200)
-INFO  spacing: 30.3% of 1162 mm DDR copper is closer than 2W (0.22 mm edge) to another DDR net (BGA breakouts included); CK/DQS below 3W: 70.3 mm
-INFO  vias per net: 0..2, total 114
+INFO  spacing: 31.7% of 1138 mm DDR copper is closer than 2W (0.22 mm edge) to another DDR net (BGA breakouts included); CK/DQS below 3W: 58.2 mm
+INFO  vias per net: 0..2, total 112
 RESULT: FAIL
