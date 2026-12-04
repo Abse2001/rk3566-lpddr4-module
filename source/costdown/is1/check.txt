@@ -1,0 +1,20 @@
+Reference planes: 0 slow traces under fast traces []
+DRC: 2 clearance violations (< 0.1 mm), 0 copper too close to edge/holes, 0 pours near edge, 0 via-hole spacing issues, 0 pad pairs < 0.15 mm
+   ('top', 0.094, 'trace', 'EMMC_D5', 'via', 'EMMC_CLK', 19.45, -12.03)
+   ('top', 0.094, 'trace', 'EMMC_D5', 'via', 'EMMC_CLK', 19.47, -11.93)
+Via hole to other-net copper (>= 0.2 mm, JLCPCB DFM 'Danger' below 0.18; fails the check only with HOLE_RULE=1): 11313 issues (+306 inside the frozen DDR block) [('top', 0.189, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.155, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.169, 'DDR_ODT_a', 'via', 'GND', 8.6, -13.96), ('top', 0.196, 'DDR_ODT_a', 'via', 'GND', 7.5, -10.71), ('top', 0.172, 'DDR_DQ2_b', 'via', 'GND', 13.6, -13.46)]
+Via hole to other-net copper: smallest 0.144 mm; below the 0.15 mm floor: 2 [('top', 0.144, 'EMMC_CLK', 'trace', 'EMMC_D5', 19.2, -11.85), ('top', 0.144, 'EMMC_CLK', 'trace', 'EMMC_D5', 19.2, -11.85)]
+Connectivity: 232/236 nets complete
+   open ('VCC_DDR', 2, [['U1.1D5', 'U1.1D6', 'U1.1D7'], ['C156.pin1', 'C159.pin1']])
+   open ('VCC0V6_DDR', 15, [['U1.1E6', 'U1.1E7', 'U1.1E9'], ['U2.B3', 'U2.B5', 'U2.B8'], ['U2.U3'], ['U2.U10']])
+   open ('VDD_GPU', 10, [['U1.1L8', 'C80.pin1'], ['U1.1L9'], ['U1.1M7'], ['U1.1M8']])
+   open ('VDD_NPU', 6, [['U1.1G15'], ['U1.1H14', 'C84.pin1'], ['U1.1H15'], ['U1.1J14']])
+Differential pairs: 0 over the P/N skew limit (ps, calibrated via delay), 8 with unequal P/N via counts -- WARNING: prefer the same number of vias on P and N
+   WARNING pair vias ('HDMI_TX_CLKP', 3, 'HDMI_TX_CLKN', 5)
+   WARNING pair vias ('MIPI_CSI_RX_CLK1P', 2, 'MIPI_CSI_RX_CLK1N', 3)
+   WARNING pair vias ('MIPI_CSI_RX_D3P', 2, 'MIPI_CSI_RX_D3N', 4)
+   WARNING pair vias ('MIPI_DSI_TX1_CLKP', 4, 'MIPI_DSI_TX1_CLKN', 2)
+   WARNING pair vias ('MIPI_DSI_TX1_D0P', 2, 'MIPI_DSI_TX1_D0N', 3)
+   WARNING pair vias ('MIPI_DSI_TX1_D1P', 3, 'MIPI_DSI_TX1_D1N', 4)
+   WARNING pair vias ('MIPI_DSI_TX1_D3P', 4, 'MIPI_DSI_TX1_D3N', 6)
+   WARNING pair vias ('PCIE20_REFCLKP', 4, 'PCIE20_REFCLKN', 5)

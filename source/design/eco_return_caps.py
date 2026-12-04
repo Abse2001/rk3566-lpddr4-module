@@ -16,7 +16,11 @@ S = os.path.dirname(os.path.abspath(__file__)) + "/.."; RK = (15.2, -19.0)
 net = json.load(open(S + "/design/netlist.json")); fp = json.load(open(S + "/design/footprints.json"))
 place = json.load(open(S + "/design/placement.json"))
 P = json.load(open(S + "/design/pads.json")); pads, fvias = P["pads"], P["footprintVias"]
-fx = json.load(open(S + "/route/fixed.json")); bv = json.load(open(S + "/route/bga_vias.json"))
+# COPPER=copper.json ISLAND=planes.json KEEP=C152,C153: a later pass on a routed board. The capacitors named in KEEP
+# stay; the others are placed again clear of all routed copper, and pin 1 must take a via inside the VCC_DDR island
+# of planes.json (under the SoC the inner2 plane belongs to other rails, and a capacitor there cannot reach VCC_DDR).
+# SITES=file.json records the via site found for each pad of the newly placed parts.
+fx = json.load(open(os.environ.get("COPPER", S + "/route/fixed.json"))); bv = json.load(open(S + "/route/bga_vias.json"))
 comps = {c["ref"]: c for c in net["components"]}
 ROLE = "C_100N_0201"; CLR = float(os.environ.get("CLR", 0.2)); REACH, PER_CAP = 5.0, 4
 BOARD = box(-3.5, -51.5, 36.5, 3.5).buffer(-0.3)
@@ -47,7 +51,13 @@ def padgeoms(role, pl):
         g = box(x - p["w"] / 2, p["y"] - p["h"] / 2, x + p["w"] / 2, p["y"] + p["h"] / 2)
         out.append(translate(srot(g, pl.get("rot", 0), origin=(0, 0)), pl["x"], pl["y"]))
     return out
-ret = [c["ref"] for c in net["components"] if c.get("group") == "return"]
+KEEP = [r for r in os.environ.get("KEEP", "").split(",") if r]
+ret = [c["ref"] for c in net["components"] if c.get("group") == "return" and c["ref"] not in KEEP]
+ISL = None
+if os.environ.get("ISLAND"):
+    from shapely.geometry import Polygon
+    ISL = unary_union([Polygon([(a["x"], a["y"]) for a in q["outer"]], [[(a["x"], a["y"]) for a in h] for h in q["holes"]]).buffer(0)
+                       for q in json.load(open(os.environ["ISLAND"])) if q["layer"] == "inner2" and q["net"] == "VCC_DDR"]).buffer(-0.325)
 for r in ret: place.pop(r, None)  # placed again below
 cop = {"top": [], "bottom": []}
 for p in pads:
@@ -58,6 +68,8 @@ for t in fx["traces"]:
 for v in fx["vias"] + bv + fvias:
     g = Point(v["x"], v["y"]).buffer(v["d"] / 2, 12); cop["top"].append(g); cop["bottom"].append(g)
 cop = {k: unary_union(v) for k, v in cop.items()}
+# routed vias of a pad's own net may sit in or next to that pad (a plane drop already there): per-net copper
+own = {n: {l: unary_union([Point(v["x"], v["y"]).buffer(v["d"] / 2, 12) for v in fx["vias"] if v["net"] == n]) for l in ("top", "bottom")} for n in ("VCC_DDR", "GND")} if os.environ.get("COPPER") else None
 occ = {"top": [], "bottom": []}; ext = {"top": [], "bottom": []}
 for r, pl in place.items():
     if r not in comps: continue
@@ -81,9 +93,10 @@ def via_site(padg, netname):
     x0, y0, x1, y1 = padg.bounds
     for i in range(int((x1 - x0) / 0.05) + 1):
         for j in range(int((y1 - y0) / 0.05) + 1):
-            g = Point(x0 + i * 0.05, y0 + j * 0.05).buffer(0.125, 12)
-            if all(_cu[l][k][1] == netname or _cu[l][k][0].distance(g) >= VIA_CLR for l in _L for k in _tr[l].query(g.buffer(VIA_CLR))): return True
-    return False
+            c = Point(x0 + i * 0.05, y0 + j * 0.05); g = c.buffer(0.125, 12)
+            if netname == "VCC_DDR" and ISL is not None and not ISL.contains(c): continue
+            if all(_cu[l][k][1] == netname or _cu[l][k][0].distance(g) >= VIA_CLR for l in _L for k in _tr[l].query(g.buffer(VIA_CLR))): return (round(c.x, 4), round(c.y, 4))
+    return None
 def legal(pl):
     o = outline(ROLE, pl); lay = pl["layer"]
     if not BOARD.contains(o) or o.intersects(HOLES): return False
@@ -91,10 +104,18 @@ def legal(pl):
     e = extent(ROLE, pl)
     if any(e.distance(e2) < jlc("chip", k2) - 1e-6 for k2, e2 in ext[lay]): return False
     pg = padgeoms(ROLE, pl)  # pin 1 = VCC_DDR, pin 2 = GND
-    return all(cop[lay].distance(g) >= CLR for g in pg) and via_site(pg[0], "VCC_DDR") and via_site(pg[1], "GND")
+    if own is None:
+        if not all(cop[lay].distance(g) >= CLR for g in pg): return False
+    elif not all(copx[n][lay].distance(g) >= CLR for g, n in zip(pg, ("VCC_DDR", "GND"))): return False
+    a = via_site(pg[0], "VCC_DDR"); b = a and via_site(pg[1], "GND")
+    if a and b: pl["_sites"] = [a, b]
+    return bool(a and b)
+copx = {n: {l: cop[l].difference(own[n][l].buffer(0.001)) for l in ("top", "bottom")} for n in ("VCC_DDR", "GND")} if own else None
 def take(pl):
     occ[pl["layer"]].append(outline(ROLE, pl)); ext[pl["layer"]].append(("chip", extent(ROLE, pl)))
-    cop[pl["layer"]] = cop[pl["layer"]].union(unary_union(padgeoms(ROLE, pl)))
+    u = unary_union(padgeoms(ROLE, pl)); cop[pl["layer"]] = cop[pl["layer"]].union(u)
+    if copx:
+        for n in copx: copx[n][pl["layer"]] = copx[n][pl["layer"]].union(u)
 # the DDR vias that change to/from inner3 (board coordinates)
 R = json.load(open(S + "/route/ddr.lane.routed.json"))
 matched = {n for g in R.get("buses", []) + R.get("differentialPairs", []) for n in g["connectionNames"]}
@@ -118,7 +139,7 @@ new = []
 I = json.load(open(S + "/route/ddr.input.json")); seen = {}
 for o in I["obstacles"]:
     if str(o.get("componentId", "")).startswith("C_RETURN_VCC_DDR"): seen.setdefault(o["componentId"], []).append(o)
-for cid, (a, b) in sorted(seen.items()):
+for cid, (a, b) in ([] if KEEP else sorted(seen.items())):
     v, g = (a, b) if "VCC_DDR" in a["connectedTo"] else (b, a)
     x, y = (a["center"]["x"] + b["center"]["x"]) / 2 + RK[0], (a["center"]["y"] + b["center"]["y"]) / 2 + RK[1]
     ang = math.degrees(math.atan2(v["center"]["y"] - g["center"]["y"], v["center"]["x"] - g["center"]["x"]))
@@ -150,6 +171,8 @@ while True:
     take(best[1]); new.append(best[1])
     print(f"added at ({best[1]['x']}, {best[1]['y']}) rot {best[1]['rot']} {best[1]['layer']}: {best[0]} unserved vias in reach, {len(un)} were unserved")
 print("return capacitors:", len(new), "| DDR vias to/from inner3:", len(dem), "| still unserved:", len(uncapped(caps + [(p['x'], p['y']) for p in new])))
+if os.environ.get("SITES"): json.dump([{"x": p["x"], "y": p["y"], "rot": p["rot"], "layer": p["layer"], "sites": p["_sites"]} for p in new], open(os.environ["SITES"], "w"))
+for p in new: p.pop("_sites", None)
 if os.environ.get("DRY"): sys.exit(0)
 assert len(ret) == len(new), f"netlist has {len(ret)} return capacitors, {len(new)} fit: set N_RETURN in netlist.py"
 for r, pl in zip(ret, new): place[r] = dict(pl, schX=0, schY=0)

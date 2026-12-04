@@ -48,12 +48,14 @@ def geoms(layer, skip):
 
 def route(net):
     tp = [p for p in pads if p["net"] == net]
+    if os.environ.get("TERM"): tp = [p for p in tp if p["ref"] in os.environ["TERM"].split(",")]  # TERM=U1,R37: one leg of a net with more pads (take its other legs out of COPPER first and put them back after)
     assert len(tp) == 2, (net, len(tp))
     # rip up
     cu["traces"] = [t for t in cu["traces"] if t["net"] != net]; cu["vias"] = [v for v in cu["vias"] if v["net"] != net]
     fast = bool(FAST.match(net))
     x0 = min(p["x"] for p in tp) - BOXM + float(os.environ.get("GRID_OFF", 0)) * G; x1 = max(p["x"] for p in tp) + BOXM
     y0 = min(p["y"] for p in tp) - BOXM + float(os.environ.get("GRID_OFF", 0)) * G; y1 = max(p["y"] for p in tp) + BOXM
+    if os.environ.get("GRID_SNAP"): x0 = round(x0 / G) * G; y0 = round(y0 / G) * G  # the router's own 0.05 mm grid (channels it used stay open)
     xs = np.arange(x0, x1, G); ys = np.arange(y0, y1, G); NX, NY = len(xs), len(ys)
     X, Y = np.meshgrid(xs, ys)
     win = box(x0 - 1, y0 - 1, x1 + 1, y1 + 1)
