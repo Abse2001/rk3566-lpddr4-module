@@ -19,7 +19,7 @@ Full-board checks (`source/check.py`, `source/pairs.py` on `source/route/final/`
 | Fast traces over unbroken GND (reference plane) | 0 issues |
 | Connectivity (pads, traces, vias, pours) | 236 / 236 nets |
 | Differential pairs P/N (0.13 mm, USB 0.25 mm) | 17 / 17 within limit |
-| LPDDR4 block | in-spec block (0.1.23; DQS0_a bump in 0.1.24), copper identical to the frozen reference (`source/route/ddr_compare.py`). Delay check (per-layer ps/mm + via barrels, `source/route/ddr_timing.py`): all lines pass, CK/DQS P/N 0.0-0.5 ps. Rockchip plain-length table: all lines pass (DQS0_a P/N 9.3 mil of 12 after its compensation bump, ISSUES D13; delay 0.8 ps of 1.8). ngspice (`ddr_sim.py`, LPDDR4X 0.6 V) P/N crossing skew 0.0-2.8 ps (DQS0_a 2.8), eyes 205-212 ps of 321 ps at 3120 MT/s |
+| LPDDR4 block | in-spec block (0.1.23; DQS0_a bump in 0.1.24, published as 0.1.25), copper identical to the frozen reference (`source/route/ddr_compare.py`). Delay check (per-layer ps/mm + via barrels, `source/route/ddr_timing.py`): all lines pass, CK/DQS P/N 0.0-0.5 ps. Rockchip plain-length table: all lines pass (DQS0_a P/N 9.3 mil of 12 after its compensation bump, ISSUES D13; delay 0.8 ps of 1.8). ngspice (`ddr_sim.py`, LPDDR4X 0.6 V) P/N crossing skew 0.0-2.8 ps (DQS0_a 2.8), eyes 205-212 ps of 321 ps at 3120 MT/s |
 | Interface rules audit (`source/si/rules_check.py`) | no FAIL; eMMC data/cmd to clock worst 33.9 ps (WARN above the 25 ps guideline, limit 100); per-lane delays in `research/lane-delays.md` |
 | JLCPCB SMD assembly spacing (`source/dfm_spacing.py`) | 0 pairs below the table (chip-QFN/BGA 1.0 mm, chip-chip 0.15 mm) |
 | Silkscreen | lines >= 0.15 mm; text under 1.0 mm dropped (designators on the fab layer) |
