@@ -15,14 +15,15 @@ Full-board checks (`source/check.py`, `source/pairs.py` on `source/route/final/`
 |---|---|
 | Copper clearance 0.1 mm, all 6 layers (vias on every layer) | 0 violations |
 | Copper to edge / holes, via hole spacing, SMD pad to pad 0.15 mm | 0 issues |
-| Via hole to other copper | below JLCPCB's 0.2 mm in places (their DFM: "Danger"; accepted on past orders) |
+| Via hole to other copper | below JLCPCB's 0.2 mm in places (their DFM: "Danger"; accepted on past orders); 4588 spots under 0.2 mm (+306 inside the frozen DDR block), none under the 0.15 mm floor |
 | Fast traces over unbroken GND (reference plane) | 0 issues |
-| Connectivity (pads, traces, vias, pours) | 234 / 234 nets |
+| Connectivity (pads, traces, vias, pours) | 236 / 236 nets |
 | Differential pairs P/N (0.13 mm, USB 0.25 mm) | 17 / 17 within limit |
-| LPDDR4 block | re-solved with the delay-aware solver: Rockchip length rules pass; delay check (per-layer ps/mm + via barrels, `source/route/ddr_timing.py`) all CK/DQS pairs 0.0-0.1 ps; ngspice (`ddr_sim.py`) CK crossing skew 0.0 ps |
+| LPDDR4 block | in-spec block (0.1.23), copper identical to the frozen reference (`source/route/ddr_compare.py`). Delay check (per-layer ps/mm + via barrels, `source/route/ddr_timing.py`): all lines pass, CK/DQS P/N 0.0-0.5 ps. Rockchip plain-length table: all lines pass except DQS0_a P/N 15.8 mil (limit 12; matched in delay, 0.3 ps; ISSUES D7). ngspice (`ddr_sim.py`, LPDDR4X 0.6 V) P/N crossing skew 0.0-1.7 ps, eyes 205-212 ps of 321 ps at 3120 MT/s |
+| Interface rules audit (`source/si/rules_check.py`) | no FAIL; eMMC data/cmd to clock worst 33.9 ps (WARN above the 25 ps guideline, limit 100); per-lane delays in `research/lane-delays.md` |
 | JLCPCB SMD assembly spacing (`source/dfm_spacing.py`) | 0 pairs below the table (chip-QFN/BGA 1.0 mm, chip-chip 0.15 mm) |
 | Silkscreen | lines >= 0.15 mm; text under 1.0 mm dropped (designators on the fab layer) |
-| Pick-and-place rotations vs JLCPCB footprints (`source/fix-pnp.ts`) | 211 / 211 verified |
+| Pick-and-place rotations vs JLCPCB footprints (`source/fix-pnp.ts`) | 226 / 226 verified |
 
 **Ordering (JLCPCB):** 6 layers, 1.6 mm, stackup JLC06161H-1080A, ENIG, via-in-pad filled and capped,
 0.15 mm hole / 0.25 mm via, assembly on both sides. Before paying, check part rotations in JLCPCB's
@@ -46,13 +47,13 @@ Results from `source/route/rk-check.ts`, in full in `source/route/check-results.
 
 | Check | Result |
 |---|---|
-| Connectivity | 67 / 67 |
+| Connectivity | 68 / 68 |
 | Copper clearance at 0.10 mm (JLCPCB 6-layer minimum is 0.09 mm) | 0 issues |
-| CK and DQS P/N mismatch (limit 12 mil) | 0.0 to 0.8 mil |
-| CA/CS/CKE/ODT to CK (limit 500 mil) | worst 278 mil |
-| DQ/DMI to DQS within a byte (limit 600 mil) | worst 485 mil |
-| DQS to CK (limit 1200 mil) | worst 329 mil |
-| Vias | 133 in total, 0 to 4 per net |
+| CK and DQS P/N mismatch (limit 12 mil) | 0.1 to 3.2 mil; **DQS0_a 15.8 mil (FAIL, accepted: matched in delay, 0.3 ps)** |
+| CA/CS/CKE/ODT to CK (limit 500 mil) | worst 243 mil |
+| DQ/DMI to DQS within a byte (limit 600 mil) | worst 557 mil (BYTE1_b) |
+| DQS to CK (limit 1200 mil) | worst 520 mil |
+| Vias | 112 in total, 0 to 2 per net |
 
 The limits are the LPDDR4 rules of Rockchip's RK356x high-speed PCB design guide (Table 33).
 
