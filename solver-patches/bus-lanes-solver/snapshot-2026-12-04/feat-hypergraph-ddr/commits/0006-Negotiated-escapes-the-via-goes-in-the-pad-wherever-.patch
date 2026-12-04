@@ -1,0 +1,32 @@
+From 64bb96934fe79d07f4aaa8ce7c1157a8695e8c0d Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 00:52:05 +0000
+Subject: [PATCH 06/17] Negotiated escapes: the via goes in the pad wherever
+ the input allows via-in-pad
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiate-signal-dogbones.ts | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/lib/negotiate-signal-dogbones.ts b/lib/negotiate-signal-dogbones.ts
+index 906b941..e643c10 100644
+--- a/lib/negotiate-signal-dogbones.ts
++++ b/lib/negotiate-signal-dogbones.ts
+@@ -229,7 +229,12 @@ export function negotiateLocalSignalDogbones(
+           ).size,
+         )
+       }
++      // where the input allows via-in-pad, the via sits in the pad: no stub on the pad layer and
++      // no gap taken from a neighbour, which is why dense packages allow it
++      const inOwnPad = (p: Point) =>
++        Math.hypot(p.x - point.x, p.y - point.y) < options.traceWidth * 1e-3
+       const rank = (a: Point, b: Point) =>
++        Number(inOwnPad(b)) - Number(inOwnPad(a)) ||
+         quadrant(a) - quadrant(b) ||
+         gapDegree(b) - gapDegree(a) ||
+         Math.hypot(a.x - point.x, a.y - point.y) -
+-- 
+2.43.0
+

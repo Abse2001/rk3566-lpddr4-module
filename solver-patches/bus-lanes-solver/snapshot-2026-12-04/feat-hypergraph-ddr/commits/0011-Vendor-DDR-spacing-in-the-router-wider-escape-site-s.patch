@@ -1,0 +1,1269 @@
+From 11d15300475e24ead4077c27bdbf94646e1cf0aa Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 09:23:24 +0000
+Subject: [PATCH 11/17] Vendor DDR spacing in the router; wider escape-site
+ search on retries; lanes open to every reachable layer after repeated
+ fixed-layer failures
+
+- lib/ddr-spacing.ts: the processor vendor's spacing classes (BusLanesPipelineOptions.ddrSpacing)
+  carried on the routing input. Other matched DDR copper is widened outside the breakout regions
+  (each DDR package grown by its ball pitch, and supplied DDR fanouts) in every VectorScene and
+  soft-copper grid; lane conflicts and candidate selection check the same classes. Without rules
+  nothing changes.
+- The validator measures spacing against the same breakout regions.
+- initialSignalDogbones: the first attempt keeps the lattice escapes; a retry also counts
+  negotiated sites as a ball's local site and negotiates the planned allocation before relaxing
+  cohorts to their pad layer.
+- routeSharedLayerBuses: after 4 pair plans fail on the allocated carriers, signals negotiate over
+  every layer their escape vias reach, with a per-signal search budget.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/bus-lanes-pipeline-solver.ts         |   9 +
+ lib/ddr-spacing.ts                       | 369 +++++++++++++++++++++++
+ lib/grid-visibility.ts                   |   1 +
+ lib/initial-signal-dogbones.ts           |  65 ++--
+ lib/negotiate-lanes.ts                   |  66 ++--
+ lib/negotiated-route-checks.ts           |  38 +--
+ lib/route-shared-layer-buses.ts          |  36 ++-
+ lib/select-route-candidates.ts           |  10 +-
+ lib/types.ts                             |   5 +
+ lib/vector-scene.ts                      |  18 +-
+ scripts/negotiated/build-ddr-examples.ts |   2 +-
+ scripts/negotiated/rescore.ts            |   2 +-
+ scripts/negotiated/run-sample.ts         |   2 +-
+ tests/ddr-spacing-lanes.test.ts          |  67 ++++
+ tests/ddr-spacing.test.ts                | 104 +++++++
+ tests/fixtures/am3354-core/options.json  |  12 +-
+ tests/fixtures/am3354-ddr/options.json   |  12 +-
+ tests/fixtures/rk3566-core/options.json  |  12 +-
+ tests/fixtures/rk3566-ddr/options.json   |  12 +-
+ tests/negotiated-signal-dogbones.test.ts |  24 ++
+ 20 files changed, 762 insertions(+), 104 deletions(-)
+ create mode 100644 lib/ddr-spacing.ts
+ create mode 100644 tests/ddr-spacing-lanes.test.ts
+ create mode 100644 tests/ddr-spacing.test.ts
+
+diff --git a/lib/bus-lanes-pipeline-solver.ts b/lib/bus-lanes-pipeline-solver.ts
+index 9daa264..7bc3322 100644
+--- a/lib/bus-lanes-pipeline-solver.ts
++++ b/lib/bus-lanes-pipeline-solver.ts
+@@ -1,3 +1,4 @@
++import { type DdrSpacingRules, ddrSpacingSpec } from "./ddr-spacing"
+ import { effectiveCarrierLayers } from "./effective-carrier-layers"
+ import { nativeGroupsEligible, routeNativeGroups } from "./route-native-groups"
+ import {
+@@ -95,6 +96,9 @@ export interface BusLanesPipelineOptions extends SolverOptions {
+   /** Native paired backbones, whole-copper matching and movable controllers
+    * on a single inner carrier. All numerical settings are board-space mm. */
+   singleCarrier?: NativeSingleCarrierOptions
++  /** The processor vendor's DDR spacing classes. Matched signals then keep them from one another
++   * outside the package ball fields; without them only the copper clearance applies. */
++  ddrSpacing?: DdrSpacingRules
+ }
+ 
+ function canRouteOnPadLayers(input: SimpleRouteJson) {
+@@ -470,6 +474,11 @@ export class BusLanesPipelineSolver extends BaseSolver {
+         nativeSingleCarrierEligible(routingInput))
+     if (!usesNativeMatching)
+       routingInput = withSkewRoundoffReserve(routingInput)
++    if (options.ddrSpacing)
++      routingInput = {
++        ...routingInput,
++        ddrSpacing: ddrSpacingSpec(routingInput, options.ddrSpacing),
++      }
+     this.routingInput = routingInput
+     this.options = { smoothTuning: true, denseSearch: true, ...options }
+     this.stats = { carrierStrategy: this.carrierStrategy.name }
+diff --git a/lib/ddr-spacing.ts b/lib/ddr-spacing.ts
+new file mode 100644
+index 0000000..bfc072a
+--- /dev/null
++++ b/lib/ddr-spacing.ts
+@@ -0,0 +1,369 @@
++import { pointSegmentDistance, segmentDistance } from "./geometry"
++import type { Copper } from "./vector-scene"
++import type {
++  ConnectionName,
++  Obstacle,
++  Point,
++  SimpleRouteJson,
++  Trace,
++  Wire,
++} from "./types"
++
++/** A board's DDR spacing classes, centre to centre, in multiples of the trace width. They come
++ * from the processor vendor: TI AM335x (SPRS717 tables 7-68 and 7-69) asks 3w within a net class,
++ * 4w to other DDR nets and around CK and DQS, and allows the minimum spacing for up to 1250 mil of
++ * a route; Rockchip RK356x (Hardware Design Guide table 3-18) asks gaps of 2w (3w centre to
++ * centre) between DQ, DM and CA signals and 3w (4w) around DQS and CLK. Escapes inside a package's
++ * ball field cannot keep these spacings and are exempt. */
++export interface DdrSpacingRules {
++  /** between two signals of one bus */
++  withinBus: number
++  /** between a signal and the signals of another bus */
++  toOtherDdr: number
++  /** between a differential pair (clock, strobe) and any other DDR signal */
++  pairToOthers: number
++  /** routed length of a signal that may run below its spacing, mm */
++  relaxedLengthMm: number
++}
++
++/** The rules with every matched net's bus and differential pair, taken from the whole interface so
++ * that a partial routing input (one bus, the ordinary signals) still knows each net's class. */
++export interface DdrSpacingSpec extends DdrSpacingRules {
++  nets: Record<ConnectionName, { bus?: string; pair?: string }>
++  /** breakout regions where the classes do not apply (breakoutRegions) */
++  fields: Box[]
++}
++
++export const ddrSpacingSpec = (
++  input: SimpleRouteJson,
++  rules: DdrSpacingRules,
++): DdrSpacingSpec => {
++  const nets: DdrSpacingSpec["nets"] = {}
++  for (const bus of input.buses ?? [])
++    for (const name of bus.connectionNames)
++      nets[name] = { ...nets[name], bus: bus.busId }
++  for (const pair of input.differentialPairs ?? [])
++    for (const name of pair.connectionNames)
++      nets[name] = { ...nets[name], pair: pair.connectionNames.join("+") }
++  const matched = new Set(Object.keys(nets))
++  return {
++    fields: breakoutRegions(input, (name) => matched.has(name)),
++    withinBus: rules.withinBus,
++    toOtherDdr: rules.toOtherDdr,
++    pairToOthers: rules.pairToOthers,
++    relaxedLengthMm: rules.relaxedLengthMm,
++    nets,
++  }
++}
++
++export interface Box {
++  minX: number
++  maxX: number
++  minY: number
++  maxY: number
++}
++
++/** Where matched signals break out and the spacing classes cannot hold: every package carrying one,
++ * its pad extent grown by its ball pitch (escapes between balls and out to their vias), and every
++ * supplied fanout of one (the designer's own breakout), grown by its copper pitch. */
++export const breakoutRegions = (
++  input: SimpleRouteJson,
++  matched: (connectionName: string) => boolean,
++): Box[] => {
++  const aliases = new Set(
++    input.connections
++      .filter((c) => matched(c.name))
++      .flatMap((c) => [
++        c.name,
++        c.source_trace_id,
++        ...c.pointsToConnect.flatMap((p) => [p.pointId, p.pcb_port_id]),
++      ])
++      .filter((alias): alias is string => !!alias),
++  )
++  const pads = new Map<string, Obstacle[]>()
++  for (const o of input.obstacles)
++    if (o.componentId)
++      pads.set(o.componentId, [...(pads.get(o.componentId) ?? []), o])
++  const fields: Box[] = []
++  for (const group of pads.values()) {
++    if (!group.some((o) => o.connectedTo.some((name) => aliases.has(name))))
++      continue
++    // a pad on several layers is one ball
++    const centres = [
++      ...new Map(
++        group.map((o) => [`${o.center.x},${o.center.y}`, o.center]),
++      ).values(),
++    ]
++    let pitch = Infinity
++    for (const a of centres)
++      for (const b of centres)
++        if (a !== b) pitch = Math.min(pitch, Math.hypot(a.x - b.x, a.y - b.y))
++    const grow = Number.isFinite(pitch) ? pitch : 0
++    fields.push({
++      minX: Math.min(...group.map((o) => o.center.x - o.width / 2)) - grow,
++      maxX: Math.max(...group.map((o) => o.center.x + o.width / 2)) + grow,
++      minY: Math.min(...group.map((o) => o.center.y - o.height / 2)) - grow,
++      maxY: Math.max(...group.map((o) => o.center.y + o.height / 2)) + grow,
++    })
++  }
++  const clearance =
++    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
++  for (const trace of input.traces ?? []) {
++    const owner = [trace.connection_name, trace.source_trace_id].some(
++      (name) => !!name && aliases.has(name),
++    )
++    if (!owner) continue
++    const wires = trace.route.filter((p) => p.route_type === "wire")
++    if (!wires.length) continue
++    const grow = Math.max(...wires.map((p) => p.width)) + clearance
++    fields.push({
++      minX: Math.min(...trace.route.map((p) => p.x)) - grow,
++      maxX: Math.max(...trace.route.map((p) => p.x)) + grow,
++      minY: Math.min(...trace.route.map((p) => p.y)) - grow,
++      maxY: Math.max(...trace.route.map((p) => p.y)) + grow,
++    })
++  }
++  return fields
++}
++
++const inside = (p: Point, box: Box) =>
++  p.x >= box.minX && p.x <= box.maxX && p.y >= box.minY && p.y <= box.maxY
++
++/** Parameters along a->b where it crosses a box edge, sorted, within (0, 1). */
++const boxCrossings = (a: Point, b: Point, box: Box): number[] => {
++  const result: number[] = []
++  const dx = b.x - a.x
++  const dy = b.y - a.y
++  for (const [origin, delta, min, max] of [
++    [a.x, dx, box.minX, box.maxX],
++    [a.y, dy, box.minY, box.maxY],
++  ] as const) {
++    if (Math.abs(delta) < 1e-12) continue
++    for (const edge of [min, max]) {
++      const t = (edge - origin) / delta
++      if (t > 1e-9 && t < 1 - 1e-9) result.push(t)
++    }
++  }
++  return result
++}
++
++/** The vendor's spacing classes for the matched nets of one routing input. Routers keep their
++ * single copper clearance everywhere; this adds the extra room a DDR trace must keep from another
++ * DDR trace outside the ball fields, by widening that other trace's copper there. */
++export class DdrSpacing {
++  readonly fields: Box[]
++  private readonly clearance: number
++
++  constructor(
++    input: SimpleRouteJson,
++    readonly spec: DdrSpacingSpec,
++  ) {
++    this.fields = spec.fields
++    this.clearance =
++      input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
++  }
++
++  isMatched(name: ConnectionName | undefined): boolean {
++    return !!name && this.spec.nets[name] !== undefined
++  }
++
++  inField(p: Point): boolean {
++    return this.fields.some((box) => inside(p, box))
++  }
++
++  /** Centre-to-centre spacing between two matched traces outside the ball fields, or 0. */
++  centreSpacing(
++    a: ConnectionName,
++    widthA: number,
++    b: ConnectionName,
++    widthB: number,
++  ): number {
++    if (a === b || !this.isMatched(a) || !this.isMatched(b)) return 0
++    const classA = this.spec.nets[a]
++    const classB = this.spec.nets[b]
++    // the two members of a pair are spaced by the pair's own gap
++    if (classA.pair && classA.pair === classB.pair) return 0
++    const factor =
++      classA.pair || classB.pair
++        ? this.spec.pairToOthers
++        : classA.bus === classB.bus
++          ? this.spec.withinBus
++          : this.spec.toOtherDdr
++    return factor * Math.max(widthA, widthB)
++  }
++
++  /** Extra radius on b's copper so that a, kept at the ordinary clearance from it, keeps its
++   * class spacing. */
++  halo(
++    a: ConnectionName,
++    widthA: number,
++    b: ConnectionName,
++    widthB: number,
++  ): number {
++    const spacing = this.centreSpacing(a, widthA, b, widthB)
++    return Math.max(0, spacing - (widthA + widthB) / 2 - this.clearance)
++  }
++
++  /** Trace copper of other matched nets as the moving net must see it: widened outside the ball
++   * fields by the class halo, split where a segment enters or leaves a field. Pads, vias and the
++   * moving net's own copper are returned unchanged. */
++  inflate(copper: Copper[], moving: ConnectionName, width: number): Copper[] {
++    if (!this.isMatched(moving)) return copper
++    const result: Copper[] = []
++    for (const c of copper) {
++      const owner = c.owners[0]
++      if (
++        c.rect ||
++        (c.a.x === c.b.x && c.a.y === c.b.y) ||
++        !owner ||
++        owner === moving
++      ) {
++        result.push(c)
++        continue
++      }
++      const halo = this.halo(moving, width, owner, 2 * c.radius)
++      if (halo <= 0) {
++        result.push(c)
++        continue
++      }
++      result.push(...this.widened(c, halo))
++    }
++    return result
++  }
++
++  private pieces = new WeakMap<
++    Copper,
++    { a: Point; b: Point; outside: boolean }[]
++  >()
++  private widenings = new WeakMap<Copper, Map<number, Copper[]>>()
++
++  /** c split where it enters or leaves a breakout region, widened by halo outside them. Scenes are
++   * built many times over the same copper, so each split and each widening is made once. */
++  private widened(c: Copper, halo: number): Copper[] {
++    let byHalo = this.widenings.get(c)
++    if (!byHalo) {
++      byHalo = new Map()
++      this.widenings.set(c, byHalo)
++    }
++    const cached = byHalo.get(halo)
++    if (cached) return cached
++    let pieces = this.pieces.get(c)
++    if (!pieces) {
++      const cuts = [
++        0,
++        ...this.fields.flatMap((box) => boxCrossings(c.a, c.b, box)),
++        1,
++      ].sort((x, y) => x - y)
++      const at = (t: number) => ({
++        x: c.a.x + (c.b.x - c.a.x) * t,
++        y: c.a.y + (c.b.y - c.a.y) * t,
++      })
++      pieces = []
++      for (let i = 1; i < cuts.length; i++) {
++        if (cuts[i] - cuts[i - 1] < 1e-9) continue
++        pieces.push({
++          a: at(cuts[i - 1]),
++          b: at(cuts[i]),
++          outside: !this.inField(at((cuts[i - 1] + cuts[i]) / 2)),
++        })
++      }
++      this.pieces.set(c, pieces)
++    }
++    const result =
++      pieces.length === 1 && !pieces[0].outside
++        ? [c]
++        : pieces.map((piece) => ({
++            ...c,
++            a: piece.a,
++            b: piece.b,
++            radius: c.radius + (piece.outside ? halo : 0),
++          }))
++    byHalo.set(halo, result)
++    return result
++  }
++
++  /** First pair of segments (1-based end indices) of two matched routes on one layer that are
++   * closer than their class spacing outside the ball fields, or null. */
++  firstConflict(
++    first: { name: ConnectionName; route: Point[]; width: number },
++    second: { name: ConnectionName; route: Point[]; width: number },
++  ): [number, number] | null {
++    const spacing = this.centreSpacing(
++      first.name,
++      first.width,
++      second.name,
++      second.width,
++    )
++    if (spacing <= first.width / 2 + second.width / 2 + this.clearance)
++      return null
++    const required = spacing - 1e-8
++    for (let i = 1; i < first.route.length; i++) {
++      const a: [Point, Point] = [first.route[i - 1], first.route[i]]
++      for (let j = 1; j < second.route.length; j++) {
++        const b: [Point, Point] = [second.route[j - 1], second.route[j]]
++        if (
++          Math.min(a[0].x, a[1].x) > Math.max(b[0].x, b[1].x) + required ||
++          Math.min(b[0].x, b[1].x) > Math.max(a[0].x, a[1].x) + required ||
++          Math.min(a[0].y, a[1].y) > Math.max(b[0].y, b[1].y) + required ||
++          Math.min(b[0].y, b[1].y) > Math.max(a[0].y, a[1].y) + required
++        )
++          continue
++        if (segmentDistance(a, b) >= required) continue
++        if (this.tightOutsideFields(a, b, required)) return [i, j]
++      }
++    }
++    return null
++  }
++
++  /** firstConflict for two drawn traces of one layer. */
++  traceConflict(first: Trace, second: Trace): [number, number] | null {
++    if (!first.connection_name || !second.connection_name) return null
++    return this.firstConflict(
++      {
++        name: first.connection_name,
++        route: first.route,
++        width: (first.route[0] as Wire).width,
++      },
++      {
++        name: second.connection_name,
++        route: second.route,
++        width: (second.route[0] as Wire).width,
++      },
++    )
++  }
++
++  /** Whether some point of a outside every ball field lies closer than `required` to b. */
++  private tightOutsideFields(
++    a: [Point, Point],
++    b: [Point, Point],
++    required: number,
++  ): boolean {
++    const length = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y)
++    const n = Math.max(1, Math.ceil(length / (required / 4)))
++    for (let k = 0; k <= n; k++) {
++      const t = k / n
++      const p = {
++        x: a[0].x + (a[1].x - a[0].x) * t,
++        y: a[0].y + (a[1].y - a[0].y) * t,
++      }
++      if (!this.inField(p) && pointSegmentDistance(p, b) < required) return true
++    }
++    return false
++  }
++}
++
++const spacings = new WeakMap<DdrSpacingSpec, DdrSpacing>()
++
++/** The spacing classes a routing input carries, or undefined when the board gives none. */
++export const ddrSpacingFor = (
++  input: SimpleRouteJson,
++): DdrSpacing | undefined => {
++  const spec = input.ddrSpacing
++  if (!spec) return undefined
++  let spacing = spacings.get(spec)
++  if (!spacing) {
++    spacing = new DdrSpacing(input, spec)
++    spacings.set(spec, spacing)
++  }
++  return spacing
++}
+diff --git a/lib/grid-visibility.ts b/lib/grid-visibility.ts
+index 5c5aeeb..e831726 100644
+--- a/lib/grid-visibility.ts
++++ b/lib/grid-visibility.ts
+@@ -463,6 +463,7 @@ export class GridVisibilitySearch extends GridHistoryProjector {
+     },
+   ) {
+     super(scene, grid)
++    softCopper = scene.spaced(softCopper)
+     const b = this.gridBounds
+     // Physical soft clearance keeps legal parallel BGA lanes available.
+     this.softMargin = scene.margin
+diff --git a/lib/initial-signal-dogbones.ts b/lib/initial-signal-dogbones.ts
+index a6ca23e..bbfb9c7 100644
+--- a/lib/initial-signal-dogbones.ts
++++ b/lib/initial-signal-dogbones.ts
+@@ -5,8 +5,10 @@ import type { Connection, SimpleRouteJson } from "./types"
+ 
+ type Options = Parameters<typeof routeAlternateSignalDogbones>[1]
+ 
+-/** An exact (matched) assignment of escape vias is tried first, on the preferred allocation and on
+- * relaxed ones; where none exists the sites are negotiated (negotiateLocalSignalDogbones).
++/** An exact (matched) assignment of escape vias is tried first on the preferred allocation. The
++ * first attempt then relaxes cohorts to their pad layer and negotiates sites
++ * (negotiateLocalSignalDogbones) last; a retry also counts negotiated sites as a ball's local site
++ * and negotiates the planned allocation before relaxing it.
+  * A pad-layer route needs no local via. If the preferred carrier allocation
+  * fails, keep signals with no legal local via on their allowed native surface.
+  * Bus co-location is a preference; differential partners must remain together.
+@@ -50,6 +52,26 @@ export function initialSignalDogbones(
+         `${cause.message}; stage=${stage}; attempt=${attempt}; fixedTraces=${input.traces?.length ?? 0}; unavailableLocalVia=${JSON.stringify(unavailableLocalVia)}; nativeFallbacks=${JSON.stringify(nativeFallbacks)}; cohortTrials=${cohortTrials}`,
+         { cause },
+       )
++    // The first attempt keeps the established lattice escapes. A retry after a failed attempt also
++    // considers negotiated sites off the matcher's lattice before giving up on a planned carrier.
++    const widenSites = attempt > 0
++    const negotiate = (candidate: Map<string, string>) => {
++      try {
++        return routeAlternateSignalDogbones(
++          input,
++          { ...options, targetLayers: candidate },
++          attempt,
++          negotiateLocalSignalDogbones,
++        )
++      } catch (failure) {
++        if (
++          !(failure instanceof Error) ||
++          failure.message !== "No collision-free local dogbone assignment"
++        )
++          throw failure
++        return null
++      }
++    }
+     let changed = false
+     for (const c of input.connections) {
+       const layer = c.pointsToConnect[0].layer
+@@ -71,6 +93,18 @@ export function initialSignalDogbones(
+           hasSite = true
+         } catch {}
+       }
++      // A ball off the matcher's lattice (a finer pitch, or a via in its pad) may still have a site;
++      // a retry after a failed attempt looks for one.
++      if (!hasSite && widenSites)
++        try {
++          routeAlternateSignalDogbones(
++            local,
++            { ...options, targetLayers: targets },
++            0,
++            negotiateLocalSignalDogbones,
++          )
++          hasSite = true
++        } catch {}
+       if (hasSite) continue
+       unavailableLocalVia.push(c.name)
+       const pair = input.differentialPairs?.find((p) =>
+@@ -110,6 +144,13 @@ export function initialSignalDogbones(
+       const result = tryTargets(targets)
+       if (result) return result
+     }
++    // No exact assignment exists for the planned allocation. On a retry, negotiate its sites before
++    // moving whole cohorts back to their pad layer: contested sites get dearer until every ball has
++    // its own.
++    if (widenSites) {
++      const negotiated = negotiate(targets)
++      if (negotiated) return negotiated
++    }
+     // Nonempty individual site domains do not imply a compatible collective
+     // assignment. Relax one eligible native-pad cohort at a time, ordinary
+     // signals before pairs, while preserving all supplied copper and layers.
+@@ -150,22 +191,10 @@ export function initialSignalDogbones(
+         if (result) return result
+       }
+     }
+-    // No exact assignment exists for any allocation tried: the package is over-constrained for a
+-    // collision-free match. Negotiate the sites instead, on the preferred allocation: contested
+-    // sites get dearer until every ball has one of its own.
+-    try {
+-      return routeAlternateSignalDogbones(
+-        input,
+-        options,
+-        attempt,
+-        negotiateLocalSignalDogbones,
+-      )
+-    } catch (negotiated) {
+-      if (
+-        !(negotiated instanceof Error) ||
+-        negotiated.message !== "No collision-free local dogbone assignment"
+-      )
+-        throw negotiated
++    // The first attempt negotiates only once every exact allocation has failed.
++    if (!widenSites) {
++      const negotiated = negotiate(new Map(options.targetLayers))
++      if (negotiated) return negotiated
+     }
+     throw contextualError(
+       error,
+diff --git a/lib/negotiate-lanes.ts b/lib/negotiate-lanes.ts
+index 3865ccd..8ab3d08 100644
+--- a/lib/negotiate-lanes.ts
++++ b/lib/negotiate-lanes.ts
+@@ -9,6 +9,7 @@ import { routeCoupledPair } from "./coupled-pair-routing"
+ import { GridHistoryProjector, GridVisibilitySearch } from "./grid-visibility"
+ import { VectorScene, routeCopper, type Copper } from "./vector-scene"
+ import { length } from "./geometry"
++import { ddrSpacingFor } from "./ddr-spacing"
+ import { RouteConflictIndex } from "./route-conflict-index"
+ import { reduceOrdinaryTurns } from "./reduce-ordinary-turns"
+ import { repairLaneClosures } from "./repair-lane-closures"
+@@ -105,7 +106,10 @@ export function* negotiateLanes({
+       ceilings.set(member.name, Math.min((limit * 4) / 3, hardLimit))
+     }
+   }
+-  const candidates = new RouteCandidatePool(clearance, 240)
++  // the board's DDR spacing classes: other matched copper is already widened in every scene; these
++  // checks keep softly overlapping lanes from settling closer than their class
++  const spacing = ddrSpacingFor(input)
++  const candidates = new RouteCandidatePool(clearance, 240, spacing)
+   const conflicts = new RouteConflictIndex()
+   const unitNames = units.map((unit) => unit.connections[0].name)
+   const matchingGroups = [
+@@ -208,16 +212,29 @@ export function* negotiateLanes({
+         let cost = layer === connection.pointsToConnect[0].layer ? 0 : 0.25
+         for (const other of routed.values()) {
+           if ((other.route[0] as Wire).layer !== layer) continue
+-          const hit = projected.some((trace) =>
+-            conflicts.firstConflict(
+-              trace.route,
+-              other.route,
+-              (traceWidths.get(trace.connection_name!)! +
+-                (other.route[0] as Wire).width) /
+-                2 +
+-                clearance -
+-                1e-8,
+-            ),
++          const hit = projected.some(
++            (trace) =>
++              conflicts.firstConflict(
++                trace.route,
++                other.route,
++                (traceWidths.get(trace.connection_name!)! +
++                  (other.route[0] as Wire).width) /
++                  2 +
++                  clearance -
++                  1e-8,
++              ) ||
++              spacing?.firstConflict(
++                {
++                  name: trace.connection_name!,
++                  route: trace.route,
++                  width: traceWidths.get(trace.connection_name!)!,
++                },
++                {
++                  name: other.connection_name!,
++                  route: other.route,
++                  width: (other.route[0] as Wire).width,
++                },
++              ),
+           )
+           if (hit) cost++
+         }
+@@ -477,11 +494,20 @@ export function* negotiateLanes({
+           let hits = 0
+           for (const other of routed.values()) {
+             if ((other.route[0] as Wire).layer !== candidateLayer) continue
+-            const hit = conflicts.firstConflict(
+-              path,
+-              other.route,
+-              (width + (other.route[0] as Wire).width) / 2 + clearance - 1e-8,
+-            )
++            const hit =
++              conflicts.firstConflict(
++                path,
++                other.route,
++                (width + (other.route[0] as Wire).width) / 2 + clearance - 1e-8,
++              ) ||
++              spacing?.firstConflict(
++                { name: connection.name, route: path, width },
++                {
++                  name: other.connection_name!,
++                  route: other.route,
++                  width: (other.route[0] as Wire).width,
++                },
++              )
+             if (hit) hits++
+           }
+           const score = length(path) + hits * length(connection.pointsToConnect)
+@@ -568,11 +594,9 @@ export function* negotiateLanes({
+           ((first.route[0] as Wire).width + (second.route[0] as Wire).width) /
+             2 +
+           clearance
+-        const conflict = conflicts.firstConflict(
+-          first.route,
+-          second.route,
+-          required - 1e-8,
+-        )
++        const conflict =
++          conflicts.firstConflict(first.route, second.route, required - 1e-8) ??
++          spacing?.traceConflict(first, second)
+         if (conflict) {
+           const [i, j] = conflict
+           pending.add(first.connection_name!)
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+index 70e0395..8231f3a 100644
+--- a/lib/negotiated-route-checks.ts
++++ b/lib/negotiated-route-checks.ts
+@@ -1,7 +1,10 @@
+ import { validateRoutedCopperDrc } from "@tscircuit/fanout-solver"
++import { breakoutRegions, type DdrSpacingRules } from "./ddr-spacing"
+ import { busLengthReports, pairLengthReports } from "./route-lengths"
+ import type { SimpleRouteJson, Trace } from "./types"
+ 
++export type { DdrSpacingRules } from "./ddr-spacing"
++
+ /** Measurement tolerance of the clearance check, mm (far below any fabrication tolerance): copper is
+  * drawn on a grid and bevelled, so distances are exact only to a few micrometres. */
+ export const CLEARANCE_TOLERANCE = 0.005
+@@ -314,23 +317,6 @@ export const viaRuleReports = (
+   return reports
+ }
+ 
+-/** A board's DDR spacing classes, centre to centre, in multiples of the trace width. Defaults come
+- * from the processor vendor: TI AM335x (SPRS717 tables 7-68 and 7-69) asks 3w within a net class,
+- * 4w to other DDR nets and around CK and DQS, and allows the minimum spacing for up to 1250 mil of
+- * a route; Rockchip RK356x (Hardware Design Guide table 3-18) asks gaps of 2w (3w centre to
+- * centre) between DQ, DM and CA signals and 3w (4w) around DQS and CLK. Escapes inside a package's
+- * ball field cannot keep these spacings and are exempt. */
+-export interface DdrSpacingRules {
+-  /** between two signals of one bus */
+-  withinBus: number
+-  /** between a signal and the signals of another bus */
+-  toOtherDdr: number
+-  /** between a differential pair (clock, strobe) and any other DDR signal */
+-  pairToOthers: number
+-  /** routed length of a signal that may run below its spacing, mm */
+-  relaxedLengthMm: number
+-}
+-
+ export interface SpacingReport {
+   /** a matched connection */
+   name: string
+@@ -355,23 +341,9 @@ export const ddrSpacingReports = (
+       pairOf.set(name, pair.connectionNames.join("+"))
+   const matched = new Set([...busOf.keys(), ...pairOf.keys()])
+   // ball fields: each package's pads, where escapes run between balls
+-  const fields = new Map<string, Box>()
+-  for (const o of input.obstacles) {
+-    if (!o.componentId) continue
+-    const b = fields.get(o.componentId) ?? {
+-      minX: Infinity,
+-      maxX: -Infinity,
+-      minY: Infinity,
+-      maxY: -Infinity,
+-    }
+-    b.minX = Math.min(b.minX, o.center.x - o.width / 2)
+-    b.maxX = Math.max(b.maxX, o.center.x + o.width / 2)
+-    b.minY = Math.min(b.minY, o.center.y - o.height / 2)
+-    b.maxY = Math.max(b.maxY, o.center.y + o.height / 2)
+-    fields.set(o.componentId, b)
+-  }
++  const fields = breakoutRegions(input, (name) => matched.has(name))
+   const inField = (p: { x: number; y: number }) =>
+-    [...fields.values()].some(
++    fields.some(
+       (b) => p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY,
+     )
+   interface Segment {
+diff --git a/lib/route-shared-layer-buses.ts b/lib/route-shared-layer-buses.ts
+index 3b8f954..dc01bde 100644
+--- a/lib/route-shared-layer-buses.ts
++++ b/lib/route-shared-layer-buses.ts
+@@ -9,6 +9,12 @@ import { fixedCopper, routeCopper, VectorScene } from "./vector-scene"
+ import { GridVisibilitySearch } from "./grid-visibility"
+ import type { SimpleRouteJson, SolverOptions, Trace, Wire } from "./types"
+ 
++/** Pair plans whose signals negotiate only on their allocated carrier before every carrier their
++ * escapes reach is opened to them. */
++const FIXED_CARRIER_PLANS = 4
++/** Lane search budget per signal once carriers are open. */
++const OPEN_CARRIER_STEPS = 6000
++
+ /** Plan the pair corridors jointly, match each bus with the other shared-layer
+  * pairs fixed, and only then finish unconstrained signals. All candidate
+  * geometry is generated during this invocation. Supplied fanouts stay fixed. */
+@@ -36,11 +42,20 @@ export function* routeSharedLayerBuses(
+     ? new Map(native.connections.map((c) => [c.name, signalLayers(native, c)]))
+     : terminalLayers
+   const plans = planSharedPairCorridors(allocation, availableLayers)
++  // Each signal first negotiates on the carrier its escapes were allocated to. When that fails for
++  // several pair plans, the allocation itself is the obstacle (one layer cannot hold the crossings
++  // between two packages' pin orders): the signals then negotiate over every layer their escape
++  // vias reach, with a search budget per signal.
++  const signalCarriers = new Map(
++    native.connections.map((c) => [c.name, signalLayers(native, c)]),
++  )
++  let fixedCarrierFailures = 0
+   for (const paired of plans) {
+     if (!paired) {
+       yield
+       continue
+     }
++    const openCarriers = !bounded && fixedCarrierFailures >= FIXED_CARRIER_PLANS
+     const local = structuredClone(allocation)
+     for (const c of local.connections) {
+       const trace = paired.find((t) => t.connection_name === c.name)
+@@ -60,7 +75,9 @@ export function* routeSharedLayerBuses(
+       const reachableForConnection: string[] = []
+       for (const layer of bounded
+         ? availableLayers.get(connection.name)!
+-        : [connection.pointsToConnect[0].layer]) {
++        : openCarriers
++          ? signalCarriers.get(connection.name)!
++          : [connection.pointsToConnect[0].layer]) {
+         const key = JSON.stringify([
+           connection.name,
+           layer,
+@@ -127,21 +144,32 @@ export function* routeSharedLayerBuses(
+       pairedTraces: paired,
+       traceWidths: widths,
+       reportProgress: undefined,
+-      terminalLayers: bounded ? reachableLayers : new Map(),
++      terminalLayers: bounded || openCarriers ? reachableLayers : new Map(),
+       enableTerminalReservations: () => !bounded,
+       deferRetainedSelfClearance: true,
+     })
+     let state = route.next(),
+       steps = 0
+     try {
+-      while (!state.done && steps++ < (bounded ? 300000 : 16000)) {
++      while (
++        !state.done &&
++        steps++ <
++          (bounded
++            ? 300000
++            : openCarriers
++              ? OPEN_CARRIER_STEPS * ordinary.length
++              : 16000)
++      ) {
+         yield
+         state = route.next()
+       }
+     } finally {
+       if (!state.done) route.return(null)
+     }
+-    if (!state.done || !state.value) continue
++    if (!state.done || !state.value) {
++      if (!openCarriers) fixedCarrierFailures++
++      continue
++    }
+     let matched = state.value
+     let valid = true
+     let jointMatched = false
+diff --git a/lib/select-route-candidates.ts b/lib/select-route-candidates.ts
+index bc529e8..7fed1b8 100644
+--- a/lib/select-route-candidates.ts
++++ b/lib/select-route-candidates.ts
+@@ -1,3 +1,4 @@
++import type { DdrSpacing } from "./ddr-spacing"
+ import { length } from "./geometry"
+ import { RouteConflictIndex } from "./route-conflict-index"
+ import type { Trace, Wire } from "./types"
+@@ -60,6 +61,8 @@ export class RouteCandidatePool {
+   constructor(
+     private clearance: number,
+     private limit = 120,
++    /** the board's DDR spacing classes, when it gives them */
++    private spacing?: DdrSpacing,
+   ) {}
+ 
+   add(unit: string, traces: Trace[]) {
+@@ -201,7 +204,12 @@ export class RouteCandidatePool {
+           this.clearance -
+           1e-8
+         if (
+-          this.routeConflicts.firstConflict(first.route, second.route, required)
++          this.routeConflicts.firstConflict(
++            first.route,
++            second.route,
++            required,
++          ) ||
++          this.spacing?.traceConflict(first, second)
+         ) {
+           row.set(high, true)
+           return true
+diff --git a/lib/types.ts b/lib/types.ts
+index b6d1144..6707b80 100644
+--- a/lib/types.ts
++++ b/lib/types.ts
+@@ -1,3 +1,5 @@
++import type { DdrSpacingSpec } from "./ddr-spacing"
++
+ /** Board-space geometry: right-handed XY, +X right, +Y up; positions and widths in mm. */
+ export interface Point {
+   x: number
+@@ -103,6 +105,9 @@ export interface SimpleRouteJson {
+   defaultObstacleMargin?: number
+   minTraceToPadEdgeClearance?: number
+   minBoardEdgeClearance?: number
++  /** The processor vendor's spacing classes between matched DDR signals outside package ball
++   * fields; without them only the copper clearance applies. */
++  ddrSpacing?: DdrSpacingSpec
+   outline?: Point[]
+   differentialPairs?: Array<{
+     connectionNames: [string, string]
+diff --git a/lib/vector-scene.ts b/lib/vector-scene.ts
+index 95b7d23..f8aacf6 100644
+--- a/lib/vector-scene.ts
++++ b/lib/vector-scene.ts
+@@ -7,6 +7,7 @@ import {
+   translate,
+ } from "transformation-matrix"
+ import { CopperIndex } from "./copper-index"
++import { ddrSpacingFor } from "./ddr-spacing"
+ import { boardSegmentIsClear } from "./board-outline"
+ import {
+   distance,
+@@ -393,15 +394,24 @@ export class VectorScene {
+         ]),
+       ].filter((s): s is string => !!s),
+     )
+-    this.copper = all.filter(
+-      (c) =>
+-        c.layer === connection.pointsToConnect[0].layer &&
+-        !sharesOwner(c.owners, this.owners),
++    this.copper = this.spaced(
++      all.filter(
++        (c) =>
++          c.layer === connection.pointsToConnect[0].layer &&
++          !sharesOwner(c.owners, this.owners),
++      ),
+     )
+     this.margin =
+       width / 2 +
+       (input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075)
+   }
++  /** Other matched DDR copper as this connection must see it under the board's spacing classes. */
++  spaced(copper: Copper[]): Copper[] {
++    const spacing = ddrSpacingFor(this.input)
++    return spacing
++      ? spacing.inflate(copper, this.connection.name, this.width)
++      : copper
++  }
+   visible(a: Point, b: Point) {
+     const m = this.width / 2 + (this.input.minBoardEdgeClearance ?? 0),
+       r = this.input.bounds
+diff --git a/scripts/negotiated/build-ddr-examples.ts b/scripts/negotiated/build-ddr-examples.ts
+index b62e44b..8b26d69 100644
+--- a/scripts/negotiated/build-ddr-examples.ts
++++ b/scripts/negotiated/build-ddr-examples.ts
+@@ -28,7 +28,7 @@ for (const [core, example] of [
+   )
+   writeFileSync(
+     `${dir}/options.json`,
+-    `${JSON.stringify({ lanes: { router: options.lanes?.router ?? {} }, ddrSpacing: options.ddrSpacing }, null, 1)}\n`,
++    `${JSON.stringify({ lanes: { router: options.lanes?.router ?? {} }, busLanes: { ddrSpacing: options.busLanes?.ddrSpacing } }, null, 1)}\n`,
+   )
+   writeFileSync(
+     `${dir}/provenance.json`,
+diff --git a/scripts/negotiated/rescore.ts b/scripts/negotiated/rescore.ts
+index 2925cb4..b81f431 100644
+--- a/scripts/negotiated/rescore.ts
++++ b/scripts/negotiated/rescore.ts
+@@ -57,7 +57,7 @@ for (const file of readdirSync(routedDir).sort()) {
+     newTraces,
+     planeNets: options.nets?.planeNets ?? {},
+     stackup: options.lanes?.router,
+-    spacing: options.ddrSpacing,
++    spacing: options.busLanes?.ddrSpacing,
+   })
+   console.log(`ROW ${JSON.stringify({ sample: name, ...verdict })}`)
+ }
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+index 4305021..c567775 100644
+--- a/scripts/negotiated/run-sample.ts
++++ b/scripts/negotiated/run-sample.ts
+@@ -43,7 +43,7 @@ try {
+         newTraces: solver.traces,
+         planeNets: options.nets?.planeNets ?? {},
+         stackup: options.lanes?.router,
+-        spacing: options.ddrSpacing,
++        spacing: options.busLanes?.ddrSpacing,
+       }),
+     )
+     if (routedPath) writeFileSync(routedPath, JSON.stringify(routed))
+diff --git a/tests/ddr-spacing-lanes.test.ts b/tests/ddr-spacing-lanes.test.ts
+new file mode 100644
+index 0000000..d1183af
+--- /dev/null
++++ b/tests/ddr-spacing-lanes.test.ts
+@@ -0,0 +1,67 @@
++import { expect, test } from "bun:test"
++import { ddrSpacingReports } from "../lib/negotiated-route-checks"
++import { ddrSpacingSpec } from "../lib/ddr-spacing"
++import { negotiateLanes } from "../lib/negotiate-lanes"
++import { fixedCopper } from "../lib/vector-scene"
++import type { SimpleRouteJson, Trace } from "../lib/types"
++
++// Three signals of one byte between two packages whose balls sit at 0.4 mm pitch. With 0.1 mm
++// traces and 0.1 mm clearance the lanes may pack at 0.2 mm; the vendor's 3w class asks 0.3 mm
++// between the packages, and the balls themselves keep their 0.4 mm pitch inside the breakouts.
++const rules = {
++  withinBus: 3,
++  toOtherDdr: 3,
++  pairToOthers: 4,
++  relaxedLengthMm: 0,
++}
++const ball = (componentId: string, name: string, x: number, y: number) => ({
++  type: "rect",
++  layers: ["top"],
++  center: { x, y },
++  width: 0.2,
++  height: 0.2,
++  connectedTo: [name],
++  componentId,
++})
++const names = ["DQ0", "DQ1", "DQ2"]
++const base: SimpleRouteJson = {
++  layerCount: 2,
++  allowedLayers: ["top"],
++  minTraceWidth: 0.1,
++  minTraceToPadEdgeClearance: 0.1,
++  bounds: { minX: -1, maxX: 11, minY: -1.5, maxY: 2.5 },
++  obstacles: names.flatMap((name, i) => [
++    ball("U1", name, 0, i * 0.4),
++    ball("U2", name, 10, (2 - i) * 0.4 + 0.2),
++  ]),
++  connections: names.map((name, i) => ({
++    name,
++    pointsToConnect: [
++      { x: 0, y: i * 0.4, layer: "top" },
++      { x: 10, y: (2 - i) * 0.4 + 0.2, layer: "top" },
++    ],
++  })),
++  buses: [{ busId: "byte0", connectionNames: names }],
++}
++
++const route = (input: SimpleRouteJson): Trace[] => {
++  const lanes = negotiateLanes({
++    input,
++    connections: structuredClone(input.connections),
++    fixedCopper: fixedCopper(input),
++    pairedTraces: [],
++    traceWidths: new Map(names.map((name) => [name, 0.1])),
++  })
++  let state = lanes.next()
++  while (!state.done) state = lanes.next()
++  if (!state.value) throw Error("no route")
++  return state.value
++}
++
++test("lanes keep the vendor's class spacing between the packages", () => {
++  // without the rules the lanes pack at the copper clearance
++  const packed = route(base)
++  expect(ddrSpacingReports(base, packed, rules).some((r) => !r.ok)).toBe(true)
++  const spaced = route({ ...base, ddrSpacing: ddrSpacingSpec(base, rules) })
++  expect(ddrSpacingReports(base, spaced, rules).every((r) => r.ok)).toBe(true)
++})
+diff --git a/tests/ddr-spacing.test.ts b/tests/ddr-spacing.test.ts
+new file mode 100644
+index 0000000..0984386
+--- /dev/null
++++ b/tests/ddr-spacing.test.ts
+@@ -0,0 +1,104 @@
++import { expect, test } from "bun:test"
++import { DdrSpacing, ddrSpacingSpec } from "../lib/ddr-spacing"
++import type { SimpleRouteJson } from "../lib/types"
++import type { Copper } from "../lib/vector-scene"
++
++// one package carrying the signals; two signals of one bus and a strobe pair
++const input = {
++  layerCount: 2,
++  minTraceWidth: 0.1,
++  minTraceToPadEdgeClearance: 0.1,
++  bounds: { minX: -5, maxX: 5, minY: -5, maxY: 5 },
++  // a row of balls at 0.5 mm pitch: the breakout region spans x in [-1.6, 1.6], y in [-0.6, 0.6]
++  obstacles: [-1, -0.5, 0, 0.5, 1].map((x) => ({
++    type: "rect",
++    layers: ["top"],
++    center: { x, y: 0 },
++    width: 0.2,
++    height: 0.2,
++    connectedTo: ["DQ0"],
++    componentId: "U1",
++  })),
++  connections: ["DQ0", "DQ1", "DQS_t", "DQS_c"].map((name) => ({
++    name,
++    pointsToConnect: [],
++  })),
++  buses: [
++    { busId: "byte0", connectionNames: ["DQ0", "DQ1", "DQS_t", "DQS_c"] },
++  ],
++  differentialPairs: [{ connectionNames: ["DQS_t", "DQS_c"] }],
++} as unknown as SimpleRouteJson
++
++const spacing = new DdrSpacing(
++  input,
++  ddrSpacingSpec(input, {
++    withinBus: 3,
++    toOtherDdr: 3,
++    pairToOthers: 4,
++    relaxedLengthMm: 0,
++  }),
++)
++
++test("class spacing between matched nets", () => {
++  expect(spacing.centreSpacing("DQ0", 0.1, "DQ1", 0.1)).toBeCloseTo(0.3)
++  expect(spacing.centreSpacing("DQ0", 0.1, "DQS_t", 0.1)).toBeCloseTo(0.4)
++  // the members of a pair keep the pair's own gap
++  expect(spacing.centreSpacing("DQS_t", 0.1, "DQS_c", 0.1)).toBe(0)
++  // a net outside every bus and pair has no class
++  expect(spacing.centreSpacing("DQ0", 0.1, "RESET", 0.1)).toBe(0)
++  // 0.3 centre to centre = 0.1 copper + 0.1 clearance + 0.1 halo
++  expect(spacing.halo("DQ0", 0.1, "DQ1", 0.1)).toBeCloseTo(0.1)
++})
++
++test("widens other matched copper only outside the ball fields", () => {
++  const copper: Copper = {
++    a: { x: -3, y: 0.05 },
++    b: { x: 3, y: 0.05 },
++    radius: 0.05,
++    layer: "top",
++    owners: ["DQ1"],
++  }
++  const pieces = spacing.inflate([copper], "DQ0", 0.1)
++  expect(
++    pieces.map((c) => [
++      +c.a.x.toFixed(6),
++      +c.b.x.toFixed(6),
++      +c.radius.toFixed(3),
++    ]),
++  ).toEqual([
++    [-3, -1.6, 0.15],
++    [-1.6, 1.6, 0.05],
++    [1.6, 3, 0.15],
++  ])
++  // the moving net's own copper and non-matched copper stay as they are
++  expect(spacing.inflate([copper], "DQ1", 0.1)).toEqual([copper])
++  expect(spacing.inflate([copper], "RESET", 0.1)).toEqual([copper])
++})
++
++test("conflicts only where two matched routes are tight outside the fields", () => {
++  const route = (y: number, x0: number, x1: number) => [
++    { x: x0, y },
++    { x: x1, y },
++  ]
++  // 0.2 apart inside the field: allowed
++  expect(
++    spacing.firstConflict(
++      { name: "DQ0", route: route(0, -0.8, 0.8), width: 0.1 },
++      { name: "DQ1", route: route(0.2, -0.8, 0.8), width: 0.1 },
++    ),
++  ).toBeNull()
++  // 0.2 apart outside it: below 3w
++  expect(
++    spacing.firstConflict(
++      { name: "DQ0", route: route(0, 2, 4), width: 0.1 },
++      { name: "DQ1", route: route(0.2, 2, 4), width: 0.1 },
++    ),
++  ).toEqual([1, 1])
++  // 0.3 apart outside it: in class
++  expect(
++    spacing.firstConflict(
++      { name: "DQ0", route: route(0, 2, 4), width: 0.1 },
++      { name: "DQ1", route: route(0.3, 2, 4), width: 0.1 },
++    ),
++  ).toBeNull()
++})
+diff --git a/tests/fixtures/am3354-core/options.json b/tests/fixtures/am3354-core/options.json
+index 324eaba..af93e94 100644
+--- a/tests/fixtures/am3354-core/options.json
++++ b/tests/fixtures/am3354-core/options.json
+@@ -17,10 +17,12 @@
+    "inner4"
+   ]
+  },
+- "ddrSpacing": {
+-  "withinBus": 3,
+-  "toOtherDdr": 4,
+-  "pairToOthers": 4,
+-  "relaxedLengthMm": 31.75
++ "busLanes": {
++  "ddrSpacing": {
++   "withinBus": 3,
++   "toOtherDdr": 4,
++   "pairToOthers": 4,
++   "relaxedLengthMm": 31.75
++  }
+  }
+ }
+diff --git a/tests/fixtures/am3354-ddr/options.json b/tests/fixtures/am3354-ddr/options.json
+index 6fae78b..bd2aa81 100644
+--- a/tests/fixtures/am3354-ddr/options.json
++++ b/tests/fixtures/am3354-ddr/options.json
+@@ -2,10 +2,12 @@
+  "lanes": {
+   "router": {}
+  },
+- "ddrSpacing": {
+-  "withinBus": 3,
+-  "toOtherDdr": 4,
+-  "pairToOthers": 4,
+-  "relaxedLengthMm": 31.75
++ "busLanes": {
++  "ddrSpacing": {
++   "withinBus": 3,
++   "toOtherDdr": 4,
++   "pairToOthers": 4,
++   "relaxedLengthMm": 31.75
++  }
+  }
+ }
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+index 741ec7c..2fafc65 100644
+--- a/tests/fixtures/rk3566-core/options.json
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -47,10 +47,12 @@
+   },
+   "viaAmps": 0.6
+  },
+- "ddrSpacing": {
+-  "withinBus": 3,
+-  "toOtherDdr": 3,
+-  "pairToOthers": 4,
+-  "relaxedLengthMm": 0
++ "busLanes": {
++  "ddrSpacing": {
++   "withinBus": 3,
++   "toOtherDdr": 3,
++   "pairToOthers": 4,
++   "relaxedLengthMm": 0
++  }
+  }
+ }
+diff --git a/tests/fixtures/rk3566-ddr/options.json b/tests/fixtures/rk3566-ddr/options.json
+index cff2462..132f2df 100644
+--- a/tests/fixtures/rk3566-ddr/options.json
++++ b/tests/fixtures/rk3566-ddr/options.json
+@@ -17,10 +17,12 @@
+    "viaDelayFactor": 1.2
+   }
+  },
+- "ddrSpacing": {
+-  "withinBus": 3,
+-  "toOtherDdr": 3,
+-  "pairToOthers": 4,
+-  "relaxedLengthMm": 0
++ "busLanes": {
++  "ddrSpacing": {
++   "withinBus": 3,
++   "toOtherDdr": 3,
++   "pairToOthers": 4,
++   "relaxedLengthMm": 0
++  }
+  }
+ }
+diff --git a/tests/negotiated-signal-dogbones.test.ts b/tests/negotiated-signal-dogbones.test.ts
+index df00151..09485bc 100644
+--- a/tests/negotiated-signal-dogbones.test.ts
++++ b/tests/negotiated-signal-dogbones.test.ts
+@@ -6,6 +6,7 @@ import {
+ } from "@tscircuit/fanout-solver"
+ import { getSvgFromGraphicsObject } from "graphics-debug"
+ import { layerColor } from "../lib/layer-colors"
++import { initialSignalDogbones } from "../lib/initial-signal-dogbones"
+ import { negotiateLocalSignalDogbones } from "../lib/negotiate-signal-dogbones"
+ import { signalDogboneOptions } from "../lib/repair-bus-dogbones"
+ import type { SimpleRouteJson } from "../lib/types"
+@@ -78,3 +79,26 @@ test("negotiates an escape via for every ball where no exact match exists", asyn
+   )
+   await expect(svg).toMatchSvgSnapshot(import.meta.path)
+ })
++
++// The first attempt keeps the established lattice escapes, which at this 0.4 mm pitch means every
++// signal stays on its pad layer. A retry counts negotiated sites as local sites and escapes every
++// ball to the planned carrier.
++test("a retry escapes every ball to its planned carrier through negotiated sites", () => {
++  const input: SimpleRouteJson = readSample(
++    new URL("./fixtures/rk3566-ddr/input.srj.json.gz", import.meta.url)
++      .pathname,
++  )
++  const targets = new Map(input.connections.map((c) => [c.name, "inner3"]))
++  const options = signalDogboneOptions(input, targets)
++  const layersOf = (result: ReturnType<typeof initialSignalDogbones>) =>
++    new Set(
++      result.connections.map((c) =>
++        "layer" in c.pointsToConnect[0] ? c.pointsToConnect[0].layer : "",
++      ),
++    )
++  const first = initialSignalDogbones(input, options, 0)
++  expect([...layersOf(first)]).toEqual(["top"])
++  const retry = initialSignalDogbones(input, options, 1)
++  expect([...layersOf(retry)]).toEqual(["inner3"])
++  expect(retry.traces.length).toBe(2 * input.connections.length)
++})
+-- 
+2.43.0
+

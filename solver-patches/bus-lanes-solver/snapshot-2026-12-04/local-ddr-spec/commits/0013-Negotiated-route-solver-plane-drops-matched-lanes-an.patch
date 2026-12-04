@@ -1,0 +1,3203 @@
+From bee6d6d67c07d8db3686cb3617aa37aba5ca2331 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 07:32:21 +0000
+Subject: [PATCH 13/27] Negotiated route solver: plane drops, matched lanes and
+ ordinary nets in one pipeline
+
+- NegotiatedNetSolver / routeNegotiatedNets: grid router for supply rails, capacitors and slow signals
+  (multi-terminal trees, width and via rows from net currents, plane nets as via drops, source-first trunks)
+- NegotiatedRouteSolver: pipeline of plane drops, NegotiatedLaneSolver and the net router; the lane stage
+  keeps a via site free at every package pad a later stage still connects
+- NegotiatedLaneSolver: reads clearance, via size, via-in-pad, pair gap and signal layers from the input;
+  only the two packages bound the tuning band; one routing order per step
+- scripts/negotiated: RK3566 and AM3354 core builders, solver-independent validator, dataset runner
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-lane-router.ts                |    4 +-
+ lib/negotiated-lane-solver.ts                |   68 +-
+ lib/negotiated-net-router.ts                 | 1135 ++++++++++++++++++
+ lib/negotiated-net-solver.ts                 |  104 ++
+ lib/negotiated-route-solver.ts               |  285 +++++
+ scripts/negotiated/benchmark.ts              |  157 +++
+ scripts/negotiated/build-am3354-core.ts      |  215 ++++
+ scripts/negotiated/build-rk3566-core.ts      |  174 +++
+ scripts/negotiated/read-sample.ts            |   11 +
+ scripts/negotiated/run-sample.ts             |   67 ++
+ scripts/negotiated/validate-routing.ts       |  189 +++
+ tests/fixtures/am3354-core/input.srj.json.gz |  Bin 0 -> 10675 bytes
+ tests/fixtures/am3354-core/options.json      |   20 +
+ tests/fixtures/am3354-core/provenance.json   |   23 +
+ tests/fixtures/rk3566-core/input.srj.json.gz |  Bin 0 -> 14255 bytes
+ tests/fixtures/rk3566-core/options.json      |   50 +
+ tests/fixtures/rk3566-core/provenance.json   |   13 +
+ 17 files changed, 2493 insertions(+), 22 deletions(-)
+ create mode 100644 lib/negotiated-net-router.ts
+ create mode 100644 lib/negotiated-net-solver.ts
+ create mode 100644 lib/negotiated-route-solver.ts
+ create mode 100644 scripts/negotiated/benchmark.ts
+ create mode 100644 scripts/negotiated/build-am3354-core.ts
+ create mode 100644 scripts/negotiated/build-rk3566-core.ts
+ create mode 100644 scripts/negotiated/read-sample.ts
+ create mode 100644 scripts/negotiated/run-sample.ts
+ create mode 100644 scripts/negotiated/validate-routing.ts
+ create mode 100644 tests/fixtures/am3354-core/input.srj.json.gz
+ create mode 100644 tests/fixtures/am3354-core/options.json
+ create mode 100644 tests/fixtures/am3354-core/provenance.json
+ create mode 100644 tests/fixtures/rk3566-core/input.srj.json.gz
+ create mode 100644 tests/fixtures/rk3566-core/options.json
+ create mode 100644 tests/fixtures/rk3566-core/provenance.json
+
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index 161f6cd..eb2bf8e 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -675,8 +675,8 @@ export function routeNegotiatedLanes(
+             collectCells([...new Set(vids)], disk(R_TV + pad)),
+           )
+         const st: PadStamp = {
+-          t: l === 0 ? [tC, e] : [e, tC],
+-          f: l === 0 ? [fC, e] : [e, fC],
++          t: LAYERS.map((_, layer) => (layer === l ? tC : e)),
++          f: LAYERS.map((_, layer) => (layer === l ? fC : e)),
+           v: vC,
+         }
+         applyPad(st, +1)
+diff --git a/lib/negotiated-lane-solver.ts b/lib/negotiated-lane-solver.ts
+index c556564..6569955 100644
+--- a/lib/negotiated-lane-solver.ts
++++ b/lib/negotiated-lane-solver.ts
+@@ -33,6 +33,20 @@ export interface NegotiatedLaneOptions {
+ 
+ type Point = { x: number; y: number }
+ 
++/** The router geometry the input itself states: clearance, via size, via-in-pad, pair gap, signal layers. */
++const designRules = (input: SimpleRouteJson): Record<string, unknown> => {
++  const stated: Record<string, unknown> = {
++    gap: input.minTraceToPadEdgeClearance,
++    viaD: input.minViaPadDiameter ?? (input as { minViaDiameter?: number }).minViaDiameter,
++    viaHole: input.minViaHoleDiameter,
++    allowViaInPad: input.allowViaInPad,
++    layers: input.allowedLayers,
++  }
++  const pairGaps = (input.differentialPairs ?? []).flatMap((pair) => (pair.traceGap === undefined ? [] : [pair.traceGap]))
++  if (pairGaps.length) stated.pairGap = Math.min(...pairGaps)
++  return Object.fromEntries(Object.entries(stated).filter(([, rule]) => rule !== undefined))
++}
++
+ /** Routes length-matched buses between two packages on the top and bottom layers.
+  *
+  * Unlike the single-carrier bus-lanes model, a matched signal may change layer
+@@ -59,6 +73,8 @@ export class NegotiatedLaneSolver extends BaseSolver {
+   stageIndex = 0
+   promotions = 0
+   log: string[] = []
++  /** Routing orders already tried for the current stage. */
++  attempt = 0
+   private readonly transposed: boolean
+   private readonly working: SimpleRouteJson
+   private readonly done: Trace[][] = []
+@@ -68,7 +84,7 @@ export class NegotiatedLaneSolver extends BaseSolver {
+     super()
+     this.input = structuredClone(input)
+     this.options = structuredClone(options)
+-    this.MAX_ITERATIONS = 64
++    this.MAX_ITERATIONS = 64 * (options.attemptsPerStage ?? 3)
+     if (options.stages && !options.stages.length) throw Error("No stages")
+     if (
+       input.connections.some(
+@@ -111,7 +127,21 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       (o) => !(o as { isCopperPour?: boolean }).isCopperPour,
+     )
+     const owned = pads.filter((o) => (o as { componentId?: string }).componentId)
+-    const balls = owned.length ? owned : pads
++    // of the parts on the board, only the ones a routed connection ends on are the two packages:
++    // a capacitor or resistor lying in the band is an obstacle, not a rim of it
++    const packageIds = new Set(
++      points.flatMap((point) =>
++        owned
++          .filter(
++            (o) =>
++              Math.abs(o.center.x - point.x) <= Math.abs(o.width) / 2 + 1e-6 &&
++              Math.abs(o.center.y - point.y) <= Math.abs(o.height) / 2 + 1e-6,
++          )
++          .map((o) => (o as { componentId?: string }).componentId),
++      ),
++    )
++    const packages = owned.filter((o) => packageIds.has((o as { componentId?: string }).componentId))
++    const balls = packages.length ? packages : owned.length ? owned : pads
+     const mid = (gapStart + gapEnd) / 2
+     const rim = (o: (typeof balls)[number], side: 1 | -1) =>
+       o.center.x + (side * Math.abs(o.width)) / 2
+@@ -148,6 +178,7 @@ export class NegotiatedLaneSolver extends BaseSolver {
+         input.minTraceWidth,
+         ...input.connections.map((c) => c.nominalTraceWidth ?? c.width ?? 0),
+       ),
++      ...designRules(input),
+       ...(options.router ?? {}),
+     }
+     this.stages = options.stages ?? defaultStages(input)
+@@ -170,25 +201,22 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       ...(this.working.traces ?? []),
+       ...(this.transposed ? earlier.map(transposeTrace) : earlier),
+     ]
+-    let result!: ReturnType<typeof routeNegotiatedLanes>
++    // one routing order per step; a stalled negotiation is retried in the next (deterministic) order
+     const attempts = this.options.attemptsPerStage ?? 3
+-    // a stalled negotiation is retried in another (deterministic) routing order
+-    const firstSeed = this.options.firstSeed ?? 0
+-    for (let seed = firstSeed; seed < firstSeed + attempts; seed++) {
+-      result = routeNegotiatedLanes(this.working, {
+-        viaCost: this.options.viaCost ?? 1.2,
+-        viaCostByBus: this.viaCostByBus(),
+-        ...this.routerOptions,
+-        ...(stage.options ?? {}),
+-        seed,
+-        preloadedTraces: frozen,
+-        onlyNets: stage.connectionNames,
+-      })
+-      this.log.push(
+-        `stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}): ${result.log.at(-1)}`,
+-      )
+-      if (result.solved) break
+-    }
++    const seed = (this.options.firstSeed ?? 0) + this.attempt
++    const result = routeNegotiatedLanes(this.working, {
++      viaCost: this.options.viaCost ?? 1.2,
++      viaCostByBus: this.viaCostByBus(),
++      ...this.routerOptions,
++      ...(stage.options ?? {}),
++      seed,
++      preloadedTraces: frozen,
++      onlyNets: stage.connectionNames,
++    })
++    this.log.push(`stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}): ${result.log.at(-1)}`)
++    this.attempt++
++    if (!result.solved && this.attempt < attempts) return
++    this.attempt = 0
+     if (result.solved) {
+       this.done[this.stageIndex++] = this.transposed
+         ? result.traces.map(transposeTrace)
+diff --git a/lib/negotiated-net-router.ts b/lib/negotiated-net-router.ts
+new file mode 100644
+index 0000000..23b28f9
+--- /dev/null
++++ b/lib/negotiated-net-router.ts
+@@ -0,0 +1,1135 @@
++// Negotiated grid router for ordinary nets: supply rails, decoupling capacitors, slow signals.
++// Board space in mm, +X right, +Y up. Input / output: SimpleRouteJson (tscircuit).
++//
++// Model
++//  - A fine grid (pitch `p`) over the routing region on every routable layer; through vias only.
++//  - Negotiated congestion: every net is routed over the others at a price that grows each pass, plus a
++//    history price where conflicts keep coming back, until no two nets share space.
++//  - A net is a tree. Its terminals are its pads and any supplied copper of the same net; pads already
++//    joined by supplied copper count as one terminal.
++//  - Width follows the net's current: three classes (signal, supply, high current). A wide net is drawn at
++//    its class width wherever that fits and steps down cell by cell where it does not, at a price.
++//  - A layer change of a current-carrying net takes as many vias as the current needs, in a row joined on
++//    both layers; fewer where no row fits, at a price per missing via.
++//  - A net with a known source grows from the source: trunk to the other parts first, two-pad parts
++//    (capacitors, resistors) last as stubs. Trunk branches pay for the tree path back to the source.
++//  - A plane net (its copper is a pour on a plane layer) only needs a via at each pad.
++
++type Point = { x: number; y: number }
++type Shape =
++  | { kind: "rect"; x: number; y: number; w: number; h: number }
++  | { kind: "circle"; x: number; y: number; r: number }
++  | { kind: "seg"; x: number; y: number; x2: number; y2: number; r: number }
++
++export interface NegotiatedNetRouterOptions {
++  /** Grid pitch, mm. */
++  p?: number
++  /** Copper-to-copper clearance, mm. Defaults to the input's pad-edge clearance. */
++  gap?: number
++  /** Trace widths of the three classes, mm. */
++  signalWidth?: number
++  supplyWidth?: number
++  highCurrentWidth?: number
++  /** A net at or above this current takes the high-current class. */
++  highCurrentAmps?: number
++  viaDiameter?: number
++  viaHoleDiameter?: number
++  /** Current one via carries, A. */
++  viaAmps?: number
++  /** Design current per connection name, A. A listed net is at least supply class. */
++  currents?: Record<string, number>
++  /** Part (componentId) a net's current comes from, per connection name. */
++  sources?: Record<string, string>
++  /** Nets that must stay on one layer. */
++  noVias?: string[]
++  /** Nets whose copper is a pour: connection name to the layer of its pour. Each pad only needs a via. */
++  planeNets?: Record<string, string>
++  /** Layers that carry pours and take no traces. */
++  planeLayers?: string[]
++  /** Only these connections are routed; the rest are left alone. */
++  onlyNets?: string[]
++  /** Copper already on the board (pcb_trace objects), kept as it is. */
++  preloadedTraces?: any[]
++  maxIters?: number
++  viaCost?: number
++  narrowCost?: number
++  missingViaCost?: number
++  treeAlpha?: number
++  presGrowth?: number
++  presMax?: number
++  histInc?: number
++  searchCap?: number
++  seed?: number
++  /** Called with every log line as it is written. */
++  onLog?: (line: string) => void
++}
++
++export type NegotiatedNetResult = {
++  solved: boolean
++  traces: any[]
++  stuck: string[]
++  log: string[]
++  iterations: number
++}
++
++const layerNamesOf = (layerCount: number): string[] =>
++  layerCount <= 1
++    ? ["top"]
++    : [
++        "top",
++        ...Array.from({ length: layerCount - 2 }, (_, i) => `inner${i + 1}`),
++        "bottom",
++      ]
++
++/** IPC-2221 external-layer width (mm, 35 um copper, 10 C rise) for a current. */
++const widthForAmps = (amps: number): number => {
++  const areaMil2 = (amps / (0.048 * 10 ** 0.44)) ** (1 / 0.725)
++  return (areaMil2 / 1.378) * 0.0254
++}
++
++/** Routes the connections of `input` that are not length-matched; see the model above. */
++export function routeNegotiatedNets(
++  input: any,
++  options: NegotiatedNetRouterOptions = {},
++): NegotiatedNetResult {
++  const log: string[] = []
++  const say = (line: string): void => {
++    log.push(line)
++    options.onLog?.(line)
++  }
++  const P = options.p ?? 0.05
++  const EPS = 1e-9
++  const W0 = options.signalWidth ?? input.minTraceWidth ?? 0.1
++  const W1 = Math.max(W0, options.supplyWidth ?? 0.3)
++  const W2 = Math.max(W1, options.highCurrentWidth ?? 0.8)
++  const CLASS_W = [W0, W1, W2]
++  const GAP =
++    (options.gap ??
++      input.minTraceToPadEdgeClearance ??
++      input.defaultObstacleMargin ??
++      0.1) + 0.012
++  const VIA_D = options.viaDiameter ?? input.minViaPadDiameter ?? 0.3
++  const VIA_H = options.viaHoleDiameter ?? input.minViaHoleDiameter ?? 0.15
++  const VIA_AMPS = options.viaAmps ?? 0.6
++  const VIA_COST = (options.viaCost ?? 0.5) / P
++  const NARROW_K = options.narrowCost ?? 3
++  const MISSING_K = options.missingViaCost ?? 4
++  const TREE_ALPHA = options.treeAlpha ?? 0.5
++  const HW = 1.3
++  const SEARCH_CAP = options.searchCap ?? 1.2e7
++  const currents = options.currents ?? {}
++  const noVias = new Set(options.noVias ?? [])
++  const planeNets = options.planeNets ?? {}
++  const only = options.onlyNets ? new Set(options.onlyNets) : null
++
++  // ---------------- layers ----------------
++  const LAYERS = layerNamesOf(input.layerCount ?? 2)
++  const NL = LAYERS.length
++  const planeLayer = new Set(options.planeLayers ?? [])
++  const allowed = new Set<string>(input.allowedLayers ?? LAYERS)
++  const routable = LAYERS.map((l) => allowed.has(l) && !planeLayer.has(l))
++  const layerIndex = (name: string): number => {
++    const l = LAYERS.indexOf(name)
++    if (l < 0) throw new Error(`Unknown layer ${name}`)
++    return l
++  }
++
++  // ---------------- grid ----------------
++  const B = input.bounds
++  const X0 = B.minX
++  const Y0 = B.minY
++  const NX = Math.round((B.maxX - B.minX) / P) + 1
++  const NY = Math.round((B.maxY - B.minY) / P) + 1
++  const NN = NX * NY
++  const gx = (x: number) => Math.round((x - X0) / P)
++  const gy = (y: number) => Math.round((y - Y0) / P)
++  const wx = (i: number) => X0 + i * P
++  const wy = (j: number) => Y0 + j * P
++  const inGrid = (i: number, j: number) => i >= 0 && j >= 0 && i < NX && j < NY
++
++  const dist = (s: Shape, px: number, py: number): number => {
++    if (s.kind === "circle") return Math.hypot(px - s.x, py - s.y) - s.r
++    if (s.kind === "rect") {
++      const dx = Math.abs(px - s.x) - s.w / 2
++      const dy = Math.abs(py - s.y) - s.h / 2
++      return dx > 0 || dy > 0
++        ? Math.hypot(Math.max(dx, 0), Math.max(dy, 0))
++        : Math.max(dx, dy)
++    }
++    const vx = s.x2 - s.x
++    const vy = s.y2 - s.y
++    const L = vx * vx + vy * vy
++    const k = L
++      ? Math.max(0, Math.min(1, ((px - s.x) * vx + (py - s.y) * vy) / L))
++      : 0
++    return Math.hypot(px - s.x - k * vx, py - s.y - k * vy) - s.r
++  }
++  const cellsWithin = (s: Shape, reach: number): number[] => {
++    let x0: number
++    let x1: number
++    let y0: number
++    let y1: number
++    if (s.kind === "rect") {
++      x0 = s.x - s.w / 2
++      x1 = s.x + s.w / 2
++      y0 = s.y - s.h / 2
++      y1 = s.y + s.h / 2
++    } else if (s.kind === "circle") {
++      x0 = s.x - s.r
++      x1 = s.x + s.r
++      y0 = s.y - s.r
++      y1 = s.y + s.r
++    } else {
++      x0 = Math.min(s.x, s.x2) - s.r
++      x1 = Math.max(s.x, s.x2) + s.r
++      y0 = Math.min(s.y, s.y2) - s.r
++      y1 = Math.max(s.y, s.y2) + s.r
++    }
++    const out: number[] = []
++    const i0 = Math.max(0, gx(x0 - reach) - 1)
++    const i1 = Math.min(NX - 1, gx(x1 + reach) + 1)
++    const j0 = Math.max(0, gy(y0 - reach) - 1)
++    const j1 = Math.min(NY - 1, gy(y1 + reach) + 1)
++    for (let j = j0; j <= j1; j++)
++      for (let i = i0; i <= i1; i++)
++        if (dist(s, wx(i), wy(j)) < reach - EPS) out.push(j * NX + i)
++    return out
++  }
++
++  // ---------------- fixed copper: pads, supplied traces ----------------
++  type Obj = {
++    nets: string[]
++    layers: number[]
++    shape: Shape
++    via: boolean
++    pad: boolean
++    componentId?: string
++    cells?: Int32Array[] // per class: cells a trace centre of that class may not use
++    viaCells?: Int32Array
++    body?: Int32Array
++  }
++  const objs: Obj[] = []
++  for (const o of input.obstacles ?? []) {
++    if (o.isCopperPour) continue
++    const shape: Shape =
++      o.shape === "circle"
++        ? { kind: "circle", x: o.center.x, y: o.center.y, r: o.width / 2 }
++        : {
++            kind: "rect",
++            x: o.center.x,
++            y: o.center.y,
++            w: o.width,
++            h: o.height,
++          }
++    objs.push({
++      nets: o.connectedTo ?? [],
++      layers: (o.layers ?? []).map(layerIndex),
++      shape,
++      via: false,
++      pad: true,
++      componentId: o.componentId,
++    })
++  }
++  const supplied = [...(input.traces ?? []), ...(options.preloadedTraces ?? [])]
++  for (const t of supplied) {
++    const net = t.connection_name ?? t.source_trace_id ?? t.pcb_trace_id
++    const r = t.route ?? []
++    for (let k = 0; k < r.length; k++) {
++      const a = r[k]
++      if (a.route_type === "via") {
++        objs.push({
++          nets: [net],
++          layers: LAYERS.map((_, l) => l),
++          shape: {
++            kind: "circle",
++            x: a.x,
++            y: a.y,
++            r: (a.via_diameter ?? VIA_D) / 2,
++          },
++          via: true,
++          pad: false,
++        })
++        continue
++      }
++      const b = r[k + 1]
++      if (!b || b.route_type !== "wire" || b.layer !== a.layer) continue
++      objs.push({
++        nets: [net],
++        layers: [layerIndex(a.layer)],
++        shape: {
++          kind: "seg",
++          x: a.x,
++          y: a.y,
++          x2: b.x,
++          y2: b.y,
++          r: (a.width ?? W0) / 2,
++        },
++        via: false,
++        pad: false,
++      })
++    }
++  }
++  const block = CLASS_W.map(() => LAYERS.map(() => new Uint16Array(NN)))
++  const blockV = new Uint16Array(NN)
++  const viaInPad = input.allowViaInPad === true
++  const R_V = GAP + VIA_D / 2
++  for (const o of objs) {
++    o.cells = CLASS_W.map((w) =>
++      Int32Array.from(cellsWithin(o.shape, GAP + w / 2)),
++    )
++    o.viaCells = Int32Array.from(cellsWithin(o.shape, R_V))
++    o.body = Int32Array.from(cellsWithin(o.shape, 0))
++    for (const l of o.layers)
++      for (let k = 0; k < CLASS_W.length; k++)
++        for (const c of o.cells[k]) block[k][l][c]++
++    for (const c of o.viaCells) blockV[c]++
++  }
++  // board edge
++  const EDGE = input.minBoardEdgeClearance ?? 0.3
++  for (let j = 0; j < NY; j++)
++    for (let i = 0; i < NX; i++) {
++      const d = Math.min(
++        wx(i) - B.minX,
++        B.maxX - wx(i),
++        wy(j) - B.minY,
++        B.maxY - wy(j),
++      )
++      const c = j * NX + i
++      for (let k = 0; k < CLASS_W.length; k++)
++        if (d < EDGE + CLASS_W[k] / 2)
++          for (let l = 0; l < NL; l++) block[k][l][c] += 1000
++      if (d < EDGE + VIA_D / 2) blockV[c] += 1000
++    }
++  // a pad that takes no via keeps vias out of its copper even for its own net
++  const padNoVia = new Uint8Array(NN)
++  if (!viaInPad)
++    for (const o of objs) if (o.pad) for (const c of o.body!) padNoVia[c] = 1
++
++  const objsByNet = new Map<string, Obj[]>()
++  for (const o of objs)
++    for (const n of o.nets) {
++      const list = objsByNet.get(n)
++      if (list) list.push(o)
++      else objsByNet.set(n, [o])
++    }
++  const lift = (aliases: string[], s: 1 | -1): void => {
++    const seen = new Set<Obj>()
++    for (const a of aliases)
++      for (const o of objsByNet.get(a) ?? []) {
++        if (seen.has(o)) continue
++        seen.add(o)
++        for (const l of o.layers)
++          for (let k = 0; k < CLASS_W.length; k++)
++            for (const c of o.cells![k]) block[k][l][c] += s
++        for (const c of o.viaCells!) blockV[c] += s
++      }
++  }
++
++  // ---------------- nets ----------------
++  type Term = {
++    nodes: Int32Array
++    x: number
++    y: number
++    part?: string
++    passive: boolean
++  }
++  type Net = {
++    name: string
++    aliases: string[]
++    cls: number
++    amps: number
++    noVia: boolean
++    plane: boolean
++    source?: string
++    terms: Term[]
++    path: Int32Array[]
++    vias: number[]
++    conflicts: number
++    failed: boolean
++    order: number
++    rowSpan: Map<number, [number, number]>
++    /** Nodes inside the net's own pads and supplied copper: its trace there is never a conflict. */
++    own: Set<number>
++  }
++  let rng = ((options.seed ?? 1) * 2654435761) % 4294967296
++  const rand = (): number => {
++    rng = (rng * 1664525 + 1013904223) % 4294967296
++    return rng / 4294967296
++  }
++  const partPads = new Map<string, number>()
++  for (const o of objs)
++    if (o.pad && o.componentId)
++      partPads.set(o.componentId, (partPads.get(o.componentId) ?? 0) + 1)
++  const nets: Net[] = []
++  for (const c of input.connections ?? []) {
++    if (only && !only.has(c.name)) continue
++    const aliases = [c.name, c.source_trace_id, c.netConnectionName].filter(
++      (a): a is string => typeof a === "string",
++    )
++    // groups of this net's fixed copper that touch each other: one terminal each
++    const mine = [...new Set(aliases.flatMap((a) => objsByNet.get(a) ?? []))]
++    const group = mine.map((_, k) => k)
++    const find = (k: number): number => {
++      while (group[k] !== k) {
++        group[k] = group[group[k]]
++        k = group[k]
++      }
++      return k
++    }
++    const where = new Map<number, number>() // node -> object index
++    mine.forEach((o, k) => {
++      for (const l of o.layers)
++        for (const cell of o.body!) {
++          const id = l * NN + cell
++          const other = where.get(id)
++          if (other === undefined) where.set(id, k)
++          else group[find(k)] = find(other)
++        }
++    })
++    const terms = new Map<number, { nodes: number[]; o: Obj[] }>()
++    mine.forEach((o, k) => {
++      const g = find(k)
++      const t = terms.get(g) ?? { nodes: [], o: [] }
++      for (const l of o.layers)
++        for (const cell of o.body!) t.nodes.push(l * NN + cell)
++      t.o.push(o)
++      terms.set(g, t)
++    })
++    // a terminal point with no pad under it (a bare point) is its own terminal
++    for (const pt of c.pointsToConnect ?? []) {
++      const l = layerIndex(pt.layer)
++      const id = l * NN + gy(pt.y) * NX + gx(pt.x)
++      if (!where.has(id)) terms.set(-1 - terms.size, { nodes: [id], o: [] })
++    }
++    // only groups that hold a requested point are terminals; other copper of the net is free to join
++    const wanted = (c.pointsToConnect ?? []).map(
++      (pt: any) => layerIndex(pt.layer) * NN + gy(pt.y) * NX + gx(pt.x),
++    )
++    const list: Term[] = []
++    for (const t of terms.values()) {
++      const set = new Set(t.nodes)
++      if (!wanted.some((id: number) => set.has(id))) continue
++      const padObj = t.o.find((o) => o.pad)
++      let sx = 0
++      let sy = 0
++      for (const id of t.nodes) {
++        const cell = id % NN
++        sx += wx(cell % NX)
++        sy += wy((cell / NX) | 0)
++      }
++      const part = padObj?.componentId
++      list.push({
++        nodes: Int32Array.from(set),
++        x: sx / t.nodes.length,
++        y: sy / t.nodes.length,
++        part,
++        passive: part !== undefined && (partPads.get(part) ?? 9) <= 2,
++      })
++    }
++    const amps = currents[c.name] ?? 0
++    const plane = planeNets[c.name] !== undefined
++    const need = amps > 0 ? widthForAmps(amps) : 0
++    const cls =
++      plane || amps <= 0
++        ? c.nominalTraceWidth && c.nominalTraceWidth > W0 + EPS
++          ? 1
++          : 0
++        : amps >= (options.highCurrentAmps ?? 1) || need > W1 + EPS
++          ? 2
++          : 1
++    if (plane ? list.length >= 1 : list.length >= 2)
++      nets.push({
++        name: c.name,
++        aliases,
++        cls,
++        amps,
++        noVia: noVias.has(c.name),
++        plane,
++        source: options.sources?.[c.name],
++        terms: list,
++        path: [],
++        vias: [],
++        conflicts: 0,
++        failed: false,
++        order: rand(),
++        own: new Set(list.flatMap((t) => Array.from(t.nodes))),
++        rowSpan: new Map(),
++      })
++  }
++  say(
++    `grid ${NX}x${NY}x${NL}, ${nets.length} nets, ${nets.reduce((s, n) => s + n.terms.length, 0)} terminals`,
++  )
++
++  // ---------------- occupancy (routed copper of the nets) ----------------
++  const occT = LAYERS.map(() => new Uint16Array(NN))
++  const occV = new Uint16Array(NN)
++  const histT = LAYERS.map(() => new Float32Array(NN))
++  const histV = new Float32Array(NN)
++  const disk = (r: number): number[] => {
++    const o: number[] = []
++    const k = Math.ceil(r / P)
++    for (let dj = -k; dj <= k; dj++)
++      for (let di = -k; di <= k; di++)
++        if (Math.hypot(di, dj) * P < r - EPS) o.push(di, dj)
++    return o
++  }
++  // keep-outs are sized for a signal-width intruder; a wider one checks its extra half width (D_EX)
++  const D_T = CLASS_W.map((w) => disk(w / 2 + GAP + W0 / 2))
++  const D_TV = CLASS_W.map((w) => disk(w / 2 + GAP + VIA_D / 2))
++  const D_VT = disk(VIA_D / 2 + GAP + W0 / 2)
++  const D_VV = disk(
++    VIA_D + Math.max(GAP, input.minViaHoleEdgeToViaHoleEdgeClearance ?? 0),
++  )
++  const D_EX = CLASS_W.map((w) =>
++    w > W0 + EPS ? disk((w - W0) / 2 + P / 2) : null,
++  )
++  const stampDisk = (
++    arr: Uint16Array,
++    c: number,
++    offs: number[],
++    s: number,
++  ): void => {
++    const i = c % NX
++    const j = (c / NX) | 0
++    for (let k = 0; k < offs.length; k += 2) {
++      const ii = i + offs[k]
++      const jj = j + offs[k + 1]
++      if (inGrid(ii, jj)) arr[jj * NX + ii] += s
++    }
++  }
++  // width level at a cell: 0 = the net's class, counting down to signal width
++  const classAt = (n: Net, lv: number): number => Math.max(0, n.cls - lv)
++  const thinOf = (p: Int32Array): Uint8Array | undefined => (p as any).thin
++  const stampNet = (n: Net, s: 1 | -1): void => {
++    for (const p of n.path) {
++      const th = thinOf(p)
++      for (let k = 0; k < p.length; k++) {
++        const l = (p[k] / NN) | 0
++        const c = p[k] - l * NN
++        const cl = classAt(n, th ? th[k] : 0)
++        stampDisk(occT[l], c, D_T[cl], s)
++        stampDisk(occV, c, D_TV[cl], s)
++      }
++    }
++    for (const c of n.vias) {
++      for (let l = 0; l < NL; l++) stampDisk(occT[l], c, D_VT, s)
++      stampDisk(occV, c, D_VV, s)
++    }
++  }
++  const staticLevel = (n: Net, l: number, c: number): number => {
++    let lv = 0
++    while (lv < n.cls && block[n.cls - lv][l][c]) lv++
++    return lv
++  }
++  const clearWide = (n: Net, l: number, c: number, lv: number): boolean => {
++    const extra = D_EX[classAt(n, lv)]
++    if (!extra) return true
++    const i = c % NX
++    const j = (c / NX) | 0
++    const a = occT[l]
++    for (let k = 0; k < extra.length; k += 2) {
++      const ii = i + extra[k]
++      const jj = j + extra[k + 1]
++      if (inGrid(ii, jj) && a[jj * NX + ii]) return false
++    }
++    return true
++  }
++  const levelAt = (n: Net, l: number, c: number): number => {
++    let lv = staticLevel(n, l, c)
++    while (lv < n.cls && !clearWide(n, l, c, lv)) lv++
++    return lv
++  }
++
++  // ---------------- vias by current ----------------
++  const VP = Math.ceil(Math.max(0.45, VIA_D + GAP) / P)
++  let stub = false
++  const viasFor = (n: Net): number =>
++    n.plane || !n.amps || stub
++      ? 1
++      : Math.max(1, Math.ceil(n.amps / VIA_AMPS - 1e-9))
++  const viaOk = (c: number): boolean => !blockV[c] && !padNoVia[c]
++  const DIRS = [
++    [1, 0],
++    [-1, 0],
++    [0, 1],
++    [0, -1],
++  ]
++  const viaRow = (
++    n: Net,
++    site: { c: number; l: number; l2: number },
++  ): { cost: number; vias: number[]; link: number[] } => {
++    const need = viasFor(n) - 1
++    if (!need) return { cost: 0, vias: [], link: [] }
++    const mid = Math.min(1, n.cls)
++    let best = {
++      cost: need * VIA_COST * MISSING_K,
++      vias: [] as number[],
++      link: [] as number[],
++    }
++    const i = site.c % NX
++    const j = (site.c / NX) | 0
++    for (const [dx, dy] of DIRS) {
++      const vias: number[] = []
++      const link: number[] = []
++      let cost = 0
++      for (let k = 1; k <= need; k++) {
++        const seg: number[] = []
++        let ok = true
++        for (let s = 1; s <= VP; s++) {
++          const ii = i + dx * ((k - 1) * VP + s)
++          const jj = j + dy * ((k - 1) * VP + s)
++          if (!inGrid(ii, jj)) {
++            ok = false
++            break
++          }
++          const cc = jj * NX + ii
++          if (
++            block[mid][site.l][cc] ||
++            block[mid][site.l2][cc] ||
++            occT[site.l][cc] ||
++            occT[site.l2][cc]
++          ) {
++            ok = false
++            break
++          }
++          seg.push(cc)
++        }
++        if (!ok) break
++        const vc = seg[seg.length - 1]
++        if (!viaOk(vc) || occV[vc]) break
++        vias.push(vc)
++        for (const cc of seg) link.push(cc)
++        cost += VIA_COST * (1 + histV[vc])
++      }
++      cost += (need - vias.length) * VIA_COST * MISSING_K
++      if (cost < best.cost) best = { cost, vias, link }
++    }
++    return best
++  }
++
++  // ---------------- search ----------------
++  const gCost = new Float32Array(NL * NN)
++  const from = new Int32Array(NL * NN)
++  const seen = new Uint32Array(NL * NN)
++  const isGoal = new Uint32Array(NL * NN)
++  let stamp = 0
++  const heapK: number[] = []
++  const heapV: number[] = []
++  const push = (k: number, v: number): void => {
++    let i = heapK.length
++    heapK.push(k)
++    heapV.push(v)
++    while (i > 0) {
++      const p = (i - 1) >> 1
++      if (heapK[p] <= k) break
++      heapK[i] = heapK[p]
++      heapV[i] = heapV[p]
++      i = p
++    }
++    heapK[i] = k
++    heapV[i] = v
++  }
++  let lastKey = 0
++  const pop = (): number => {
++    const top = heapV[0]
++    lastKey = heapK[0]
++    const k = heapK.pop()!
++    const v = heapV.pop()!
++    const n = heapK.length
++    if (n) {
++      let i = 0
++      for (;;) {
++        let c = 2 * i + 1
++        if (c >= n) break
++        if (c + 1 < n && heapK[c + 1] < heapK[c]) c++
++        if (heapK[c] >= k) break
++        heapK[i] = heapK[c]
++        heapV[i] = heapV[c]
++        i = c
++      }
++      heapK[i] = k
++      heapV[i] = v
++    }
++    return top
++  }
++  let pres = 0.5
++  type SearchJob = {
++    sources: number[]
++    seeds: Map<number, number> | null
++    goals: Int32Array | null // null: any cell that takes a via (plane drop)
++    /** Plane drop: vias the net already has; reaching one is as good as a new via and saves it. */
++    ownVias?: Set<number>
++    gx0: number
++    gy0: number
++  }
++  // A search looks first in a window around the goal and the nearest part of the tree, then in wider ones:
++  // most connections are local, and an unbounded search over the whole board costs far more.
++  type Window = { i0: number; i1: number; j0: number; j1: number }
++  const WHOLE: Window = { i0: 0, i1: NX - 1, j0: 0, j1: NY - 1 }
++  const search = (n: Net, job: SearchJob): number[] | null => {
++    let ni = gx(job.gx0)
++    let nj = gy(job.gy0)
++    if (job.goals) {
++      let best = Infinity
++      for (const s of job.sources) {
++        const c = s % NN
++        const d = Math.hypot(wx(c % NX) - job.gx0, wy((c / NX) | 0) - job.gy0)
++        if (d < best) {
++          best = d
++          ni = c % NX
++          nj = (c / NX) | 0
++        }
++      }
++    }
++    const gi = gx(job.gx0)
++    const gj = gy(job.gy0)
++    for (const marginMm of [2, 6]) {
++      const m = Math.round(marginMm / P)
++      const window: Window = {
++        i0: Math.max(0, Math.min(ni, gi) - m),
++        i1: Math.min(NX - 1, Math.max(ni, gi) + m),
++        j0: Math.max(0, Math.min(nj, gj) - m),
++        j1: Math.min(NY - 1, Math.max(nj, gj) + m),
++      }
++      const found = searchIn(n, job, window)
++      if (found) return found
++    }
++    return searchIn(n, job, WHOLE)
++  }
++  const searchIn = (
++    n: Net,
++    job: SearchJob,
++    window: Window,
++  ): number[] | null => {
++    stamp++
++    heapK.length = 0
++    heapV.length = 0
++    if (job.goals) for (const g of job.goals) isGoal[g] = stamp
++    const wide = n.cls > 0
++    const multi = viasFor(n) > 1
++    const h = (c: number): number =>
++      job.goals
++        ? (Math.hypot(wx(c % NX) - job.gx0, wy((c / NX) | 0) - job.gy0) / P) *
++          HW
++        : 0
++    for (const s of job.sources) {
++      const sc = s % NN
++      const si = sc % NX
++      const sj = (sc / NX) | 0
++      if (si < window.i0 || sj < window.j0 || si > window.i1 || sj > window.j1)
++        continue
++      const g0 = job.seeds ? TREE_ALPHA * (job.seeds.get(s) ?? 0) : 0
++      gCost[s] = g0
++      from[s] = -1
++      seen[s] = stamp
++      push(g0 + h(s % NN), s)
++    }
++    const trace = (id: number): number[] => {
++      const out: number[] = []
++      for (let k = id; k !== -1; k = from[k]) out.push(k)
++      return out.reverse()
++    }
++    let expanded = 0
++    let candidate = -1
++    let candidateCost = Infinity
++    while (heapK.length) {
++      const id = pop()
++      const l = (id / NN) | 0
++      const c = id - l * NN
++      const g = gCost[id]
++      if (lastKey > g + h(c) + 1e-4) continue
++      if (++expanded > SEARCH_CAP) return null
++      if (job.goals) {
++        if (isGoal[id] === stamp) return trace(id)
++      } else {
++        // a drop ends at a via of the net that is already there, or at the nearest site for a new
++        // one, which costs a via more: a pad next to a via of its own net shares it
++        if (candidate >= 0 && g >= candidateCost) return trace(candidate)
++        if (job.ownVias?.has(c)) return trace(id)
++        if (candidate < 0 && viaOk(c) && !occV[c]) {
++          candidate = id
++          candidateCost = g + VIA_COST
++        }
++      }
++      const i = c % NX
++      const j = (c / NX) | 0
++      for (let d = 0; d < 8; d++) {
++        const di = d < 4 ? [1, -1, 0, 0][d] : [1, 1, -1, -1][d - 4]
++        const dj = d < 4 ? [0, 0, 1, -1][d] : [1, -1, 1, -1][d - 4]
++        const ii = i + di
++        const jj = j + dj
++        if (
++          ii < window.i0 ||
++          jj < window.j0 ||
++          ii > window.i1 ||
++          jj > window.j1
++        )
++          continue
++        const cc = jj * NX + ii
++        const nid = l * NN + cc
++        const goal = isGoal[nid] === stamp && job.goals !== null
++        if (block[0][l][cc] && !goal) continue
++        if (!routable[l] && !goal) continue
++        const lv = wide ? levelAt(n, l, cc) : 0
++        const cong = (1 + histT[l][cc]) * (1 + pres * occT[l][cc])
++        const ng =
++          g +
++          (d < 4 ? 1 : Math.SQRT2) *
++            cong *
++            (stub ? 1 : 1 + (NARROW_K * lv) / Math.max(1, n.cls))
++        if (seen[nid] !== stamp || ng < gCost[nid]) {
++          seen[nid] = stamp
++          gCost[nid] = ng
++          from[nid] = id
++          push(ng + h(cc), nid)
++        }
++      }
++      if (n.noVia || !viaOk(c)) continue
++      for (let l2 = 0; l2 < NL; l2++) {
++        if (l2 === l || !routable[l2]) continue
++        const nid = l2 * NN + c
++        if (block[0][l2][c] && isGoal[nid] !== stamp) continue
++        const ng =
++          g +
++          VIA_COST * (1 + histV[c]) * (1 + pres * occV[c]) +
++          (multi ? viaRow(n, { c, l, l2 }).cost : 0)
++        if (seen[nid] !== stamp || ng < gCost[nid]) {
++          seen[nid] = stamp
++          gCost[nid] = ng
++          from[nid] = id
++          push(ng + h(c), nid)
++        }
++      }
++    }
++    return candidate >= 0 ? trace(candidate) : null
++  }
++
++  const withThin = (n: Net, p: number[]): Int32Array => {
++    const a = Int32Array.from(p)
++    if (n.cls > 0)
++      (a as any).thin = Uint8Array.from(p, (id) =>
++        levelAt(n, (id / NN) | 0, id % NN),
++      )
++    return a
++  }
++  const routeNet = (n: Net): boolean => {
++    lift(n.aliases, -1)
++    const paths: Int32Array[] = []
++    const vias: number[] = []
++    const rowSpan = new Map<number, [number, number]>() // extra via of a row -> the two layers it joins
++    const collect = (p: number[]): void => {
++      for (let k = 1; k < p.length; k++) {
++        const a = p[k - 1]
++        const b = p[k]
++        if (a % NN !== b % NN || a === b) continue
++        const c = a % NN
++        vias.push(c)
++        if (viasFor(n) <= 1) continue
++        const la = (a / NN) | 0
++        const lb = (b / NN) | 0
++        const row = viaRow(n, { c, l: la, l2: lb })
++        for (const v of row.vias) {
++          vias.push(v)
++          rowSpan.set(v, [la, lb])
++        }
++        if (!row.link.length) continue
++        for (const L of [la, lb]) {
++          const arr = Int32Array.from([
++            L * NN + c,
++            ...row.link.map((cc) => L * NN + cc),
++          ])
++          // the link is at most supply width and, like any trace, as wide as the room at each cell allows
++          const th = Uint8Array.from(arr, (id) =>
++            Math.max(n.cls - 1, 0, levelAt(n, L, id % NN)),
++          )
++          ;(arr as any).thin = th
++          paths.push(arr)
++        }
++      }
++    }
++    let ok = true
++    if (n.plane) {
++      // package pads first: their vias are where the two-pad parts beside them can join
++      const ownVias = new Set<number>()
++      for (const t of [...n.terms].sort(
++        (a, b) => Number(a.passive) - Number(b.passive),
++      )) {
++        const p = search(n, {
++          sources: Array.from(t.nodes),
++          seeds: null,
++          goals: null,
++          ownVias,
++          gx0: t.x,
++          gy0: t.y,
++        })
++        if (!p) {
++          ok = false
++          continue
++        }
++        const end = p[p.length - 1] % NN
++        const drop = withThin(n, p)
++        ;(drop as any).newVia = !ownVias.has(end)
++        paths.push(drop)
++        collect(p)
++        vias.push(end)
++        ownVias.add(end)
++      }
++    } else {
++      const isSource = (t: Term): boolean =>
++        n.source !== undefined && t.part === n.source
++      const phased = n.source !== undefined && n.terms.some(isSource)
++      const phase = (t: Term): number =>
++        !phased ? 0 : t.passive && !isSource(t) ? 1 : 0
++      let left = [...n.terms]
++      if (phased)
++        left = [...left.filter(isSource), ...left.filter((t) => !isSource(t))]
++      const tree: number[] = Array.from(left.shift()!.nodes)
++      const tcost = new Map<number, number>()
++      for (const id of tree) tcost.set(id, 0)
++      while (left.length) {
++        let cx = 0
++        let cy = 0
++        for (const id of tree) {
++          const cell = id % NN
++          cx += wx(cell % NX)
++          cy += wy((cell / NX) | 0)
++        }
++        cx /= tree.length
++        cy /= tree.length
++        left.sort(
++          (a, b) =>
++            phase(a) - phase(b) ||
++            Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy),
++        )
++        const t = left.shift()!
++        stub = phased && phase(t) === 1
++        const p = search(n, {
++          sources: tree,
++          seeds: phased && !stub ? tcost : null,
++          goals: t.nodes,
++          gx0: t.x,
++          gy0: t.y,
++        })
++        if (!p) {
++          stub = false
++          ok = false
++          if (options.onLog)
++            say(
++              `    ${n.name}: no path to the terminal at (${t.x.toFixed(2)}, ${t.y.toFixed(2)})${t.part ? ` of ${t.part}` : ""}`,
++            )
++          continue
++        }
++        if (phased) {
++          const t0 = tcost.get(p[0]) ?? 0
++          const g0 = gCost[p[0]]
++          for (const id of p)
++            if (!tcost.has(id)) tcost.set(id, t0 + gCost[id] - g0)
++          const tend = tcost.get(p[p.length - 1]) ?? 0
++          for (const id of t.nodes) if (!tcost.has(id)) tcost.set(id, tend)
++        }
++        paths.push(withThin(n, p))
++        collect(p)
++        stub = false
++        for (const id of p) tree.push(id)
++        for (const id of t.nodes) tree.push(id)
++      }
++    }
++    lift(n.aliases, 1)
++    n.path = paths
++    n.vias = [...new Set(vias)]
++    n.rowSpan = rowSpan
++    n.failed = !ok
++    return ok
++  }
++  const conflictsOf = (n: Net): number => {
++    stampNet(n, -1)
++    let k = 0
++    for (const p of n.path) {
++      const th = thinOf(p)
++      for (let q = 0; q < p.length; q++) {
++        const l = (p[q] / NN) | 0
++        const c = p[q] - l * NN
++        if (n.own.has(p[q])) continue
++        if (occT[l][c] || (n.cls > 0 && !clearWide(n, l, c, th ? th[q] : 0))) {
++          k++
++          if (options.onLog && k <= 2)
++            say(
++              `    conflict ${n.name}: ${occT[l][c] ? "trace in another net's keep-out" : "wide body near another net"} at (${wx(c % NX).toFixed(2)}, ${wy((c / NX) | 0).toFixed(2)}) ${LAYERS[l]}`,
++            )
++          histT[l][c] += options.histInc ?? 0.4
++        }
++      }
++    }
++    for (const c of n.vias)
++      if (occV[c]) {
++        k++
++        if (options.onLog && k <= 2)
++          say(
++            `    conflict ${n.name}: via at (${wx(c % NX).toFixed(2)}, ${wy((c / NX) | 0).toFixed(2)}) in another net's keep-out`,
++          )
++        histV[c] += options.histInc ?? 0.4
++      }
++    stampNet(n, 1)
++    return k
++  }
++
++  // ---------------- negotiation ----------------
++  const MAXIT = options.maxIters ?? 60
++  nets.sort((a, b) => b.cls - a.cls || a.order - b.order)
++  let dirty = nets
++  let it = 0
++  for (; it < MAXIT; it++) {
++    for (const n of dirty) {
++      const netStarted = performance.now()
++      stampNet(n, -1)
++      routeNet(n)
++      stampNet(n, 1)
++      if (options.onLog)
++        say(
++          `  ${n.name}: ${n.terms.length} terminals, class ${n.cls}, ${n.failed ? "NO PATH" : "routed"}, ${n.vias.length} vias, ${Math.round(performance.now() - netStarted)} ms`,
++        )
++    }
++    let total = 0
++    const bad: Net[] = []
++    for (const n of nets) {
++      n.conflicts = conflictsOf(n)
++      if (n.conflicts || n.failed) bad.push(n)
++      total += n.conflicts
++    }
++    say(
++      `iter ${it} pres=${pres.toFixed(2)} conflicts=${total} nets=${bad.length} failed=${nets.filter((n) => n.failed).length}`,
++    )
++    if (!bad.length) break
++    dirty = bad
++    pres = Math.min(pres * (options.presGrowth ?? 1.3), options.presMax ?? 20)
++  }
++  const stuck = nets.filter((n) => n.conflicts || n.failed).map((n) => n.name)
++  if (stuck.length) {
++    say(`FAILED: ${stuck.join(", ")}`)
++    return { solved: false, traces: [], stuck, log, iterations: it + 1 }
++  }
++
++  // ---------------- output ----------------
++  const traces: any[] = []
++  for (const n of nets) {
++    const viaAt = new Set(n.vias)
++    n.path.forEach((p, k) => {
++      const th = thinOf(p)
++      const route: any[] = []
++      for (let q = 0; q < p.length; q++) {
++        const l = (p[q] / NN) | 0
++        const c = p[q] - l * NN
++        const x = +wx(c % NX).toFixed(4)
++        const y = +wy((c / NX) | 0).toFixed(4)
++        if (q && ((p[q - 1] / NN) | 0) !== l) {
++          route.push({
++            route_type: "via",
++            x,
++            y,
++            from_layer: LAYERS[(p[q - 1] / NN) | 0],
++            to_layer: LAYERS[l],
++            via_diameter: VIA_D,
++            via_hole_diameter: VIA_H,
++          })
++        }
++        // a point next to a narrower cell is drawn at that narrower width: the segments on both
++        // sides of a narrow cell are narrow, whichever end a reader takes a segment's width from
++        const levelOn = (at: number): number =>
++          at >= 0 && at < p.length && ((p[at] / NN) | 0) === l && th
++            ? th[at]
++            : 0
++        const level = Math.max(levelOn(q - 1), levelOn(q), levelOn(q + 1))
++        route.push({
++          route_type: "wire",
++          x,
++          y,
++          layer: LAYERS[l],
++          width: CLASS_W[classAt(n, level)],
++        })
++      }
++      // a plane drop ends in its via, down to the layer of the net's pour
++      const last = p[p.length - 1]
++      if (
++        n.plane &&
++        (p as any).newVia &&
++        viaAt.has(last % NN) &&
++        route.length
++      ) {
++        const w = route[route.length - 1]
++        const pour = planeNets[n.name]
++        route.push(
++          {
++            route_type: "via",
++            x: w.x,
++            y: w.y,
++            from_layer: w.layer,
++            to_layer: pour,
++            via_diameter: VIA_D,
++            via_hole_diameter: VIA_H,
++          },
++          { route_type: "wire", x: w.x, y: w.y, layer: pour, width: w.width },
++        )
++      }
++      traces.push({
++        type: "pcb_trace",
++        pcb_trace_id: `net_${n.name}_${k}`,
++        connection_name: n.name,
++        source_trace_id: n.name,
++        route: simplifyRoute(route),
++      })
++    })
++    // extra vias of a row (the first one is in the path): each joins the link's two layers
++    let k = 0
++    for (const [c, [la, lb]] of n.rowSpan) {
++      const x = +wx(c % NX).toFixed(4)
++      const y = +wy((c / NX) | 0).toFixed(4)
++      const width = CLASS_W[Math.min(1, n.cls)]
++      traces.push({
++        type: "pcb_trace",
++        pcb_trace_id: `net_${n.name}_via${k++}`,
++        connection_name: n.name,
++        source_trace_id: n.name,
++        route: [
++          { route_type: "wire", x, y, layer: LAYERS[la], width },
++          {
++            route_type: "via",
++            x,
++            y,
++            from_layer: LAYERS[la],
++            to_layer: LAYERS[lb],
++            via_diameter: VIA_D,
++            via_hole_diameter: VIA_H,
++          },
++          { route_type: "wire", x, y, layer: LAYERS[lb], width },
++        ],
++      })
++    }
++  }
++  return { solved: true, traces, stuck: [], log, iterations: it + 1 }
++}
++
++/** Drops the interior points of straight same-width runs. */
++function simplifyRoute(route: any[]): any[] {
++  const out: any[] = []
++  for (let k = 0; k < route.length; k++) {
++    const a = out[out.length - 1]
++    const b = route[k]
++    const c = route[k + 1]
++    const straight =
++      a &&
++      c &&
++      a.route_type === "wire" &&
++      b.route_type === "wire" &&
++      c.route_type === "wire" &&
++      a.layer === b.layer &&
++      b.layer === c.layer &&
++      a.width === b.width &&
++      b.width === c.width &&
++      Math.abs((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) < 1e-9 &&
++      (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) > 0
++    if (!straight) out.push(b)
++  }
++  return out
++}
++
++export type { Point as NegotiatedNetPoint }
+diff --git a/lib/negotiated-net-solver.ts b/lib/negotiated-net-solver.ts
+new file mode 100644
+index 0000000..d18b9f5
+--- /dev/null
++++ b/lib/negotiated-net-solver.ts
+@@ -0,0 +1,104 @@
++import { BaseSolver } from "@tscircuit/solver-utils"
++import type { GraphicsObject } from "graphics-debug"
++import { layerColor } from "./layer-colors"
++import {
++  type NegotiatedNetRouterOptions,
++  routeNegotiatedNets,
++} from "./negotiated-net-router"
++import type { SimpleRouteJson, Trace } from "./types"
++
++export type NegotiatedNetOptions = NegotiatedNetRouterOptions
++
++/** Routes the ordinary nets of a board: supply rails, decoupling capacitors, slow signals.
++ *
++ * Every connection is a tree over its pads and any supplied copper of the same net.
++ * Trace width and via count follow the net's design current; a net whose copper is a
++ * pour only gets a via at each pad. Nets negotiate for space until none overlap. One
++ * step is one complete negotiation; the solver fails with the names of the nets it
++ * could not place rather than return a partial routing.
++ */
++export class NegotiatedNetSolver extends BaseSolver {
++  input: SimpleRouteJson
++  options: NegotiatedNetOptions
++  traces: Trace[] = []
++  log: string[] = []
++
++  constructor(input: SimpleRouteJson, options: NegotiatedNetOptions = {}) {
++    super()
++    this.input = structuredClone(input)
++    this.options = options
++    this.MAX_ITERATIONS = 2
++  }
++
++  override getConstructorParams(): [SimpleRouteJson, NegotiatedNetOptions] {
++    return [this.input, this.options]
++  }
++
++  override _step(): void {
++    const result = routeNegotiatedNets(this.input, this.options)
++    this.log.push(...result.log)
++    this.stats = {
++      ...this.stats,
++      negotiationPasses: result.iterations,
++      routedTraces: result.traces.length,
++      stuckNets: result.stuck.length,
++    }
++    if (!result.solved) {
++      this.error = `Negotiated nets could not place ${result.stuck.join(", ")}`
++      this.failed = true
++      return
++    }
++    this.traces = result.traces
++    this.solved = true
++  }
++
++  override getOutput(): SimpleRouteJson {
++    if (!this.solved)
++      throw new Error("NegotiatedNetSolver has no output before it solves")
++    return {
++      ...this.input,
++      traces: [...(this.input.traces ?? []), ...this.traces],
++    }
++  }
++
++  override visualize(): GraphicsObject {
++    const graphics: Required<
++      Pick<GraphicsObject, "lines" | "rects" | "circles">
++    > = {
++      lines: [],
++      rects: [],
++      circles: [],
++    }
++    for (const obstacle of this.input.obstacles)
++      graphics.rects.push({
++        center: obstacle.center,
++        width: obstacle.width,
++        height: obstacle.height,
++        fill: "rgba(120,120,120,0.25)",
++      })
++    for (const trace of [...(this.input.traces ?? []), ...this.traces]) {
++      for (let k = 0; k < trace.route.length; k++) {
++        const a = trace.route[k]
++        if (a.route_type === "via") {
++          graphics.circles.push({
++            center: { x: a.x, y: a.y },
++            radius: (a.via_diameter ?? 0.3) / 2,
++            fill: "rgba(0,0,0,0.6)",
++          })
++          continue
++        }
++        const b = trace.route[k + 1]
++        if (!b || b.route_type !== "wire" || b.layer !== a.layer) continue
++        graphics.lines.push({
++          points: [
++            { x: a.x, y: a.y },
++            { x: b.x, y: b.y },
++          ],
++          strokeColor: layerColor(a.layer),
++          strokeWidth: a.width,
++        })
++      }
++    }
++    return graphics
++  }
++}
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+new file mode 100644
+index 0000000..3747eb9
+--- /dev/null
++++ b/lib/negotiated-route-solver.ts
+@@ -0,0 +1,285 @@
++import {
++  BasePipelineSolver,
++  BaseSolver,
++  type PipelineStep,
++  definePipelineStep,
++} from "@tscircuit/solver-utils"
++import type { GraphicsObject } from "graphics-debug"
++import {
++  type NegotiatedLaneOptions,
++  NegotiatedLaneSolver,
++} from "./negotiated-lane-solver"
++import {
++  type NegotiatedNetOptions,
++  NegotiatedNetSolver,
++} from "./negotiated-net-solver"
++import type { SimpleRouteJson, Trace } from "./types"
++
++export interface NegotiatedRouteOptions {
++  /** Options of the length-matched stage (buses and differential pairs). */
++  lanes?: NegotiatedLaneOptions
++  /** Options of the ordinary-net stage (supply rails, capacitors, slow signals). */
++  nets?: NegotiatedNetOptions
++}
++
++export interface NegotiatedRouteProblem {
++  input: SimpleRouteJson
++  options: NegotiatedRouteOptions
++}
++
++/** The connections that carry a length rule: members of a bus or of a differential pair. */
++export const matchedConnectionNames = (input: SimpleRouteJson): Set<string> =>
++  new Set([
++    ...(input.buses ?? []).flatMap((bus) => bus.connectionNames),
++    ...(input.differentialPairs ?? []).flatMap((pair) => pair.connectionNames),
++  ])
++
++/** Routes a whole processor-and-memory core with negotiated congestion.
++ *
++ * Stage `planeDropSolver` gives every pad of a plane net (ground, the core rails) its
++ * via. Stage `matchedLaneSolver` routes the length-matched buses and differential pairs
++ * between the two packages around those vias. Stage `ordinaryNetSolver` then routes
++ * every other connection around that copper: supply rails sized by their current,
++ * decoupling capacitors, slow signals. A stage with nothing to route is solved at once.
++ */
++export class NegotiatedRouteSolver extends BasePipelineSolver<NegotiatedRouteProblem> {
++  planeDropSolver?: PlaneDropStage
++  matchedLaneSolver?: MatchedLaneStage
++  ordinaryNetSolver?: OrdinaryNetStage
++
++  pipelineDef: PipelineStep<BaseSolver>[] = [
++    definePipelineStep(
++      "planeDropSolver",
++      PlaneDropStage,
++      (pipeline: NegotiatedRouteSolver) => [pipeline.inputProblem],
++    ),
++    definePipelineStep(
++      "matchedLaneSolver",
++      MatchedLaneStage,
++      (pipeline: NegotiatedRouteSolver) => [
++        {
++          ...pipeline.inputProblem,
++          earlierTraces: pipeline.planeDropSolver?.traces ?? [],
++        },
++      ],
++    ),
++    definePipelineStep(
++      "ordinaryNetSolver",
++      OrdinaryNetStage,
++      (pipeline: NegotiatedRouteSolver) => [
++        {
++          ...pipeline.inputProblem,
++          earlierTraces: [
++            ...(pipeline.planeDropSolver?.traces ?? []),
++            ...(pipeline.matchedLaneSolver?.traces ?? []),
++          ],
++        },
++      ],
++    ),
++  ]
++
++  constructor(input: SimpleRouteJson, options: NegotiatedRouteOptions = {}) {
++    super({ input: structuredClone(input), options })
++  }
++
++  override getConstructorParams(): [SimpleRouteJson, NegotiatedRouteOptions] {
++    return [this.inputProblem.input, this.inputProblem.options]
++  }
++
++  get traces(): Trace[] {
++    return [
++      ...(this.planeDropSolver?.traces ?? []),
++      ...(this.matchedLaneSolver?.traces ?? []),
++      ...(this.ordinaryNetSolver?.traces ?? []),
++    ]
++  }
++
++  override getOutput(): SimpleRouteJson {
++    if (!this.solved)
++      throw new Error("NegotiatedRouteSolver has no output before it solves")
++    const input = this.inputProblem.input
++    return { ...input, traces: [...(input.traces ?? []), ...this.traces] }
++  }
++}
++
++type StageProblem = NegotiatedRouteProblem & { earlierTraces: Trace[] }
++
++const planeNetNames = (problem: NegotiatedRouteProblem): Set<string> =>
++  new Set(Object.keys(problem.options.nets?.planeNets ?? {}))
++
++/** A via at every pad of the plane nets, before anything else takes the room under the packages. */
++class PlaneDropStage extends NegotiatedNetSolver {
++  private readonly empty: boolean
++
++  constructor(problem: NegotiatedRouteProblem) {
++    const planes = planeNetNames(problem)
++    const onlyNets = problem.input.connections
++      .filter((c) => planes.has(c.name))
++      .map((c) => c.name)
++    super(problem.input, { ...problem.options.nets, onlyNets })
++    this.empty = onlyNets.length === 0
++  }
++
++  override _step(): void {
++    if (this.empty) {
++      this.solved = true
++      return
++    }
++    super._step()
++  }
++}
++
++/** Via sites the matched stage must leave free: one at every pad of the two packages that a later
++ * stage still has to connect. Under a ball field a pad that the lanes run beneath, on every other
++ * layer, could never be reached again; a site kept clear on all layers always can. Nothing is drawn
++ * there: the sites are passed to the lane stage as copper to avoid and are not part of its output.
++ */
++const reservedEscapes = (
++  problem: NegotiatedRouteProblem,
++  matchedConnections: SimpleRouteJson["connections"],
++): Trace[] => {
++  const input = problem.input
++  const matched = new Set(matchedConnections.map((c) => c.name))
++  const planes = planeNetNames(problem)
++  const padAt = (point: { x: number; y: number; layer: string }) =>
++    input.obstacles.find(
++      (o) =>
++        o.componentId !== undefined &&
++        o.layers.includes(point.layer) &&
++        Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
++        Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
++    )
++  const packages = new Set(
++    matchedConnections.flatMap((c) =>
++      c.pointsToConnect.map((p) => padAt(p)?.componentId),
++    ),
++  )
++  const layers = input.allowedLayers ?? ["top", "bottom"]
++  const far = (layer: string): string =>
++    layer === layers[0] ? layers[layers.length - 1] : layers[0]
++  const diameter = input.minViaPadDiameter ?? 0.3
++  const sites: Trace[] = []
++  for (const connection of input.connections) {
++    if (matched.has(connection.name) || planes.has(connection.name)) continue
++    connection.pointsToConnect.forEach((point, index) => {
++      if (!packages.has(padAt(point)?.componentId)) return
++      sites.push({
++        type: "pcb_trace",
++        pcb_trace_id: `reserved_escape_${connection.name}_${index}`,
++        connection_name: connection.name,
++        route: [
++          {
++            route_type: "wire",
++            x: point.x,
++            y: point.y,
++            layer: point.layer,
++            width: input.minTraceWidth,
++          },
++          {
++            route_type: "via",
++            x: point.x,
++            y: point.y,
++            from_layer: point.layer,
++            to_layer: far(point.layer),
++            via_diameter: diameter,
++            via_hole_diameter: input.minViaHoleDiameter ?? 0.15,
++          },
++          {
++            route_type: "wire",
++            x: point.x,
++            y: point.y,
++            layer: far(point.layer),
++            width: input.minTraceWidth,
++          },
++        ],
++      })
++    })
++  }
++  return sites
++}
++
++/** The lane solver on the matched connections only; solved at once when there are none. */
++class MatchedLaneStage extends BaseSolver {
++  traces: Trace[] = []
++  private readonly laneSolver: NegotiatedLaneSolver | null
++
++  constructor(problem: StageProblem) {
++    super()
++    const matched = matchedConnectionNames(problem.input)
++    const connections = problem.input.connections.filter((c) =>
++      matched.has(c.name),
++    )
++    this.laneSolver = connections.length
++      ? new NegotiatedLaneSolver(
++          {
++            ...problem.input,
++            connections,
++            traces: [
++              ...(problem.input.traces ?? []),
++              ...problem.earlierTraces,
++              ...reservedEscapes(problem, connections),
++            ],
++          },
++          problem.options.lanes,
++        )
++      : null
++    this.activeSubSolver = this.laneSolver
++    this.MAX_ITERATIONS = (this.laneSolver?.MAX_ITERATIONS ?? 0) + 1
++  }
++
++  override _step(): void {
++    const lanes = this.laneSolver
++    if (!lanes) {
++      this.solved = true
++      return
++    }
++    lanes.step()
++    this.stats = {
++      ...this.stats,
++      laneStage: lanes.stageIndex,
++      laneStages: lanes.stages.length,
++    }
++    if (lanes.failed) {
++      this.error = lanes.error
++      this.failed = true
++      return
++    }
++    if (!lanes.solved) return
++    this.traces = lanes.traces
++    this.solved = true
++  }
++
++  override visualize(): GraphicsObject {
++    return this.laneSolver?.visualize() ?? super.visualize()
++  }
++}
++
++/** The net solver on everything the earlier stages did not route, around their copper. */
++class OrdinaryNetStage extends NegotiatedNetSolver {
++  private readonly empty: boolean
++
++  constructor(problem: StageProblem) {
++    const matched = matchedConnectionNames(problem.input)
++    const planes = planeNetNames(problem)
++    const onlyNets = problem.input.connections
++      .filter((c) => !matched.has(c.name) && !planes.has(c.name))
++      .map((c) => c.name)
++    super(problem.input, {
++      ...problem.options.nets,
++      onlyNets,
++      preloadedTraces: [
++        ...(problem.options.nets?.preloadedTraces ?? []),
++        ...problem.earlierTraces,
++      ],
++    })
++    this.empty = onlyNets.length === 0
++  }
++
++  override _step(): void {
++    if (this.empty) {
++      this.solved = true
++      return
++    }
++    super._step()
++  }
++}
+diff --git a/scripts/negotiated/benchmark.ts b/scripts/negotiated/benchmark.ts
+new file mode 100644
+index 0000000..b31f18d
+--- /dev/null
++++ b/scripts/negotiated/benchmark.ts
+@@ -0,0 +1,157 @@
++// Runs NegotiatedRouteSolver over the whole local dataset and prints one row per sample:
++//   - the 11 AM3352 benchmark placements (scripts/am3352-samples.ts),
++//   - every SimpleRouteJson under tests/fixtures and examples/data,
++//   - any extra sample files given with --sample.
++// Each sample is solved in its own process with a time budget and validated independently of the solver
++// (scripts/negotiated/run-sample.ts). A sample directory may hold an options.json next to its input.
++// Usage: bun scripts/negotiated/benchmark.ts [--timeout-seconds 1800] [--jobs 3] [--only substring] [--limit N]
++//        [--sample path]... [--output results.json]
++import { spawn } from "node:child_process"
++import {
++  existsSync,
++  mkdirSync,
++  readdirSync,
++  statSync,
++  writeFileSync,
++} from "node:fs"
++import { dirname, join } from "node:path"
++import { am3352SamplePlacements, loadAm3352Sample } from "../am3352-samples"
++import { readSample } from "./read-sample"
++
++const flag = (name: string, fallback: string): string => {
++  const at = process.argv.indexOf(`--${name}`)
++  return at < 0 ? fallback : process.argv[at + 1]
++}
++const flags = (name: string): string[] =>
++  process.argv.flatMap((arg, at) =>
++    arg === `--${name}` ? [process.argv[at + 1]] : [],
++  )
++const timeoutSeconds = +flag("timeout-seconds", "1800")
++const jobs = +flag("jobs", "3")
++const only = flag("only", "")
++const limit = +flag("limit", "0")
++const output = flag("output", "results/negotiated/results.json")
++const workDir = dirname(output)
++mkdirSync(join(workDir, "inputs"), { recursive: true })
++
++const walk = (dir: string): string[] =>
++  readdirSync(dir).flatMap((name) => {
++    const path = join(dir, name)
++    return statSync(path).isDirectory() ? walk(path) : [path]
++  })
++const isRoutingInput = (path: string): boolean => {
++  if (
++    !/\.json(\.gz)?$/.test(path) ||
++    /\.meta\.json$|options\.json$|provenance\.json$/.test(path)
++  )
++    return false
++  try {
++    const sample = readSample(path)
++    return (
++      Array.isArray(sample.connections) &&
++      sample.connections.length > 0 &&
++      Array.isArray(sample.obstacles) &&
++      typeof sample.layerCount === "number" &&
++      sample.bounds !== undefined
++    )
++  } catch {
++    return false
++  }
++}
++
++type Sample = { name: string; path: string; options?: string }
++const samples: Sample[] = []
++for (const placement of am3352SamplePlacements) {
++  const { input } = await loadAm3352Sample(placement.name)
++  const path = join(workDir, "inputs", `am3352-${placement.name}.json`)
++  writeFileSync(path, JSON.stringify(input))
++  samples.push({ name: `am3352/${placement.name}`, path })
++}
++for (const root of ["tests/fixtures", "examples/data"])
++  for (const path of walk(root).sort())
++    if (isRoutingInput(path)) {
++      const options = join(dirname(path), "options.json")
++      samples.push({
++        name: path
++          .replace(/^tests\/fixtures\//, "")
++          .replace(/\.(srj\.|simple-route\.)?json(\.gz)?$/, ""),
++        path,
++        options: existsSync(options) ? options : undefined,
++      })
++    }
++for (const path of flags("sample")) {
++  const options = join(dirname(path), "options.json")
++  samples.push({
++    name: path,
++    path,
++    options: existsSync(options) ? options : undefined,
++  })
++}
++const selected = samples
++  .filter((s) => s.name.includes(only))
++  .slice(0, limit || undefined)
++
++type Row = Record<string, unknown> & {
++  sample: string
++  pass: boolean
++  milliseconds: number
++}
++const runOne = (sample: Sample): Promise<Row> =>
++  new Promise((resolve) => {
++    const started = performance.now()
++    const child = spawn(
++      "bun",
++      ["scripts/negotiated/run-sample.ts", sample.path, sample.options ?? "-"],
++      {
++        stdio: ["ignore", "pipe", "pipe"],
++      },
++    )
++    let text = ""
++    child.stdout.on("data", (chunk) => {
++      text += chunk
++    })
++    child.stderr.on("data", (chunk) => {
++      text += chunk
++    })
++    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutSeconds * 1000)
++    child.on("close", () => {
++      clearTimeout(timer)
++      const line = text.split("\n").find((l) => l.startsWith("ROW "))
++      const milliseconds = Math.round(performance.now() - started)
++      if (line) resolve({ ...JSON.parse(line.slice(4)), sample: sample.name })
++      else
++        resolve({
++          sample: sample.name,
++          solved: false,
++          pass: false,
++          milliseconds,
++          error:
++            milliseconds >= timeoutSeconds * 1000
++              ? "timed out"
++              : text.trim().split("\n").slice(-1)[0].slice(0, 200),
++        })
++    })
++  })
++
++const rows: Row[] = []
++let next = 0
++const worker = async (): Promise<void> => {
++  while (next < selected.length) {
++    const sample = selected[next++]
++    const row = await runOne(sample)
++    rows.push(row)
++    const verdict = row.pass ? "PASS" : row.solved ? "INVALID" : "FAIL"
++    console.log(
++      `${String(rows.length).padStart(3)}/${selected.length} ${verdict.padEnd(7)} duration=${(row.milliseconds / 1000).toFixed(1).padStart(7)}s ${sample.name}${row.error ? `  (${String(row.error).slice(0, 110)})` : ""}`,
++    )
++    writeFileSync(output, `${JSON.stringify(rows, null, 1)}\n`)
++  }
++}
++await Promise.all(Array.from({ length: jobs }, worker))
++const sorted = [...rows].sort((a, b) => a.milliseconds - b.milliseconds)
++const at = (q: number) =>
++  (sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]
++    ?.milliseconds ?? 0) / 1000
++console.log(
++  `\nsamples=${rows.length} pass=${rows.filter((r) => r.pass).length} solved=${rows.filter((r) => r.solved).length} success_rate=${((100 * rows.filter((r) => r.pass).length) / Math.max(1, rows.length)).toFixed(1)}% p50=${at(0.5).toFixed(1)}s p95=${at(0.95).toFixed(1)}s`,
++)
+diff --git a/scripts/negotiated/build-am3354-core.ts b/scripts/negotiated/build-am3354-core.ts
+new file mode 100644
+index 0000000..b794978
+--- /dev/null
++++ b/scripts/negotiated/build-am3354-core.ts
+@@ -0,0 +1,215 @@
++// Builds the AM3354 + DDR3L core routing problem from the module's plan (plan.json of the pixel-dash module) and
++// the DDR block's length rules (tests/fixtures/am3354-ddr3-block): the processor (U1), the memory (U_DDR), their
++// decoupling and bulk capacitors, the VREF divider, the ZQ / VTP calibration resistors and the crystal.
++// Connections: the 50 DDR signals with the TI rules, the calibration, crystal and local-capacitor nets, and the
++// plane nets, whose pads only need a via.
++// Usage: bun scripts/negotiated/build-am3354-core.ts <module>/plan.json tests/fixtures/am3354-core
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
++import { gzipSync } from "node:zlib"
++import { readSample } from "./read-sample"
++
++const [planPath, outDir] = process.argv.slice(2)
++const plan = JSON.parse(readFileSync(planPath, "utf8"))
++const block = readSample(
++  "tests/fixtures/am3354-ddr3-block/input.srj.json.gz",
++) as any
++
++// pad offsets in the part's own frame (pixel-dash module/plan.ts, FP)
++type Pad = { pin: string; x: number; y: number; w: number; h: number }
++const two = (dx: number, w: number, h: number): Pad[] => [
++  { pin: "pin1", x: -dx, y: 0, w, h },
++  { pin: "pin2", x: dx, y: 0, w, h },
++]
++const FOOTPRINT: Record<string, Pad[]> = {
++  C100N_0201: two(0.27432, 0.368427, 0.324),
++  R240_0201: two(0.241554, 0.3031, 0.324),
++  C100N_0402: two(0.420116, 0.5, 0.54),
++  C1U_0402: two(0.420116, 0.5, 0.54),
++  C15P_0402: two(0.420116, 0.5, 0.54),
++  R49R9_0402: two(0.432816, 0.565658, 0.54),
++  R1K_0402: two(0.432816, 0.565658, 0.54),
++  C10U_0603: two(0.700024, 0.8, 0.9),
++  XTAL_24M: [
++    { pin: "pin1", x: -1.100074, y: -0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin2", x: 1.100074, y: -0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin3", x: 1.100074, y: 0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin4", x: -1.100074, y: 0.850011, w: 1.4, h: 1.2 },
++  ],
++}
++const PLANE_LAYER: Record<string, string> = {
++  GND: "inner1",
++  VDDS_DDR: "inner2",
++  VDD_3V3: "inner2",
++  VDD_CORE: "inner3",
++  VDD_MPU: "inner3",
++  VDD_1V8: "inner3",
++  VDDS_RTC: "inner3",
++  DDR_VREF: "inner3",
++}
++
++const obstacles: any[] = []
++const padsByNet = new Map<string, any[]>()
++const addPad = (pad: {
++  id: string
++  net?: string
++  part: string
++  layer: string
++  x: number
++  y: number
++  w: number
++  h: number
++  circle?: boolean
++}) => {
++  obstacles.push({
++    type: "rect",
++    ...(pad.circle ? { shape: "circle" } : {}),
++    layers: [pad.layer],
++    center: { x: +pad.x.toFixed(4), y: +pad.y.toFixed(4) },
++    width: +pad.w.toFixed(4),
++    height: +pad.h.toFixed(4),
++    connectedTo: pad.net ? [pad.net, pad.id] : [pad.id],
++    componentId: pad.part,
++  })
++  if (pad.net) padsByNet.set(pad.net, [...(padsByNet.get(pad.net) ?? []), pad])
++}
++for (const [id, ball] of Object.entries<any>(plan.ball)) {
++  const part = id.split(".")[0]
++  addPad({
++    id,
++    net: plan.ballNet[id],
++    part,
++    layer: "top",
++    x: ball.x,
++    y: ball.y,
++    w: 2 * ball.r,
++    h: 2 * ball.r,
++    circle: true,
++  })
++}
++let rotatedParts = 0
++for (const part of plan.parts) {
++  const footprint = FOOTPRINT[part.part]
++  if (!footprint) continue // the board-to-board connectors are not part of the core
++  const angle = (part.rot * Math.PI) / 180
++  const c = Math.cos(angle)
++  const s = Math.sin(angle)
++  const mirror = part.layer === "bottom" ? -1 : 1
++  if (Math.abs(part.rot % 90) > 1e-6) rotatedParts++
++  for (const q of footprint) {
++    // an obliquely placed pad is entered as the axis-aligned box around it (the checker has no rotated pads)
++    addPad({
++      id: `${part.name}.${q.pin}`,
++      net: part.nets[q.pin],
++      part: part.name,
++      layer: part.layer,
++      x: part.x + mirror * q.x * c - q.y * s,
++      y: part.y + mirror * q.x * s + q.y * c,
++      w: Math.abs(q.w * c) + Math.abs(q.h * s),
++      h: Math.abs(q.w * s) + Math.abs(q.h * c),
++    })
++  }
++}
++
++// DDR signals: the block's connections, renamed to their net names
++const rename = new Map<string, string>()
++for (const connection of block.connections) {
++  const net = plan.ballNet[connection.pointsToConnect[0].port_selector]
++  if (!net) throw new Error(`No net for ${connection.name}`)
++  rename.set(connection.name, net)
++}
++const ddrNets = new Set(rename.values())
++const point = (pad: any) => ({
++  x: +pad.x.toFixed(4),
++  y: +pad.y.toFixed(4),
++  layer: pad.layer,
++  pointId: pad.id,
++})
++const connections: any[] = []
++for (const [net, pads] of padsByNet) {
++  const plane = PLANE_LAYER[net] !== undefined
++  if (!plane && new Set(pads.map((p) => p.part)).size < 2) continue // an interface signal of the processor alone
++  connections.push({
++    name: net,
++    pointsToConnect: pads.map(point),
++    ...(ddrNets.has(net)
++      ? { nominalTraceWidth: block.connections[0].nominalTraceWidth }
++      : {}),
++  })
++}
++const present = new Set(connections.map((c) => c.name))
++const missing = [...ddrNets].filter((n) => !present.has(n))
++if (missing.length)
++  throw new Error(`DDR nets without two pads: ${missing.join(", ")}`)
++
++const xs = obstacles.map((o) => o.center.x)
++const ys = obstacles.map((o) => o.center.y)
++const margin = 3
++const input = {
++  layerCount: 6,
++  allowedLayers: ["top", "bottom"],
++  minTraceWidth: block.minTraceWidth,
++  minViaPadDiameter: 0.3,
++  minViaHoleDiameter: 0.15,
++  minTraceToPadEdgeClearance: 0.1,
++  minViaHoleEdgeToViaHoleEdgeClearance:
++    block.minViaHoleEdgeToViaHoleEdgeClearance,
++  minBoardEdgeClearance: block.minBoardEdgeClearance,
++  allowViaInPad: true,
++  bounds: {
++    minX: Math.min(...xs) - margin,
++    maxX: Math.max(...xs) + margin,
++    minY: Math.min(...ys) - margin,
++    maxY: Math.max(...ys) + margin,
++  },
++  obstacles,
++  connections,
++  // TI SPRS717 table 7-68: 25 mil within every net class, the address / control / clock class included
++  buses: block.buses.map((bus: any) => ({
++    ...bus,
++    maxLengthSkew: 0.635,
++    connectionNames: bus.connectionNames.map((n: string) => rename.get(n)),
++  })),
++  differentialPairs: block.differentialPairs.map((pair: any) => ({
++    ...pair,
++    connectionNames: pair.connectionNames.map((n: string) => rename.get(n)),
++  })),
++}
++const options = {
++  nets: {
++    planeNets: PLANE_LAYER,
++    planeLayers: ["inner1", "inner2", "inner3", "inner4"],
++  },
++}
++mkdirSync(outDir, { recursive: true })
++writeFileSync(`${outDir}/input.srj.json.gz`, gzipSync(JSON.stringify(input)))
++writeFileSync(`${outDir}/options.json`, `${JSON.stringify(options, null, 1)}\n`)
++const routed = connections.filter(
++  (c) => !ddrNets.has(c.name) && PLANE_LAYER[c.name] === undefined,
++)
++writeFileSync(
++  `${outDir}/provenance.json`,
++  `${JSON.stringify(
++    {
++      source:
++        "Abse2001/pixel-dash module/plan.json (placement, nets) and tests/fixtures/am3354-ddr3-block (DDR connections and length rules)",
++      stackup:
++        "6 layers: top / GND / VDDS_DDR + 3V3 / core rails + VREF / GND / bottom; signals on top and bottom",
++      lengthRules:
++        "TI SPRS717 tables 7-68 and 7-69: 25 mil skew within each class, byte and address length windows, pair P/N 5 mil",
++      parts: new Set(obstacles.map((o) => o.componentId)).size,
++      pads: obstacles.length,
++      obliquePartsEnteredAsBoxes: rotatedParts,
++      connections: {
++        total: connections.length,
++        ddr: ddrNets.size,
++        plane: Object.keys(PLANE_LAYER).length,
++        routed: routed.map((c) => c.name),
++      },
++    },
++    null,
++    1,
++  )}\n`,
++)
++console.log(
++  `parts ${new Set(obstacles.map((o) => o.componentId)).size}, pads ${obstacles.length}, connections ${connections.length} (${ddrNets.size} DDR; routed: ${routed.map((c) => `${c.name}:${c.pointsToConnect.length}`).join(" ")}); oblique parts ${rotatedParts}`,
++)
+diff --git a/scripts/negotiated/build-rk3566-core.ts b/scripts/negotiated/build-rk3566-core.ts
+new file mode 100644
+index 0000000..81298f1
+--- /dev/null
++++ b/scripts/negotiated/build-rk3566-core.ts
+@@ -0,0 +1,174 @@
++// Builds the RK3566 + LPDDR4X core routing problem from the module's design data:
++// the SoC (U1), the memory (U2), their decoupling capacitors and the two calibration resistors.
++// Connections: the 67 DDR signals (with the Rockchip length rules as buses and pairs), the supply rails that
++// are routed as traces, the calibration nets, and the plane nets (ground and the core rails), whose pads only
++// need a via. Usage: bun scripts/negotiated/build-rk3566-core.ts <rk3566-module>/source tests/fixtures/rk3566-core
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
++import { gzipSync } from "node:zlib"
++
++const [sourceDir, outDir] = process.argv.slice(2)
++const read = (path: string) =>
++  JSON.parse(readFileSync(`${sourceDir}/${path}`, "utf8"))
++const netlist = read("design/netlist.json")
++const padFile = read("design/pads.json")
++const currents = read("design/currents.json")
++const ddr = read("route/ddr.input.json")
++const origin = padFile.rk as { x: number; y: number } // the DDR problem is in SoC-local coordinates
++
++const PLANE_LAYER: Record<string, string> = {
++  GND: "inner1",
++  VDD_CPU: "inner2",
++  VDD_LOGIC: "inner2",
++  VDD_GPU: "inner2",
++  VDD_NPU: "inner2",
++  VCC_DDR: "inner2",
++  VCC0V6_DDR: "inner2",
++}
++const PLANE_NETS = Object.keys(PLANE_LAYER)
++const coreRefs = new Set<string>(
++  netlist.components
++    .filter(
++      (c: any) =>
++        c.ref === "U1" ||
++        c.ref === "U2" ||
++        c.group === "decap" ||
++        c.ref === "R1" ||
++        c.ref === "R2",
++    )
++    .map((c: any) => c.ref),
++)
++const pads = padFile.pads.filter((p: any) => coreRefs.has(p.ref))
++const local = (p: any) => ({
++  x: +(p.x - origin.x).toFixed(4),
++  y: +(p.y - origin.y).toFixed(4),
++})
++const padId = (p: any) => `${p.ref}.${p.names[0]}`
++
++const obstacles = pads.map((p: any) => ({
++  type: "rect",
++  ...(p.shape === "circle" ? { shape: "circle" } : {}),
++  layers: [p.layer],
++  center: local(p),
++  width: p.w,
++  height: p.h,
++  connectedTo: p.net ? [p.net, padId(p)] : [padId(p)],
++  componentId: p.ref,
++}))
++
++const byNet = new Map<string, any[]>()
++for (const p of pads)
++  if (p.net) byNet.set(p.net, [...(byNet.get(p.net) ?? []), p])
++const point = (p: any) => ({ ...local(p), layer: p.layer, pointId: padId(p) })
++const ddrNames = new Set<string>(
++  ddr.connections.map((c: any) => `DDR_${c.name}`),
++)
++const connections: any[] = []
++for (const [net, list] of byNet) {
++  if (list.length < 2 && !PLANE_NETS.includes(net)) continue
++  // a net only one core part touches (an interface signal of the SoC) is not part of the core
++  if (!PLANE_NETS.includes(net) && new Set(list.map((p) => p.ref)).size < 2)
++    continue
++  connections.push({
++    name: net,
++    pointsToConnect: list.map(point),
++    ...(ddrNames.has(net) ? { nominalTraceWidth: ddr.minTraceWidth } : {}),
++  })
++}
++const present = new Set(connections.map((c) => c.name))
++const missing = [...ddrNames].filter((n) => !present.has(n))
++if (missing.length)
++  throw new Error(`DDR nets without two core pads: ${missing.join(", ")}`)
++
++const xs = obstacles.map((o: any) => o.center.x)
++const ys = obstacles.map((o: any) => o.center.y)
++const margin = 3
++const input = {
++  layerCount: 6,
++  allowedLayers: ["top", "inner3", "bottom"],
++  minTraceWidth: 0.1,
++  minViaPadDiameter: 0.25,
++  minViaHoleDiameter: 0.15,
++  minTraceToPadEdgeClearance: 0.1,
++  minBoardEdgeClearance: 0.3,
++  allowViaInPad: true,
++  bounds: {
++    minX: Math.min(...xs) - margin,
++    maxX: Math.max(...xs) + margin,
++    minY: Math.min(...ys) - margin,
++    maxY: Math.max(...ys) + margin,
++  },
++  obstacles,
++  connections,
++  buses: ddr.buses.map((b: any) => ({
++    ...b,
++    connectionNames: b.connectionNames.map((n: string) => `DDR_${n}`),
++  })),
++  differentialPairs: ddr.differentialPairs.map((p: any) => ({
++    ...p,
++    connectionNames: p.connectionNames.map((n: string) => `DDR_${n}`),
++  })),
++}
++const routed = connections.filter(
++  (c) => !ddrNames.has(c.name) && !PLANE_NETS.includes(c.name),
++)
++const options = {
++  lanes: {
++    router: {
++      layerZ: {
++        top: 0,
++        inner1: 0.111,
++        inner2: 0.727,
++        inner3: 0.841,
++        inner4: 1.457,
++        bottom: 1.548,
++      },
++      layerDelay: { top: 1, bottom: 1, inner3: 1.16 },
++      viaDelayFactor: 1.2,
++    },
++  },
++  nets: {
++    planeNets: PLANE_LAYER,
++    planeLayers: ["inner1", "inner2", "inner4"],
++    currents: Object.fromEntries(
++      routed
++        .filter((c) => currents.amps[c.name] !== undefined)
++        .map((c) => [c.name, currents.amps[c.name]]),
++    ),
++    viaAmps: currents.via_amps,
++  },
++}
++mkdirSync(outDir, { recursive: true })
++writeFileSync(`${outDir}/input.srj.json.gz`, gzipSync(JSON.stringify(input)))
++writeFileSync(`${outDir}/options.json`, `${JSON.stringify(options, null, 1)}\n`)
++writeFileSync(
++  `${outDir}/provenance.json`,
++  `${JSON.stringify(
++    {
++      source:
++        "Abse2001/rk3566-lpddr4-module source/design (netlist.json, pads.json, currents.json) and source/route/ddr.input.json (buses, pairs)",
++      stackup:
++        "JLC06161H-1080A, 6 layers: top / GND / supply islands / signal / GND / bottom",
++      lengthRules:
++        "Rockchip RK356x hardware design guide, LPDDR4: pair P/N 12 mil, CA to CK 500 mil, DQ/DMI to DQS 600 mil",
++      parts: coreRefs.size,
++      pads: pads.length,
++      connections: {
++        total: connections.length,
++        ddr: ddrNames.size,
++        plane: PLANE_NETS.length,
++        routedSupplyAndCalibration: routed.length,
++      },
++    },
++    null,
++    1,
++  )}\n`,
++)
++console.log(
++  `parts ${coreRefs.size}, pads ${pads.length}, connections ${connections.length} (${ddrNames.size} DDR, ${routed.length} routed rails / calibration: ${routed.map((c) => `${c.name}:${c.pointsToConnect.length}`).join(" ")})`,
++)
++console.log(
++  "plane nets",
++  PLANE_NETS.map((n) => `${n}:${byNet.get(n)?.length ?? 0}`).join(" "),
++  "bounds",
++  JSON.stringify(input.bounds),
++)
+diff --git a/scripts/negotiated/read-sample.ts b/scripts/negotiated/read-sample.ts
+new file mode 100644
+index 0000000..e7c69dc
+--- /dev/null
++++ b/scripts/negotiated/read-sample.ts
+@@ -0,0 +1,11 @@
++import { readFileSync } from "node:fs"
++import { gunzipSync } from "node:zlib"
++import type { SimpleRouteJson } from "../../lib/types"
++
++/** Reads a SimpleRouteJson file, gzipped or plain. */
++export const readSample = (path: string): SimpleRouteJson => {
++  const bytes = readFileSync(path)
++  return JSON.parse(
++    (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8"),
++  )
++}
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+new file mode 100644
+index 0000000..cca499b
+--- /dev/null
++++ b/scripts/negotiated/run-sample.ts
+@@ -0,0 +1,67 @@
++// Routes one SimpleRouteJson sample with NegotiatedRouteSolver and validates the result independently of the
++// solver: every requested connection joined, copper clearance, bus length windows and skews, pair skews.
++// Prints one JSON row. Usage: bun scripts/negotiated/run-sample.ts <sample.json[.gz]> [options.json] [routed-out.json]
++import { readFileSync, writeFileSync } from "node:fs"
++import { NegotiatedRouteSolver } from "../../lib/negotiated-route-solver"
++import { readSample } from "./read-sample"
++import { validateRouting } from "./validate-routing"
++
++const [samplePath, optionsPath, routedPath] = process.argv.slice(2)
++const input = readSample(samplePath)
++const options =
++  optionsPath && optionsPath !== "-"
++    ? JSON.parse(readFileSync(optionsPath, "utf8"))
++    : {}
++// NEG_LOG=1: the ordinary-net router's own log on stderr as it runs
++if (process.env.NEG_LOG)
++  options.nets = {
++    ...options.nets,
++    onLog: (line: string) => console.error(`  ${line}`),
++  }
++const row: Record<string, unknown> = {
++  sample: samplePath,
++  layers: input.layerCount,
++  connections: input.connections.length,
++  buses: input.buses?.length ?? 0,
++  pairs: input.differentialPairs?.length ?? 0,
++}
++const started = performance.now()
++try {
++  const solver = new NegotiatedRouteSolver(input, options)
++  // one line per pipeline step on stderr: the stage, and the newest line of that stage's log
++  let lastLine = ""
++  while (!solver.solved && !solver.failed) {
++    solver.step()
++    const stage = solver.activeSubSolver as
++      | { log?: string[]; activeSubSolver?: { log?: string[] } }
++      | null
++      | undefined
++    const log = stage?.activeSubSolver?.log ?? stage?.log ?? []
++    const line = `${solver.getCurrentStageName()} step ${solver.iterations} [${Math.round((performance.now() - started) / 1000)}s] ${log.at(-1) ?? ""}`
++    if (line !== lastLine) console.error(line.slice(0, 220))
++    lastLine = line
++  }
++  row.milliseconds = Math.round(performance.now() - started)
++  row.solved = solver.solved
++  row.error = solver.error
++  if (solver.solved) {
++    const routed = solver.getOutput()
++    Object.assign(
++      row,
++      validateRouting({
++        input,
++        routed,
++        newTraces: solver.traces,
++        planeNets: options.nets?.planeNets ?? {},
++        stackup: options.lanes?.router,
++      }),
++    )
++    if (routedPath) writeFileSync(routedPath, JSON.stringify(routed))
++  } else row.pass = false
++} catch (error) {
++  row.milliseconds = Math.round(performance.now() - started)
++  row.solved = false
++  row.pass = false
++  row.error = String(error instanceof Error ? error.message : error)
++}
++console.log(`ROW ${JSON.stringify(row)}`)
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+new file mode 100644
+index 0000000..ed0fea6
+--- /dev/null
++++ b/scripts/negotiated/validate-routing.ts
+@@ -0,0 +1,189 @@
++// Solver-independent acceptance of a routed SimpleRouteJson:
++//   - every requested connection joins all its points (pads of a plane net: each reaches a via of that net,
++//     the pour itself is not in the file),
++//   - copper clearance (validateRoutedCopperDrc),
++//   - every bus inside its skew and length window, every differential pair inside its tolerance. With a
++//     stackup (layerDelay, layerZ) lengths are delay-equivalent millimetres of an outer-layer trace, the
++//     measure the solver matches to; otherwise plain copper length including supplied fanouts.
++import {
++  validateOriginalEndpointConnectivity,
++  validateRoutedCopperDrc,
++} from "@tscircuit/fanout-solver"
++import { busLengthReports, pairLengthReports } from "../../lib/route-lengths"
++import type { SimpleRouteJson, Trace } from "../../lib/types"
++
++/** Measurement tolerance of the clearance check, mm (far below any fabrication tolerance). */
++export const CLEARANCE_TOLERANCE = 0.005
++
++export interface Stackup {
++  layerZ?: Record<string, number>
++  layerDelay?: Record<string, number>
++  viaDelayFactor?: number
++}
++export interface RoutingVerdict {
++  pass: boolean
++  connected: string
++  planePadsJoined: string
++  drcIssues: number
++  busesMatched: string
++  worstBusSkewMm: number
++  pairsMatched: string
++  worstPairSkewMm: number
++  lengthMeasure: "delay-equivalent" | "copper"
++  firstIssues: unknown[]
++}
++
++const delayLength = (trace: Trace, stackup: Stackup): number => {
++  const delay = (layer: string) => stackup.layerDelay?.[layer] ?? 1
++  const slowest = Math.max(1, ...Object.values(stackup.layerDelay ?? {}))
++  let total = 0
++  trace.route.forEach((a, k) => {
++    if (a.route_type === "via") {
++      const z = stackup.layerZ
++      if (z)
++        total +=
++          Math.abs(z[a.from_layer] - z[a.to_layer]) *
++          (stackup.viaDelayFactor ?? 1.2) *
++          slowest
++      return
++    }
++    const b = trace.route[k + 1]
++    if (b && b.route_type === "wire" && b.layer === a.layer)
++      total += Math.hypot(b.x - a.x, b.y - a.y) * delay(a.layer)
++  })
++  return total
++}
++
++export const validateRouting = (problem: {
++  input: SimpleRouteJson
++  routed: SimpleRouteJson
++  newTraces: Trace[]
++  planeNets: Record<string, string>
++  stackup?: Stackup
++}): RoutingVerdict => {
++  const { input, routed, newTraces, planeNets, stackup } = problem
++  const clearance =
++    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.1
++  const ordinary = {
++    ...input,
++    connections: input.connections.filter(
++      (c) => planeNets[c.name] === undefined,
++    ),
++  }
++  const connectivity = validateOriginalEndpointConnectivity({
++    inputSrj: ordinary,
++    routedSrj: routed,
++  })
++  // copper is drawn on a 0.05 mm grid and bevelled: distances are checked to within CLEARANCE_TOLERANCE
++  const copper = validateRoutedCopperDrc({
++    inputSrj: input,
++    routedSrj: routed,
++    clearance: clearance - CLEARANCE_TOLERANCE,
++    allowBlindAndBuriedVias: false,
++  })
++  // a via in a pad is accepted wherever the input allows via-in-pad, also when the via land is larger than a
++  // small ball pad (the land then is the pad); its clearance to every other net is still checked above
++  const drc = {
++    issues: copper.issues.filter(
++      (issue: { code?: string }) =>
++        !(input.allowViaInPad === true && issue.code === "via-at-endpoint"),
++    ),
++  }
++
++  // plane pads: a trace of the net starts on the pad and reaches one of the net's vias
++  let planePads = 0
++  let planeJoined = 0
++  const planeIssues: unknown[] = []
++  for (const connection of input.connections) {
++    if (planeNets[connection.name] === undefined) continue
++    const mine = newTraces.filter((t) => t.connection_name === connection.name)
++    const vias = mine.flatMap((t) =>
++      t.route.filter((r) => r.route_type === "via"),
++    )
++    for (const point of connection.pointsToConnect) {
++      planePads++
++      const pad = input.obstacles.find(
++        (o) =>
++          o.layers.includes(point.layer) &&
++          Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
++          Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
++      )
++      const inside = (r: { x: number; y: number }) =>
++        pad
++          ? Math.abs(r.x - pad.center.x) <= pad.width / 2 + 0.03 &&
++            Math.abs(r.y - pad.center.y) <= pad.height / 2 + 0.03
++          : Math.hypot(r.x - point.x, r.y - point.y) < 0.06
++      const joined = mine.some((t) => {
++        const wires = t.route.filter((r) => r.route_type === "wire")
++        const last = wires.at(-1)
++        return (
++          wires.some((r) => r.layer === point.layer && inside(r)) &&
++          last !== undefined &&
++          vias.some((v) => Math.hypot(v.x - last.x, v.y - last.y) < 0.06)
++        )
++      })
++      if (joined) planeJoined++
++      else if (planeIssues.length < 3)
++        planeIssues.push({
++          code: "plane-pad-without-via",
++          connectionName: connection.name,
++          point,
++        })
++    }
++  }
++
++  let buses: { ok: boolean; skew: number }[]
++  let pairs: { ok: boolean; skew: number }[]
++  if (stackup?.layerDelay) {
++    const lengthOf = (name: string) =>
++      newTraces
++        .filter((t) => t.connection_name === name)
++        .reduce((sum, t) => sum + delayLength(t, stackup), 0)
++    buses = (input.buses ?? []).map((bus) => {
++      const lengths = bus.connectionNames.map(lengthOf)
++      const skew = Math.max(...lengths) - Math.min(...lengths)
++      return {
++        skew,
++        ok:
++          skew <= (bus.maxLengthSkew ?? Infinity) + 1e-6 &&
++          Math.max(...lengths) <= (bus.maxLength ?? Infinity) + 1e-6 &&
++          Math.min(...lengths) >= (bus.minLength ?? 0) - 1e-6,
++      }
++    })
++    pairs = (input.differentialPairs ?? []).map((pair) => {
++      const skew = Math.abs(
++        lengthOf(pair.connectionNames[0]) - lengthOf(pair.connectionNames[1]),
++      )
++      return { skew, ok: skew <= pair.lengthTolerance + 1e-6 }
++    })
++  } else {
++    buses = busLengthReports(input, newTraces).map((b) => ({
++      skew: b.skewMm,
++      ok: b.matched && b.withinLengthLimit && b.aboveMinimumLength,
++    }))
++    pairs = pairLengthReports(input, newTraces).map((p) => ({
++      skew: p.skewMm,
++      ok: p.matched,
++    }))
++  }
++  return {
++    pass:
++      connectivity.valid &&
++      planeJoined === planePads &&
++      drc.issues.length === 0 &&
++      buses.every((b) => b.ok) &&
++      pairs.every((p) => p.ok),
++    connected: `${connectivity.connectedConnectionCount}/${connectivity.checkedConnectionCount}`,
++    planePadsJoined: `${planeJoined}/${planePads}`,
++    drcIssues: drc.issues.length,
++    busesMatched: `${buses.filter((b) => b.ok).length}/${buses.length}`,
++    worstBusSkewMm: +Math.max(0, ...buses.map((b) => b.skew)).toFixed(3),
++    pairsMatched: `${pairs.filter((p) => p.ok).length}/${pairs.length}`,
++    worstPairSkewMm: +Math.max(0, ...pairs.map((p) => p.skew)).toFixed(3),
++    lengthMeasure: stackup?.layerDelay ? "delay-equivalent" : "copper",
++    firstIssues: [...connectivity.issues, ...planeIssues, ...drc.issues].slice(
++      0,
++      4,
++    ),
++  }
++}
+diff --git a/tests/fixtures/am3354-core/input.srj.json.gz b/tests/fixtures/am3354-core/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c43051f03a19dd6bfcaeace0221176bc666260c
+GIT binary patch
+literal 10675
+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
+ZK<AmF(v$WItn|y@{|~b%d`jj40sus+58VI&
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/am3354-core/options.json b/tests/fixtures/am3354-core/options.json
+new file mode 100644
+index 0000000..b42ce4b
+--- /dev/null
++++ b/tests/fixtures/am3354-core/options.json
+@@ -0,0 +1,20 @@
++{
++ "nets": {
++  "planeNets": {
++   "GND": "inner1",
++   "VDDS_DDR": "inner2",
++   "VDD_3V3": "inner2",
++   "VDD_CORE": "inner3",
++   "VDD_MPU": "inner3",
++   "VDD_1V8": "inner3",
++   "VDDS_RTC": "inner3",
++   "DDR_VREF": "inner3"
++  },
++  "planeLayers": [
++   "inner1",
++   "inner2",
++   "inner3",
++   "inner4"
++  ]
++ }
++}
+diff --git a/tests/fixtures/am3354-core/provenance.json b/tests/fixtures/am3354-core/provenance.json
+new file mode 100644
+index 0000000..449a1b4
+--- /dev/null
++++ b/tests/fixtures/am3354-core/provenance.json
+@@ -0,0 +1,23 @@
++{
++ "source": "Abse2001/pixel-dash module/plan.json (placement, nets) and tests/fixtures/am3354-ddr3-block (DDR connections and length rules)",
++ "stackup": "6 layers: top / GND / VDDS_DDR + 3V3 / core rails + VREF / GND / bottom; signals on top and bottom",
++ "lengthRules": "TI SPRS717 tables 7-68 and 7-69: 25 mil skew within each class, byte and address length windows, pair P/N 5 mil",
++ "parts": 91,
++ "pads": 600,
++ "obliquePartsEnteredAsBoxes": 12,
++ "connections": {
++  "total": 66,
++  "ddr": 50,
++  "plane": 8,
++  "routed": [
++   "DDR_VTP",
++   "CAP_VDD_RTC",
++   "CAP_VDD_SRAM_CORE",
++   "CAP_VBB_MPU",
++   "OSC0_IN",
++   "CAP_VDD_SRAM_MPU",
++   "OSC0_OUT",
++   "DDR_ZQ"
++  ]
++ }
++}
+diff --git a/tests/fixtures/rk3566-core/input.srj.json.gz b/tests/fixtures/rk3566-core/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..982bee8f61d86a2b56540d77488078ed1ae4f90d
+GIT binary patch
+literal 14255
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+new file mode 100644
+index 0000000..80b6934
+--- /dev/null
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -0,0 +1,50 @@
++{
++ "lanes": {
++  "router": {
++   "layerZ": {
++    "top": 0,
++    "inner1": 0.111,
++    "inner2": 0.727,
++    "inner3": 0.841,
++    "inner4": 1.457,
++    "bottom": 1.548
++   },
++   "layerDelay": {
++    "top": 1,
++    "bottom": 1,
++    "inner3": 1.16
++   },
++   "viaDelayFactor": 1.2
++  }
++ },
++ "nets": {
++  "planeNets": {
++   "GND": "inner1",
++   "VDD_CPU": "inner2",
++   "VDD_LOGIC": "inner2",
++   "VDD_GPU": "inner2",
++   "VDD_NPU": "inner2",
++   "VCC_DDR": "inner2",
++   "VCC0V6_DDR": "inner2"
++  },
++  "planeLayers": [
++   "inner1",
++   "inner2",
++   "inner4"
++  ],
++  "currents": {
++   "VCC_1V8": 0.8,
++   "VCC_3V3": 0.6,
++   "VCCA_1V8": 0.3,
++   "VCCIO_SD": 0.3,
++   "VCCIO6": 0.1,
++   "VDDA_0V9": 0.3,
++   "VDDA0V9_IMAGE": 0.1,
++   "VCC3V3_PMU": 0.2,
++   "VDDA0V9_PMU": 0.1,
++   "VCCA1V8_PMU": 0.2,
++   "VCCA1V8_IMAGE": 0.1
++  },
++  "viaAmps": 0.6
++ }
++}
+diff --git a/tests/fixtures/rk3566-core/provenance.json b/tests/fixtures/rk3566-core/provenance.json
+new file mode 100644
+index 0000000..c105f71
+--- /dev/null
++++ b/tests/fixtures/rk3566-core/provenance.json
+@@ -0,0 +1,13 @@
++{
++ "source": "Abse2001/rk3566-lpddr4-module source/design (netlist.json, pads.json, currents.json) and source/route/ddr.input.json (buses, pairs)",
++ "stackup": "JLC06161H-1080A, 6 layers: top / GND / supply islands / signal / GND / bottom",
++ "lengthRules": "Rockchip RK356x hardware design guide, LPDDR4: pair P/N 12 mil, CA to CK 500 mil, DQ/DMI to DQS 600 mil",
++ "parts": 80,
++ "pads": 921,
++ "connections": {
++  "total": 87,
++  "ddr": 67,
++  "plane": 7,
++  "routedSupplyAndCalibration": 13
++ }
++}
+-- 
+2.43.0
+

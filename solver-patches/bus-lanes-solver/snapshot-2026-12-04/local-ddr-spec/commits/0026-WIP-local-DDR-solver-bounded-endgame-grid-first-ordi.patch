@@ -1,0 +1,1250 @@
+From 38c96ce4612597ea8c283f1b27165dfa6fdd2b1e Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Tue, 1 Dec 2026 19:40:46 +0000
+Subject: [PATCH 26/27] WIP local DDR solver: bounded endgame, grid-first
+ ordinary stage, warm restart, reachability, stitch-first remedy
+
+Work in progress, local only; debug prints behind LANE_STATS / WARM_DEBUG / WALL_DEBUG / PAIR_DEBUG still in.
+
+- lane router: the endgame's search work is bounded by the recent rounds; a net with no path is asked a
+  breadth-first reachability question before the priced search; a run whose nets cannot reach their target on
+  the open board ends at once and names them; a run can start from the routes of an earlier solved run
+- lane solver: warm stages under the attempt that found the routes; reference vias placed ahead of the stages
+  for nets that had no stitching site
+- route solver: ordinary nets on the grid net solver first, the mesh autorouter as last resort; ordinary nets the
+  matched copper walls in get a reserved path and the matched stage repeats from its earlier routes; reference
+  vias beside reserved escape sites
+- stitching: reserved sites take the most open place within reach
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-lane-router.ts  | 427 ++++++++++++++++++++++++++++++---
+ lib/negotiated-lane-solver.ts  | 106 +++++++-
+ lib/negotiated-net-solver.ts   |   3 +
+ lib/negotiated-route-solver.ts | 148 ++++++++++--
+ lib/stitch-return-paths.ts     |  69 +++++-
+ 5 files changed, 685 insertions(+), 68 deletions(-)
+
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index b27bd08..82fccfb 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -10,11 +10,36 @@ import { segmentDistance } from "./geometry"
+ //    traces are the +/- offsets of that centreline, joined to their pads by short stubs.
+ //  - Vias are priced per bus, so important signals keep them to a minimum and the rest absorb them.
+ type Pt = { x: number; y: number }
++/** The routes of a solved run, on its grid: what a repeated run can start from (`warm`). */
++export interface LaneRouteState {
++  /** the grid the paths are on; a state from another grid is ignored */
++  signature: string
++  /** the attempt of its stage that found the routes (kept by the lane solver) */
++  attempt?: number
++  nets: Record<
++    string,
++    {
++      path: number[]
++      laneAt?: number
++      laneLayer?: number
++      fatLayer?: number
++      exactVias?: number
++      lenWeight: number
++      src: number
++      dst: number
++    }
++  >
++}
++
+ export type NegotiatedLaneResult = {
++  state?: LaneRouteState
+   solved: boolean
+   traces: any[]
+   partial?: any[]
+   stuck: string[]
++  /** of `stuck`: nets with no path on the open board only because no reference via can be placed within
++   * reach of any layer change they could make (return-path stitching) */
++  unstitched?: string[]
+   log: string[]
+   iterations: number
+ }
+@@ -97,6 +122,18 @@ export function* negotiatedLanePasses(
+     finishRadius: 1.6,
+     finishMax: 14,
+     finishTries: 300,
++    /** the endgame's search work (node expansions) as a share of what the last `finishAfter` negotiation
++     * rounds spent: a local repair never costs more than the negotiation it repairs */
++    finishWorkShare: 1,
++    /** Routes of an earlier, solved run of the same stage on the same grid (`NegotiatedLaneResult.state`).
++     * A net whose earlier route is still clear of the fixed copper keeps it; only the others, and
++     * whatever they then conflict with, are negotiated. For a run repeated after the fixed copper
++     * changed a little (a path reserved for another net). */
++    warm: null as LaneRouteState | null,
++    /** directed-search factor on the distance estimate (as in negotiated FPGA routers, VPR's astar_fac):
++     * above 1 the search heads for the target instead of flooding around congestion; a path may cost
++     * up to this factor more than the cheapest */
++    astarFac: +(process.env.ASTAR_FAC ?? 1),
+     stallIters: 60,
+     maxKicks: 8,
+     kickRadius: 1.0,
+@@ -144,6 +181,8 @@ export function* negotiatedLanePasses(
+       stitchingViaMm?: number
+       /** a layer change whose reference changes net wants a capacitor between the two planes this near */
+       capReachMm?: number
++      /** layer changes one return-path capacitor serves */
++      signalViasPerCap?: number
+     } | null,
+     // added to a layer change that has no capacitor within capReachMm for a reference that changes net
+     uncappedViaCost: 4,
+@@ -827,6 +866,8 @@ export function* negotiatedLanePasses(
+     id: string
+     kind: "single" | "fat" | "stub"
+     label: string
++    /** its last unbounded search found no path at all (not even one in conflict) */
++    noPath?: boolean
+     bus?: any
+     src: number
+     dst: number
+@@ -845,6 +886,8 @@ export function* negotiatedLanePasses(
+       v: Int32Array
+       /** reserved return-path stitching sites: [via cell, encoded site or -1, ...] */
+       stitch: number[]
++      /** the return-path capacitor serving each layer change that wants one */
++      caps: number[]
+       lane?: [number, number, number]
+     }
+     base?: number
+@@ -1215,6 +1258,7 @@ export function* negotiatedLanePasses(
+       for (const c of n.stamp.f[l]) occF[l][c] += s
+     }
+     for (const c of n.stamp.v) occV[c] += s
++    for (const k of n.stamp.caps) capLoad[k] += s
+     // A stitching site is held by every net that reserved it, and stamped once, as a via: one via of
+     // the reference net serves all the layer changes within its reach.
+     for (const site of new Set(
+@@ -1297,7 +1341,12 @@ export function* negotiatedLanePasses(
+   }
+   // Matched signals an earlier stage routed are frozen copper: outside the breakouts the signals
+   // routed here keep their spacing class from them, centre to centre, as they do from each other.
+-  if (cfg.ddrSpacing && frozenClassSegs.some((segs) => segs.length)) {
++  // (only for a stage that routes matched signals: the spacing classes are theirs)
++  if (
++    cfg.ddrSpacing &&
++    frozenClassSegs.some((segs) => segs.length) &&
++    srj.connections.some((c: any) => pairedNames.has(c.name) || busNames.has(c.name))
++  ) {
+     const inBreakout = breakouts()
+     const hit = new Uint8Array(NN)
+     const keepClear = (
+@@ -1406,6 +1455,22 @@ export function* negotiatedLanePasses(
+         else for (const coded of chosen) stitch.push(c, coded)
+       }
+     }
++    const caps: number[] = []
++    {
++      const extra = new Map<number, number>()
++      for (let k = 1; k < path.length; k++) {
++        const a = layerOf(path[k - 1]),
++          b = layerOf(path[k])
++        if (a === b || !capDemand[a][b] || (n.kind === "single" && !n.bus)) continue
++        const c = path[k] - b * NN
++        for (const set of capDemand[a][b]!) {
++          if (set[c] < 0) continue
++          const { best } = leastLoaded(capSets[set[c]], extra)
++          caps.push(best)
++          extra.set(best, (extra.get(best) ?? 0) + 1)
++        }
++      }
++    }
+     const fat = n.kind === "fat"
+     const spaced = classStamp(n)
+     const inBreakout = spaced ? breakouts() : null
+@@ -1429,7 +1494,7 @@ export function* negotiatedLanePasses(
+       ),
+       collect(vias, D.viaV),
+     )
+-    n.stamp = { t, f, v, stitch }
++    n.stamp = { t, f, v, stitch, caps }
+     if (n.laneAt !== undefined) {
+       const row = ((path[n.laneAt] % NN) / NX) | 0
+       const margin = laneMargin(n)
+@@ -1581,57 +1646,113 @@ export function* negotiatedLanePasses(
+   const stitching =
+     cfg.returnPath?.stitchingViaMm && stitchNets.length ? stitchSites() : null
+   // ---------- return-path capacitors ----------
+-  // capped[a][b][c]: a layer change at c between signal layers a and b has, for every reference that
+-  // changes net, a capacitor from that plane to one on the other side within reach
+-  const capped: (Uint8Array | null)[][] = LAYERS.map(() => LAYERS.map(() => null))
++  // A layer change whose reference changes net wants, for every such reference, a capacitor from that plane
++  // to one on the other side within reach; a capacitor serves signalViasPerCap layer changes. capDemand[a][b]
++  // holds, per such reference, the set of capacitors within reach of each cell (-1: none), as an index into
++  // capSets; capLoad counts the layer changes each capacitor serves now.
++  const capDemand: (Int32Array[] | null)[][] = LAYERS.map(() => LAYERS.map(() => null))
++  const capSets: number[][] = []
++  let capLoad = new Int32Array(0)
++  const capCapacity = cfg.returnPath?.signalViasPerCap ?? Infinity
+   if (cfg.returnPath?.capReachMm) {
+     const refs = cfg.returnPath.references
+     const byComponent = new Map<string, any[]>()
+     for (const o of srj.obstacles ?? [])
+       if (o.componentId)
+         byComponent.set(o.componentId, [...(byComponent.get(o.componentId) ?? []), o])
+-    const near = new Map<string, Uint8Array>()
+-    const reach = cfg.returnPath.capReachMm
++    const caps: { x: number; y: number; keys: Set<string> }[] = []
+     for (const group of byComponent.values()) {
+       const sites = [
+         ...new Map(group.map((o: any) => [`${o.center.x},${o.center.y}`, o])).values(),
+       ] as any[]
+       if (sites.length !== 2) continue
+-      const x = (sites[0].center.x + sites[1].center.x) / 2,
+-        y = (sites[0].center.y + sites[1].center.y) / 2
++      const keys = new Set<string>()
+       for (const a of sites[0].connectedTo)
+-        for (const b of sites[1].connectedTo) {
+-          if (a === b) continue
+-          const key = [a, b].sort().join("|")
+-          let m = near.get(key)
+-          if (!m) near.set(key, (m = new Uint8Array(NN)))
+-          for (let j = Math.max(0, gy(y - reach)); j <= Math.min(NY - 1, gy(y + reach)); j++)
+-            for (let i = Math.max(0, gx(x - reach)); i <= Math.min(NX - 1, gx(x + reach)); i++)
+-              if (Math.hypot(wx(i) - x, wy(j) - y) <= reach) m[j * NX + i] = 1
++        for (const b of sites[1].connectedTo) if (a !== b) keys.add([a, b].sort().join("|"))
++      if (keys.size)
++        caps.push({
++          x: (sites[0].center.x + sites[1].center.x) / 2,
++          y: (sites[0].center.y + sites[1].center.y) / 2,
++          keys,
++        })
++    }
++    capLoad = new Int32Array(caps.length)
++    const reach = cfg.returnPath.capReachMm
++    const interned = new Map<string, number>()
++    const demandOf = (keys: string[]) => {
++      const lists = new Map<number, number[]>()
++      caps.forEach((cap, k) => {
++        if (!keys.some((key) => cap.keys.has(key))) return
++        for (let j = Math.max(0, gy(cap.y - reach)); j <= Math.min(NY - 1, gy(cap.y + reach)); j++)
++          for (let i = Math.max(0, gx(cap.x - reach)); i <= Math.min(NX - 1, gx(cap.x + reach)); i++)
++            if (Math.hypot(wx(i) - cap.x, wy(j) - cap.y) <= reach) {
++              const c = j * NX + i
++              const list = lists.get(c)
++              if (list) list.push(k)
++              else lists.set(c, [k])
++            }
++      })
++      const set = new Int32Array(NN).fill(-1)
++      for (const [c, list] of lists) {
++        const key = list.join(",")
++        let index = interned.get(key)
++        if (index === undefined) {
++          index = capSets.length
++          capSets.push(list)
++          interned.set(key, index)
+         }
++        set[c] = index
++      }
++      return set
+     }
++    const byKeys = new Map<string, Int32Array>()
+     for (let a = 0; a < NL; a++)
+       for (let b = 0; b < NL; b++) {
+         if (a === b) continue
+         const from = refs[LAYERS[a]] ?? [],
+           to = refs[LAYERS[b]] ?? []
+-        const wants: Uint8Array[][] = []
++        const demands: Int32Array[] = []
+         for (const [side, other] of [
+           [from, to],
+           [to, from],
+         ])
+           for (const net0 of side)
+-            if (!other.includes(net0))
+-              wants.push(
+-                other.flatMap((n) => near.get([net0, n].sort().join("|")) ?? []),
+-              )
+-        if (!wants.length) continue
+-        const m = new Uint8Array(NN)
+-        for (let c = 0; c < NN; c++)
+-          m[c] = wants.every((options) => options.some((o) => o[c])) ? 1 : 0
+-        capped[a][b] = m
++            if (!other.includes(net0)) {
++              const keys = other.map((n) => [net0, n].sort().join("|"))
++              const id = keys.join("/")
++              if (!byKeys.has(id)) byKeys.set(id, demandOf(keys))
++              demands.push(byKeys.get(id)!)
++            }
++        if (demands.length) capDemand[a][b] = demands
+       }
+   }
++  /** the least loaded capacitor of a set, counting the extra load `extra` (cap index -> count) */
++  const leastLoaded = (set: number[], extra?: Map<number, number>) => {
++    let best = set[0],
++      load = Infinity
++    for (const k of set) {
++      const l = capLoad[k] + (extra?.get(k) ?? 0)
++      if (l < load) (load = l), (best = k)
++    }
++    return { best, load }
++  }
++  /** price of a layer change at c between a and b for its return-path capacitors */
++  const capPrice = (a: number, b: number, c: number) => {
++    const demands = capDemand[a][b]
++    if (!demands) return 0
++    let cost = 0
++    for (const set of demands) {
++      const s = set[c]
++      if (s < 0) cost += cfg.uncappedViaCost
++      else {
++        const { load } = leastLoaded(capSets[s])
++        // a full capacitor is as good as none once the negotiation presses
++        if (load >= capCapacity)
++          cost += Math.min(cfg.uncappedViaCost, presFac * (load - capCapacity + 1))
++      }
++    }
++    return cost
++  }
+   const reservesStitching = (n: Net) => !!stitching && n.kind === "single"
+   /** whether a via at `site` would touch the copper of `own`: path nodes of single traces and of pair centrelines */
+   const stitchTouches = (site: number, thin: Set<number>, wide: Set<number>) =>
+@@ -1861,8 +1982,84 @@ export function* negotiatedLanePasses(
+   const heap = new Heap()
+   /** Search nodes expanded so far: the router's measure of work done. */
+   let expansions = 0
++  let statRoutes = 0, statExp = 0, statT = performance.now()
++  // ---------- reachability ----------
++  // Whether a single net's target can be reached at all: the moves of the search below with every
++  // price left out, so only what no price can buy is tested (fixed copper, the via budget, stitching
++  // sites that are all taken, blocked lanes). A plain breadth-first flood on a flat queue: a net with
++  // no path is found out at a fraction of what the priced search spends proving the same. It allows
++  // every move the search allows (the length cap is not applied), so "unreachable" is exact.
++  const REACHED = new Uint32Array(NL * VIA_STATES * NN)
++  let reachQueue = new Int32Array(1 << 16),
++    reachGen = 0
++  function reachable(n: Net, withStitching = true): boolean {
++    reachGen++
++    const maxV = Math.min(
++      n.exactVias ?? cfg.maxViasPerSignal,
++      cfg.maxViasPerSignal,
++    )
++    const exactV = n.exactVias !== undefined ? maxV : -1
++    const dstCell = n.dst % NN,
++      stitched = withStitching && !!stitching && reservesStitching(n)
++    let head = 0,
++      tail = 0
++    const visit = (id: number) => {
++      if (REACHED[id] === reachGen) return
++      REACHED[id] = reachGen
++      if (tail === reachQueue.length) {
++        const grown = new Int32Array(tail * 2)
++        grown.set(reachQueue)
++        reachQueue = grown
++      }
++      reachQueue[tail++] = id
++    }
++    visit(n.src)
++    while (head < tail) {
++      const id = reachQueue[head++]
++      const st = (id / NN) | 0,
++        l = st % NL,
++        v = (st / NL) | 0,
++        c = id - st * NN,
++        i = c % NX,
++        j = (c / NX) | 0
++      if (id % (NN * NL) === n.dst && (exactV < 0 || v === exactV)) return true
++      const sT = staticT[l]
++      for (let d = 0; d < 16; d += 2) {
++        const ni = i + DIRS[d],
++          nj = j + DIRS[d + 1]
++        if (ni < 0 || nj < 0 || ni >= NX || nj >= NY || inZone(ni)) continue
++        const q = nj * NX + ni
++        if (sT[q] && q !== dstCell) continue
++        visit(q + st * NN)
++      }
++      if (
++        n.viaCost < Infinity &&
++        (!staticV[c] || (crowdOpen[c] && staticV[c] === padV[c])) &&
++        !inZone(i) &&
++        i !== zXL &&
++        i !== zXR &&
++        v < maxV
++      )
++        for (let l2 = 0; l2 < NL; l2++) {
++          if (l2 === l || staticT[l2][c]) continue
++          if (stitched && stitching!.price(l, l2, c, presFac) === Infinity)
++            continue
++          visit(c + (l2 + NL * (v + 1)) * NN)
++        }
++      if (i === zXL && !laneBlocked[l][j]) {
++        const end = j * NX + zXR
++        if (!staticT[l][end] && laneCost(n, l, j) < Infinity)
++          visit(end + st * NN)
++      }
++    }
++    return false
++  }
+   function routeCore(n: Net, cap: number): boolean {
++    // a net that had no path is asked the cheap question first
++    if (n.kind === "single" && n.noPath && !reachable(n)) return false
+     gen++
++    statRoutes++
++    const exp0 = expansions
+     heap.clear()
+     const fat = n.kind === "fat",
+       stub = n.kind === "stub",
+@@ -1890,6 +2087,8 @@ export function* negotiatedLanePasses(
+       return (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)) * P
+     }
+     const hfun = (id: number) => oct2(id) * n.lenWeight
++    // equal-cost candidates: the one nearer the target first, so a plateau of ties is crossed, not flooded
++    const TIE = cfg.astarFac
+     Gs[n.src] = 0
+     LEN[n.src] = 0
+     SEEN[n.src] = gen
+@@ -1913,7 +2112,7 @@ export function* negotiatedLanePasses(
+         LEN[to] = L
+         PAR[to] = from
+         LANE[to] = lane
+-        heap.push(g + hfun(to), to)
++        heap.push(g + hfun(to) * TIE, to)
+       }
+     }
+     let found = false,
+@@ -1994,7 +2193,8 @@ export function* negotiatedLanePasses(
+           0.5 * cong * (histV[c] + presFac * occV[c])
+         for (let l2 = 0; l2 < NL; l2++) {
+           if (l2 === l || staticT[l2][c]) continue
+-          const capCost = capped[l][l2] && !capped[l][l2]![c] ? cfg.uncappedViaCost : 0
++          // the return-path capacitors are for the matched signals (buses and pairs)
++          const capCost = n.kind !== "single" || n.bus ? capPrice(l, l2, c) : 0
+           // the layer change keeps its return path: its stitching sites are priced as its own via is
+           let stitches = 0
+           if (stitching && reservesStitching(n)) {
+@@ -2012,6 +2212,8 @@ export function* negotiatedLanePasses(
+         }
+       }
+     }
++    if (process.env.LANE_STATS2 && expansions - exp0 > 100000) console.log(`ROUTE ${n.label} kind ${n.kind} found ${found} exp ${expansions - exp0} cap ${cap.toFixed(2)} direct ${oct2(n.src).toFixed(2)} lenW ${n.lenWeight} exactV ${n.exactVias} maxV ${maxV} len ${found ? LEN[dstFound].toFixed(2) : '-'} pres ${presFac.toFixed(1)}`)
++    if (n.kind === "single" && cap === Infinity) n.noPath = !found
+     if (!found) return false
+     const path: number[] = []
+     let laneTo = -1
+@@ -3005,7 +3207,8 @@ export function* negotiatedLanePasses(
+   // under a package, one of them at its length cap). So when only a few nets are left in conflict, that
+   // small neighbourhood is ripped up and re-placed one net at a time with hard blocking, trying many
+   // orders (tightest first, then shuffles) until one order fits them all. Everything else stays put.
+-  function finish(conflicted: Net[]): boolean {
++  function finish(conflicted: Net[], budget = Infinity): boolean {
++    const spentAtStart = expansions
+     const spots: Pt[] = []
+     for (const n of conflicted) {
+       if (!n.path) continue
+@@ -3050,8 +3253,26 @@ export function* negotiatedLanePasses(
+     }))
+     const slack = (n: Net) => capOf(n) - oct(...sortedPads(n.conn))
+     const oldPres = presFac
++    // with the whole set lifted every net has the most room it will get: one that cannot reach its
++    // target now cannot in any order
++    for (const n of S) {
++      stampNet(n, -1)
++      n.stamp = undefined
++    }
++    const hopeless = S.find(
++      (n) => n.kind === "single" && !withExemptions(n, () => reachable(n)),
++    )
++    if (hopeless) {
++      for (const e of saved) {
++        e.n.stamp = e.stamp
++        stampNet(e.n, +1)
++      }
++      log(`  endgame: ${hopeless.label} has no path with the ${S.length} nets lifted`)
++      return false
++    }
+     let bestPlaced = 0
+     for (let t = 0; t < cfg.finishTries; t++) {
++      if (expansions - spentAtStart > budget) break
+       for (const n of S) {
+         stampNet(n, -1)
+         n.stamp = undefined
+@@ -3115,6 +3336,81 @@ export function* negotiatedLanePasses(
+       ({ fat: 0, stub: 1, single: 2 })[a.kind] -
+       { fat: 0, stub: 1, single: 2 }[b.kind],
+   )
++  const gridSignature = [P, X0, Y0, NX, NY, zXL, zXR, LAYERS.join(",")].join("|")
++  /** whether a net's (restored) path is clear of everything fixed, as its own search would require */
++  function pathClear(n: Net): boolean {
++    const path = n.path!,
++      sStat = n.kind === "fat" ? staticF : staticT
++    for (const st of n.ownPads) applyPad(st, -1)
++    let clear = true
++    for (let k = 0; k < path.length && clear; k++) {
++      const id = path[k],
++        l = layerOf(id),
++        c = id - l * NN
++      if (k > 0 && k < path.length - 1 && sStat[l][c]) clear = false
++      if (k === 0) continue
++      const pl = layerOf(path[k - 1]),
++        pc = path[k - 1] - pl * NN
++      if (pl !== l) {
++        // a via
++        if (staticV[c] && !(crowdOpen[c] && staticV[c] === padV[c])) clear = false
++        if (k < path.length - 1 && staticT[l][c]) clear = false
++      } else if (pc % NX === zXL && c % NX === zXR && zXR - zXL > 1) {
++        // the tuning lane across the zone
++        if (laneBlocked[l][(c / NX) | 0]) clear = false
++      }
++    }
++    for (const st of n.ownPads) applyPad(st, +1)
++    return clear
++  }
++  /** Restores the routes of `cfg.warm` that are still clear; returns the nets left to route, or null
++   * when there is nothing to restore. */
++  function restoreWarm(): Set<Net> | null {
++    const warm = cfg.warm
++    if (process.env.WARM_DEBUG) console.log('WARM', !!warm, warm?.signature, gridSignature, warm ? Object.keys(warm.nets).slice(0,4) : '', nets.slice(0,4).map((n) => n.label))
++    if (!warm || warm.signature !== gridSignature) return null
++    const kinds = { fat: 0, stub: 1, single: 2 }
++    let restored = 0
++    for (const n of [...nets].sort((a, b) => kinds[a.kind] - kinds[b.kind])) {
++      const w = warm.nets[n.label]
++      // a pair's stubs follow its centreline: without the centreline they are routed afresh
++      if (!w || (n.kind === "stub" && !n.pair!.fat.path)) continue
++      const cold = {
++        path: n.path,
++        laneAt: n.laneAt,
++        laneLayer: n.laneLayer,
++        fatLayer: n.fatLayer,
++        exactVias: n.exactVias,
++        lenWeight: n.lenWeight,
++        src: n.src,
++        dst: n.dst,
++      }
++      Object.assign(n, w, { path: [...w.path] })
++      if (process.env.WARM_DEBUG) console.log('WARM net', n.label, n.kind, pathClear(n))
++      if (!pathClear(n)) {
++        Object.assign(n, cold)
++        continue
++      }
++      buildStamp(n)
++      stampNet(n, +1)
++      restored++
++    }
++    if (!restored) return null
++    for (const n of nets) n.active = true
++    const open = new Set<Net>()
++    for (const n of nets) {
++      if (n.path) continue
++      open.add(n)
++      if (n.pair) {
++        open.add(n.pair.fat)
++        for (const st of n.pair.stubs) open.add(st)
++      }
++    }
++    log(`  warm start: ${restored} routes kept, ${open.size} to route`)
++    return open
++  }
++  /** nets with no path even on the open board (see negotiate) */
++  const walledIn: Net[] = []
+   function* negotiate(): Generator<number, boolean> {
+     // Only nets that are in conflict (or whose reservation changed) are ripped up: re-routing settled
+     // nets every round makes crossing pairs swap places for ever instead of one of them taking a via.
+@@ -3124,6 +3420,7 @@ export function* negotiatedLanePasses(
+       kicks = 0,
+       phase = 0,
+       lastFinish = -1e9
++    const roundStart: number[] = [] // search work done before each round
+     const phases: string[][] = cfg.phases?.length
+       ? cfg.phases
+       : [srj.connections.map((c: any) => c.name)]
+@@ -3134,9 +3431,41 @@ export function* negotiatedLanePasses(
+           n.pair ? n.pair.conns.map((c: any) => c.name) : [n.conn.name]
+         ).some((x: string) => first.has(x))
+     }
++    // A net that cannot reach its target on the board as it stands, before any other net of this run
++    // is routed, cannot in any order: the run ends here and names those nets, instead of negotiating
++    // the others around a net that will never arrive.
++    for (const n of nets)
++      if (n.kind === "single" && !withExemptions(n, () => reachable(n)))
++        walledIn.push(n)
++    if (walledIn.length) {
++      if (process.env.WALL_DEBUG) for (const n of walledIn) withExemptions(n, () => {
++        reachable(n) // leaves REACHED at reachGen
++        const dc = n.dst % NN, di = dc % NX, dj = (dc / NX) | 0, R = Math.round(1.2 / P)
++        const seen: Record<string, number> = {}; let viaOk = 0, viaStatic = 0, viaNoStitch = 0
++        for (let j = dj - R; j <= dj + R; j++) for (let i = di - R; i <= di + R; i++) { if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const c = j * NX + i
++          for (let l = 0; l < NL; l++) for (let v = 0; v < VIA_STATES; v++) if (REACHED[c + (l + NL * v) * NN] === reachGen) seen[`${LAYERS[l]}/v${v}`] = (seen[`${LAYERS[l]}/v${v}`] ?? 0) + 1
++          if (staticV[c] && !(crowdOpen[c] && staticV[c] === padV[c])) viaStatic++
++          else if (stitching && stitching.price(0, NL - 1, c, 1) === Infinity) viaNoStitch++
++          else viaOk++ }
++        console.log("WALLED-AT-DST", n.label, "dst layer", LAYERS[layerOf(n.dst)], "reached within 1.2 mm of dst:", JSON.stringify(seen), "| via cells there: ok", viaOk, "fixed copper", viaStatic, "no stitching site", viaNoStitch, "| top cells static there", (() => { let k = 0; for (let j = dj - R; j <= dj + R; j++) for (let i = di - R; i <= di + R; i++) if (staticT[0][j * NX + i]) k++; return k })(), "of", (2 * R + 1) ** 2)
++      })
++      if (process.env.WALL_DEBUG) console.log("WALLED", walledIn.map((n) => `${n.label} stitchless=${withExemptions(n, () => reachable(n, false))} src=${JSON.stringify(xy(n.src % NN))} dst=${JSON.stringify(xy(n.dst % NN))}`).join("; "))
++      log(`  no path on the open board: ${walledIn.map((n) => `${n.label}${withExemptions(n, () => reachable(n, false)) ? " (for want of a stitching site)" : ""}`).join(", ")}`)
++      return false
++    }
++    const warmOpen = restoreWarm()
++    if (warmOpen) {
++      dirty = warmOpen
++      phase = phases.length - 1
++      // the kept routes are a settled solution: the nets still to route go around them from the first
++      // pass, as at the end of a negotiation, instead of opening it again
++      presFac = cfg.presMax
++    }
+     for (let it = 0; it < cfg.maxIters; it++) {
+       if (it) yield expansions
++      if (process.env.LANE_STATS && it) { const now = performance.now(); console.log(`STAT it ${it} routes ${statRoutes} exp ${expansions - statExp} ms ${(now - statT).toFixed(0)} NX ${NX} NY ${NY} perRoute ${((expansions - statExp) / Math.max(1, statRoutes)).toFixed(0)}`); statRoutes = 0; statExp = expansions; statT = now }
+       iterations = it + 1
++      roundStart[it] = expansions
+       for (const n of order)
+         if (n.active && (!dirty || dirty.has(n)))
+           if (!ripAndRoute(n)) log(`  no path for ${n.label}`)
+@@ -3207,7 +3536,14 @@ export function* negotiatedLanePasses(
+         dirty
+       ) {
+         lastFinish = it
+-        if (finish([...dirty].filter((n) => n.kind !== "stub"))) {
++        const fT = performance.now(), fE = expansions, fR = statRoutes
++        const fOk = finish(
++          [...dirty].filter((n) => n.kind !== "stub"),
++          cfg.finishWorkShare *
++            (expansions - roundStart[Math.max(0, it - cfg.finishAfter)]),
++        )
++        if (process.env.LANE_STATS) console.log(`STAT finish it ${it} ok ${fOk} ms ${(performance.now() - fT).toFixed(0)} exp ${expansions - fE} routes ${statRoutes - fR}`)
++        if (fOk) {
+           dirty = new Set()
+           best = 0
+           bestAt = it
+@@ -3262,8 +3598,11 @@ export function* negotiatedLanePasses(
+         bestAt = it
+         continue
+       }
++      const eT = performance.now()
+       const ev =
+         it % cfg.evalEvery === cfg.evalEvery - 1 || !total ? evaluate(!total) : null
++      if (process.env.LANE_STATS && ev) console.log(`STAT eval it ${it} ms ${(performance.now() - eT).toFixed(0)} total ${total}`)
++      if (process.env.PAIR_DEBUG && ev && !total && !ev.ok) console.log(`EVAL it ${it} ok=${ev.ok} over=${ev.over.map((v: any) => `${v.label}:${v.base?.toFixed(2)}>${v.top?.toFixed(2)}`).join(',')} untunable=${ev.untunable.map((v: any) => v.label).join(',')} msgs=${ev.msgs.slice(0, 4).join(' ; ')}`)
+       if (it % 5 === 4 || !total)
+         log(
+           `  iter ${it} [${((performance.now() - t0) / 1e3).toFixed(0)}s] pres=${presFac.toFixed(1)} conflicts=${total} nets=${bad.length} ${bad.slice(0, 8).join(",")} vias=${nets.reduce((s, n) => s + viaCount(n), 0)}` +
+@@ -3579,6 +3918,26 @@ export function* negotiatedLanePasses(
+     }
+     return {
+       solved: true,
++      state: {
++        signature: gridSignature,
++        nets: Object.fromEntries(
++          nets
++            .filter((n) => n.path)
++            .map((n) => [
++              n.label,
++              {
++                path: [...n.path!],
++                laneAt: n.laneAt,
++                laneLayer: n.laneLayer,
++                fatLayer: n.fatLayer,
++                exactVias: n.exactVias,
++                lenWeight: n.lenWeight,
++                src: n.src,
++                dst: n.dst,
++              },
++            ]),
++        ),
++      },
+       traces: out,
+       stuck: [],
+       log: logLines,
+@@ -3589,8 +3948,9 @@ export function* negotiatedLanePasses(
+   const namesOf = (n: Net): string[] =>
+     n.pair ? n.pair.conns.map((c: any) => c.name) : [n.conn.name]
+   const stuck = new Set<string>()
++  for (const n of walledIn) for (const name of namesOf(n)) stuck.add(name)
+   for (const n of nets)
+-    if (n.active && (!n.path || conflictsOf(n, 0)))
++    if (!walledIn.length && n.active && (!n.path || conflictsOf(n, 0)))
+       for (const name of namesOf(n)) stuck.add(name)
+   if (!stuck.size)
+     for (const n of evaluate().over)
+@@ -3647,6 +4007,9 @@ export function* negotiatedLanePasses(
+     traces: [],
+     partial,
+     stuck: [...stuck],
++    unstitched: walledIn
++      .filter((n) => withExemptions(n, () => reachable(n, false)))
++      .flatMap(namesOf),
+     log: logLines,
+     iterations,
+   } as NegotiatedLaneResult
+diff --git a/lib/negotiated-lane-solver.ts b/lib/negotiated-lane-solver.ts
+index be6506f..2c10112 100644
+--- a/lib/negotiated-lane-solver.ts
++++ b/lib/negotiated-lane-solver.ts
+@@ -1,9 +1,13 @@
+ import { BaseSolver } from "@tscircuit/solver-utils"
+ import type { GraphicsObject } from "graphics-debug"
+ import { layerColor } from "./layer-colors"
+-import { negotiatedLanePasses } from "./negotiated-lane-router"
++import {
++  type LaneRouteState,
++  negotiatedLanePasses,
++} from "./negotiated-lane-router"
+ import {
+   type ReturnPathRules,
++  stitchReservedSites,
+   stitchReturnPaths,
+ } from "./stitch-return-paths"
+ import {
+@@ -34,6 +38,9 @@ export interface NegotiatedLaneOptions {
+   attemptsPerStage?: number
+   /** Router options of the n-th attempt at a stage, over `router` (e.g. more congestion pressure on a retry). */
+   attemptRouter?: Record<string, unknown>[]
++  /** Route states of an earlier solved run, by stage (`NegotiatedLaneSolver.states`): each stage's
++   * first attempt starts from them. */
++  warmStates?: (LaneRouteState | undefined)[]
+   /** Routing order of the first attempt; later attempts take the next ones. */
+   firstSeed?: number
+   /** Times a stage may hand its stuck nets to the stage before it. */
+@@ -204,6 +211,14 @@ export class NegotiatedLaneSolver extends BaseSolver {
+   private readonly routerOptions: Record<string, unknown>
+   /** The negotiation of the current stage, advanced one pass per step. */
+   private routing: ReturnType<typeof negotiatedLanePasses> | null = null
++  /** The route state of each solved stage, for a later run to start from (`warmStates`). */
++  states: (LaneRouteState | undefined)[] = []
++  private warmTried: boolean[] = []
++  /** Reference vias placed ahead of the stages for nets that had no stitching site (see _step). */
++  firstStitches: Trace[] = []
++  /** how far the remedy has gone for a net: 1 beside the routed copper, 2 on the open board */
++  private stitchedFirst = new Map<string, number>()
++  private warmRun: LaneRouteState | null = null
+   /** Search nodes expanded so far: a deterministic measure of the work done. */
+   work = 0
+   private finishedWork = 0
+@@ -245,7 +260,7 @@ export class NegotiatedLaneSolver extends BaseSolver {
+   override _step() {
+     const stage = this.stages[this.stageIndex]
+     if (!stage) {
+-      this.traces = this.done.flat()
++      this.traces = [...this.firstStitches, ...this.done.flat()]
+       this.solved = true
+       return
+     }
+@@ -254,20 +269,31 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       return
+     }
+     // supplied copper is already in the working frame; finished stages are kept in the input frame
+-    const earlier = this.done.slice(0, this.stageIndex).flat()
++    const earlier = [
++      ...this.firstStitches,
++      ...this.done.slice(0, this.stageIndex).flat(),
++    ]
+     const frozen = [
+       ...(this.working.traces ?? []),
+       ...(this.transposed ? earlier.map(transposeTrace) : earlier),
+     ]
+     // one negotiation pass per step; a stalled negotiation is retried in the next (deterministic) order
+     const attempts = this.options.attemptsPerStage ?? 3
+-    const seed = (this.options.firstSeed ?? 0) + this.attempt
++    // a stage first starts from its earlier solved routes, when it has them, under the settings of the
++    // attempt that found them; if that does not hold, the usual attempts follow from the start
++    const warmState = this.warmTried[this.stageIndex]
++      ? undefined
++      : this.options.warmStates?.[this.stageIndex]
++    if (!this.routing) this.warmRun = warmState ?? null
++    const attempt = this.warmRun ? (this.warmRun.attempt ?? 0) : this.attempt
++    const seed = (this.options.firstSeed ?? 0) + attempt
+     this.routing ??= negotiatedLanePasses(this.working, {
+       viaCost: this.options.viaCost ?? 1.2,
+       viaCostByBus: this.viaCostByBus(),
+       ...this.routerOptions,
+       ...(stage.options ?? {}),
+-      ...(this.options.attemptRouter?.[this.attempt] ?? {}),
++      ...(this.options.attemptRouter?.[attempt] ?? {}),
++      warm: this.warmRun,
+       seed,
+       preloadedTraces: frozen,
+       onlyNets: stage.connectionNames,
+@@ -314,13 +340,83 @@ export class NegotiatedLaneSolver extends BaseSolver {
+     )
+     if (process.env.LANE_DEBUG === '2') for (const line of result.log) this.log.push(`stage-detail ${line}`)
+     else if (process.env.LANE_DEBUG) for (const line of [...result.log.slice(0, 14), ...result.log.filter((l: string) => /no path|moves off|NOPATH/.test(l)).slice(0, 6), ...result.log.filter((l: string) => /^window/.test(l)).slice(-8), ...result.log.slice(-3)]) this.log.push(`stage-detail ${line}`)
++    if (this.warmRun && !result.solved) {
++      this.warmTried[this.stageIndex] = true
++      return
++    }
+     this.attempt++
+     if (!result.solved && this.attempt < attempts) return
+     this.attempt = 0
+     if (result.solved) {
++      this.states[this.stageIndex] = result.state && { ...result.state, attempt }
+       this.done[this.stageIndex++] = drawn
+       return
+     }
++    // A net that has no path only for want of a stitching site gets its reference vias ahead of its
++    // stage: one beside each of its pads that has none within reach. First beside the copper of the
++    // stages already routed, whose own stitching vias are then placed again around the new ones (they
++    // had taken the room). If that leaves no site, on the board as it was before any stage, and the
++    // stages run again around the vias.
++    const wanting = (result.unstitched ?? []).filter(
++      (n) => (this.stitchedFirst.get(n) ?? 0) < 2,
++    )
++    if (wanting.length && returnPath?.stitchingViaMm) {
++      let level = Math.max(...wanting.map((n) => this.stitchedFirst.get(n) ?? 0))
++      const layers = this.input.allowedLayers ?? ["top", "bottom"]
++      const pads = this.input.connections
++        .filter((c) => wanting.includes(c.name))
++        .flatMap((c) => c.pointsToConnect)
++        .map((p) => ({
++          x: p.x,
++          y: p.y,
++          from_layer: p.layer as string,
++          to_layer: p.layer === layers[0] ? layers[layers.length - 1] : layers[0],
++        }))
++      const isStitch = (t: Trace) => t.pcb_trace_id.startsWith("stitch_")
++      const routed = this.done.slice(0, this.stageIndex).map((d) => d.filter((t) => !isStitch(t)))
++      const base = [...(this.input.traces ?? []), ...this.firstStitches]
++      const place = () =>
++        stitchReservedSites(
++          { ...this.input, traces: [] },
++          [...base, ...(level === 0 ? routed.flat() : [])] as never,
++          pads,
++          returnPath,
++        ) as Trace[]
++      let vias = place()
++      if (!vias.length && level === 0) {
++        level = 1
++        vias = place()
++      }
++      for (const n of wanting) this.stitchedFirst.set(n, level + 1)
++      if (vias.length) {
++        this.firstStitches.push(...vias)
++        if (level === 0) {
++          // the earlier stages keep their routes and are stitched again, around the new vias
++          routed.forEach((copper, k) => {
++            const others = routed.filter((_, j) => j !== k).flat()
++            this.done[k] = [
++              ...copper,
++              ...(stitchReturnPaths(
++                { ...this.input, traces: [...(this.input.traces ?? []), ...this.firstStitches, ...others] },
++                copper as never,
++                returnPath,
++              ) as Trace[]),
++            ]
++          })
++          this.log.push(
++            `stage ${this.stageIndex}: ${wanting.join(", ")} had no stitching site; ${vias.length} reference vias placed beside their pads, earlier stages stitched again`,
++          )
++          return
++        }
++        this.log.push(
++          `stage ${this.stageIndex}: ${wanting.join(", ")} had no stitching site; ${vias.length} reference vias placed beside their pads on the open board, stages restarted`,
++        )
++        this.done.length = 0
++        this.states = []
++        this.stageIndex = 0
++        return
++      }
++    }
+     const move = stage.connectionNames.filter((n) => result.stuck.includes(n))
+     if (
+       this.stageIndex === 0 ||
+diff --git a/lib/negotiated-net-solver.ts b/lib/negotiated-net-solver.ts
+index d18b9f5..7472c4e 100644
+--- a/lib/negotiated-net-solver.ts
++++ b/lib/negotiated-net-solver.ts
+@@ -22,6 +22,8 @@ export class NegotiatedNetSolver extends BaseSolver {
+   options: NegotiatedNetOptions
+   traces: Trace[] = []
+   log: string[] = []
++  /** The nets the last negotiation could not place. */
++  stuck: string[] = []
+ 
+   constructor(input: SimpleRouteJson, options: NegotiatedNetOptions = {}) {
+     super()
+@@ -43,6 +45,7 @@ export class NegotiatedNetSolver extends BaseSolver {
+       routedTraces: result.traces.length,
+       stuckNets: result.stuck.length,
+     }
++    this.stuck = result.stuck
+     if (!result.solved) {
+       this.error = `Negotiated nets could not place ${result.stuck.join(", ")}`
+       this.failed = true
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index d7a6825..5c27e62 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -16,6 +16,10 @@ import {
+   type NegotiatedNetOptions,
+   NegotiatedNetSolver,
+ } from "./negotiated-net-solver"
++import {
++  type ReturnPathRules,
++  stitchReservedSites,
++} from "./stitch-return-paths"
+ import type { SimpleRouteJson, Trace } from "./types"
+ 
+ export interface NegotiatedRouteOptions {
+@@ -25,6 +29,12 @@ export interface NegotiatedRouteOptions {
+   nets?: NegotiatedNetOptions
+   /** Engines the matched stage may use; both by default. One alone is for measuring that engine. */
+   matchedEngines?: ("negotiated" | "pipeline")[]
++  /** Engine of the ordinary-net stage; one alone is for measuring that engine. By default the grid net
++   * solver, whose work is bounded by its pass limit, and the gridless capacity-mesh autorouter only as
++   * the last resort: where the grid solver cannot finish and no walled-in net is left to make room for.
++   * (Matched copper, long serpentines between two packages, leaves the mesh autorouter thousands of
++   * small obstacles to work around, so it is not the first choice.) */
++  ordinaryEngine?: "mesh" | "grid"
+ }
+ 
+ export interface NegotiatedRouteProblem {
+@@ -140,6 +150,8 @@ export class NegotiatedRouteSolver extends BasePipelineSolver<NegotiatedRoutePro
+         {
+           ...pipeline.inputProblem,
+           earlierTraces: pipeline.planeDropSolver?.traces ?? [],
++          reservedRoutes: pipeline.reservedRoutes,
++          warmLaneStates: pipeline.warmLaneStates,
+         },
+       ],
+     ),
+@@ -153,11 +165,25 @@ export class NegotiatedRouteSolver extends BasePipelineSolver<NegotiatedRoutePro
+             ...(pipeline.planeDropSolver?.traces ?? []),
+             ...(pipeline.matchedLaneSolver?.traces ?? []),
+           ],
++          meshLastResort: pipeline.meshLastResort,
+         },
+       ],
+     ),
+   ]
+ 
++  /** Paths kept clear for ordinary nets the matched copper walled in: a net with a pad on one of
++   * the two packages that the ordinary stage could not reach is routed on its own, around the plane
++   * vias only, and the matched stage runs again with that path as copper to avoid. The ordinary
++   * stage then routes the net into the room left; the reserved path itself is never drawn. */
++  reservedRoutes: Trace[] = []
++  private reservedNets = new Set<string>()
++  /** The matched stage's routes before a reservation: its repeat keeps every route the reserved
++   * paths do not cross. */
++  warmLaneStates?: NegotiatedLaneOptions["warmStates"]
++  /** Set once the grid net solver has failed with nothing left to reserve: the ordinary stage runs
++   * again on the mesh autorouter. */
++  meshLastResort = false
++
+   constructor(input: SimpleRouteJson, options: NegotiatedRouteOptions = {}) {
+     super({ input: structuredClone(input), options })
+     // a step of the pipeline is a step of its current stage: the stages bound their own work
+@@ -168,6 +194,62 @@ export class NegotiatedRouteSolver extends BasePipelineSolver<NegotiatedRoutePro
+     return [this.inputProblem.input, this.inputProblem.options]
+   }
+ 
++  override _step(): void {
++    const stage = this.ordinaryNetSolver
++    super._step()
++    if (!this.failed || !stage?.failed) return
++    const input = this.inputProblem.input
++    const packages = packageIds(input)
++    const walledIn = stage.stuck.filter(
++      (name) =>
++        !this.reservedNets.has(name) &&
++        input.connections
++          .find((c) => c.name === name)
++          ?.pointsToConnect.some((point) => {
++            const part = padUnder(input, point)?.componentId
++            return part !== undefined && packages.has(part)
++          }),
++    )
++    const alone = new NegotiatedNetSolver(input, {
++      ...this.inputProblem.options.nets,
++      onlyNets: walledIn,
++      preloadedTraces: [
++        ...(this.inputProblem.options.nets?.preloadedTraces ?? []),
++        ...(this.planeDropSolver?.traces ?? []),
++      ],
++    })
++    if (walledIn.length) alone.solve()
++    if (!walledIn.length || !alone.solved) {
++      if (this.meshLastResort || this.inputProblem.options.ordinaryEngine) return
++      this.meshLastResort = true
++      this.failed = false
++      this.error = null
++      this.activeSubSolver = null
++      this.ordinaryNetSolver = undefined
++      this.currentPipelineStageIndex = this.pipelineDef.findIndex(
++        (step) => step.solverName === "ordinaryNetSolver",
++      )
++      return
++    }
++    for (const name of walledIn) this.reservedNets.add(name)
++    this.reservedRoutes.push(
++      ...alone.traces.map((t, k) => ({
++        ...t,
++        pcb_trace_id: `reserved_route_${t.connection_name}_${k}`,
++      })),
++    )
++    // back to the matched stage, which now leaves those paths clear
++    this.warmLaneStates = this.matchedLaneSolver?.negotiated?.states
++    this.failed = false
++    this.error = null
++    this.activeSubSolver = null
++    this.matchedLaneSolver = undefined
++    this.ordinaryNetSolver = undefined
++    this.currentPipelineStageIndex = this.pipelineDef.findIndex(
++      (step) => step.solverName === "matchedLaneSolver",
++    )
++  }
++
+   get traces(): Trace[] {
+     return [
+       ...(this.planeDropSolver?.traces ?? []),
+@@ -184,7 +266,15 @@ export class NegotiatedRouteSolver extends BasePipelineSolver<NegotiatedRoutePro
+   }
+ }
+ 
+-type StageProblem = NegotiatedRouteProblem & { earlierTraces: Trace[] }
++type StageProblem = NegotiatedRouteProblem & {
++  earlierTraces: Trace[]
++  /** Copper the stage must avoid without drawing it (see `NegotiatedRouteSolver.reservedRoutes`). */
++  reservedRoutes?: Trace[]
++  /** The ordinary stage runs on the mesh autorouter (see `NegotiatedRouteSolver.meshLastResort`). */
++  meshLastResort?: boolean
++  /** Route states of the matched stage's earlier run (see `NegotiatedRouteSolver.warmLaneStates`). */
++  warmLaneStates?: NegotiatedLaneOptions["warmStates"]
++}
+ 
+ const planeNetNames = (problem: NegotiatedRouteProblem): Set<string> =>
+   new Set(Object.keys(problem.options.nets?.planeNets ?? {}))
+@@ -284,6 +374,8 @@ class MatchedLaneStage extends BaseSolver {
+   /** The bus-lanes model; made when its turn comes, since its time budget runs from then. */
+   pipeline: BusLanesPipelineSolver | null = null
+   private readonly pipelineInput: SimpleRouteJson | null = null
++  /** Reference vias placed beside the reserved escape sites (see the constructor). */
++  escapeStitches: Trace[] = []
+   /** Why the negotiated lanes cannot take this input, when they cannot. */
+   private readonly rejection: string | null = null
+ 
+@@ -295,9 +387,23 @@ class MatchedLaneStage extends BaseSolver {
+     )
+     if (!connections.length) return
+     const fixed = [...(problem.input.traces ?? []), ...problem.earlierTraces]
+-    const options = laneOptions(problem)
++    const options = { ...laneOptions(problem), warmStates: problem.warmLaneStates }
+     const laneInput = { ...problem.input, connections }
+     const engines = problem.options.matchedEngines ?? ["negotiated", "pipeline"]
++    // Where a later net may change layer at its package pad, its return path is kept as well: a via
++    // of the reference net beside the pad, placed now, before the matched copper takes the room. The
++    // matched copper goes around it and the later stage finds it within reach.
++    const escapes = reservedEscapes(problem, connections)
++    const returnPath = options.router?.returnPath as ReturnPathRules | undefined
++    this.escapeStitches = returnPath?.stitchingViaMm
++      ? (stitchReservedSites(
++          { ...problem.input, traces: [] },
++          [...fixed, ...escapes] as never,
++          escapes.map((e) => e.route[1] as never),
++          returnPath,
++        ) as Trace[])
++      : []
++    fixed.push(...this.escapeStitches)
+     if (engines.includes("pipeline"))
+       this.pipelineInput = { ...laneInput, traces: fixed }
+     const frame = negotiatedLaneFrame(laneInput, options)
+@@ -307,7 +413,11 @@ class MatchedLaneStage extends BaseSolver {
+       this.negotiated = new NegotiatedLaneSolver(
+         {
+           ...laneInput,
+-          traces: [...fixed, ...reservedEscapes(problem, connections)],
++          traces: [
++            ...fixed,
++            ...escapes,
++            ...(problem.reservedRoutes ?? []),
++          ],
+         },
+         options,
+       )
+@@ -345,7 +455,7 @@ class MatchedLaneStage extends BaseSolver {
+     this.activeSubSolver = engine
+     engine.step()
+     if (!engine.solved) return
+-    this.traces = engine.traces
++    this.traces = [...this.escapeStitches, ...engine.traces]
+     this.solved = true
+   }
+ 
+@@ -354,12 +464,16 @@ class MatchedLaneStage extends BaseSolver {
+   }
+ }
+ 
+-/** Everything the earlier stages did not route, around their copper: the gridless capacity-mesh
+- * autorouter first; the grid net solver only where the mesh router cannot finish. */
++/** Everything the earlier stages did not route, around their copper: the grid net solver, or (as the
++ * pipeline's last resort, or when asked for) the gridless capacity-mesh autorouter. */
+ class OrdinaryNetStage extends BaseSolver {
+   traces: Trace[] = []
+-  private mesh: MeshOrdinaryNetSolver
++  private mesh?: MeshOrdinaryNetSolver
+   private grid?: GridOrdinaryNetStage
++  /** The nets the grid net solver could not place, once it has failed. */
++  get stuck(): string[] {
++    return this.grid?.stuck ?? []
++  }
+   constructor(private readonly problem: StageProblem) {
+     super()
+     this.MAX_ITERATIONS = Number.MAX_SAFE_INTEGER
+@@ -368,15 +482,17 @@ class OrdinaryNetStage extends BaseSolver {
+     const names = problem.input.connections
+       .filter((c) => !matched.has(c.name) && !planes.has(c.name))
+       .map((c) => c.name)
+-    this.mesh = new MeshOrdinaryNetSolver(
+-      problem.input,
+-      names,
+-      problem.earlierTraces,
+-      problem.options.nets ?? {},
+-    )
++    if (problem.meshLastResort || problem.options.ordinaryEngine === "mesh")
++      this.mesh = new MeshOrdinaryNetSolver(
++        problem.input,
++        names,
++        problem.earlierTraces,
++        problem.options.nets ?? {},
++      )
++    else this.grid = new GridOrdinaryNetStage(problem)
+   }
+   override _step(): void {
+-    const engine = this.grid ?? this.mesh
++    const engine = (this.grid ?? this.mesh)!
+     this.activeSubSolver = engine
+     engine.step()
+     if (engine.solved) {
+@@ -385,10 +501,6 @@ class OrdinaryNetStage extends BaseSolver {
+       return
+     }
+     if (!engine.failed) return
+-    if (engine === this.mesh && !this.grid) {
+-      this.grid = new GridOrdinaryNetStage(this.problem)
+-      return
+-    }
+     this.error = engine.error
+     this.failed = true
+   }
+diff --git a/lib/stitch-return-paths.ts b/lib/stitch-return-paths.ts
+index f2d5258..f91cccd 100644
+--- a/lib/stitch-return-paths.ts
++++ b/lib/stitch-return-paths.ts
+@@ -31,6 +31,24 @@ export const stitchReturnPaths = (
+   input: SimpleRouteJson,
+   traces: Route[],
+   rules: ReturnPathRules,
++): Route[] => stitchLayerChanges(input, traces, rules)
++
++/** The same, ahead of the routing, for layer changes that are only reserved so far (`sites`: where a
++ * net still to be routed may change layer, e.g. at its package pad): a reference via is placed beside
++ * every such site that has none within reach, while the board is still open there. `traces` is the
++ * copper already on the board and the reserved sites themselves. */
++export const stitchReservedSites = (
++  input: SimpleRouteJson,
++  traces: Route[],
++  sites: { x: number; y: number; from_layer: string; to_layer: string }[],
++  rules: ReturnPathRules,
++): Route[] => stitchLayerChanges(input, traces, rules, sites)
++
++const stitchLayerChanges = (
++  input: SimpleRouteJson,
++  traces: Route[],
++  rules: ReturnPathRules,
++  sites?: { x: number; y: number; from_layer: string; to_layer: string }[],
+ ): Route[] => {
+   const viaD = input.minViaPadDiameter ?? 0.6
+   const hole = input.minViaHoleDiameter ?? 0.3
+@@ -59,7 +77,8 @@ export const stitchReturnPaths = (
+         : []
+     }),
+   )
+-  const fits = (p: Point) => {
++  /** copper gap a via at p would have to the nearest pad, trace or via; -Infinity where it cannot go */
++  const room = (p: Point): number => {
+     const r = viaD / 2
+     const b = input.bounds
+     if (
+@@ -68,26 +87,37 @@ export const stitchReturnPaths = (
+       p.y - r < b.minY ||
+       p.y + r > b.maxY
+     )
+-      return false
++      return -Infinity
++    let gap = Infinity
+     for (const o of input.obstacles) {
+       const dx = Math.max(Math.abs(p.x - o.center.x) - o.width / 2, 0)
+       const dy = Math.max(Math.abs(p.y - o.center.y) - o.height / 2, 0)
+-      if (Math.hypot(dx, dy) < r + clearance) return false
++      gap = Math.min(gap, Math.hypot(dx, dy) - r)
++      if (gap < clearance) return -Infinity
++    }
++    for (const w of wires) {
++      gap = Math.min(gap, segmentDistance(p, w.a, w.b) - r - w.half)
++      if (gap < clearance) return -Infinity
+     }
+-    for (const w of wires)
+-      if (segmentDistance(p, w.a, w.b) < r + w.half + clearance) return false
+     for (const v of vias) {
+       const d = Math.hypot(p.x - v.at.x, p.y - v.at.y)
+-      if (d < r + v.d / 2 + clearance || d < hole + holeGap) return false
++      if (d < hole + holeGap) return -Infinity
++      gap = Math.min(gap, d - r - v.d / 2)
++      if (gap < clearance) return -Infinity
+     }
+-    return true
++    return gap
+   }
++  const fits = (p: Point) => room(p) > -Infinity
+   const added: Route[] = []
+   let serial = 0
+-  for (const t of traces) {
+-    if (!t.connection_name || !matched.has(t.connection_name)) continue
+-    for (const via of t.route as any[]) {
+-      if (via.route_type !== "via") continue
++  // the layer changes to stitch: the given sites, or every via of the matched copper
++  const demands: any[][] = sites
++    ? [sites]
++    : traces
++        .filter((t) => t.connection_name && matched.has(t.connection_name))
++        .map((t) => (t.route as any[]).filter((p) => p.route_type === "via"))
++  for (const group of demands) {
++    for (const via of group) {
+       const from = rules.references[via.from_layer] ?? []
+       const to = rules.references[via.to_layer] ?? []
+       for (const net of from.filter((n) => to.includes(n))) {
+@@ -101,6 +131,8 @@ export const stitchReturnPaths = (
+         )
+           continue
+         let site: Point | undefined
++        let openest: Point | undefined
++        let mostOpen = -Infinity
+         const step = Math.max(clearance / 2, 0.02)
+         for (
+           let radius = viaD + clearance;
+@@ -113,14 +145,25 @@ export const stitchReturnPaths = (
+               x: via.x + radius * Math.cos(angle),
+               y: via.y + radius * Math.sin(angle),
+             }
+-            if (fits(p)) site = p
++            if (!sites) {
++              if (fits(p)) site = p
++              continue
++            }
++            // a reserved site is not yet a via: of the places within reach, the most open one, which
++            // leaves the nets still to be routed the most room around it
++            const open = room(p)
++            if (open > mostOpen) {
++              mostOpen = open
++              openest = p
++            }
+           }
++        site ??= openest
+         if (!site) continue
+         // a through via, top to bottom: it joins every plane of its net on the way
+         const layers = ["top", "bottom"]
+         const stitch: Route = {
+           type: "pcb_trace",
+-          pcb_trace_id: `stitch_${net}_${serial++}`,
++          pcb_trace_id: `stitch_${net}_${sites ? "reserved_" : ""}${serial++}`,
+           connection_name: net,
+           route: [
+             {
+-- 
+2.43.0
+

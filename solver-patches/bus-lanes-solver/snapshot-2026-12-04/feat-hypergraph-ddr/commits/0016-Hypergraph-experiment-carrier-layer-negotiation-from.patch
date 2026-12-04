@@ -1,0 +1,172 @@
+From bc5a56e3911ec0d0d90139433a34d2a0bc227d23 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 18:00:40 +0000
+Subject: [PATCH 16/17] Hypergraph experiment: carrier-layer negotiation from
+ the router's reported crossings
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ scripts/hypergraph/assign-carriers.ts | 150 ++++++++++++++++++++++++++
+ 1 file changed, 150 insertions(+)
+ create mode 100644 scripts/hypergraph/assign-carriers.ts
+
+diff --git a/scripts/hypergraph/assign-carriers.ts b/scripts/hypergraph/assign-carriers.ts
+new file mode 100644
+index 0000000..091d730
+--- /dev/null
++++ b/scripts/hypergraph/assign-carriers.ts
+@@ -0,0 +1,150 @@
++// Carrier-layer negotiation for DDR signals on the hypergraph router (local experiment).
++//
++// A DDR signal may carry two vias, so it runs on one carrier layer between its two escapes (or on
++// its pad layer with none). Which signals may share a carrier is a conflict problem: two signals
++// whose routes must cross cannot. The hypergraph path stage reports exactly which pairs cross on a
++// shared layer (getLayerBudgetCrossings); each reported pair becomes a weighted conflict, the
++// carriers are re-chosen to separate the heaviest conflicts, and only then is the board routed again.
++//
++// Usage: bun scripts/hypergraph/assign-carriers.ts <input.srj.json[.gz]> <out.srj.json> [rounds]
++import { writeFileSync } from "node:fs"
++import { AutoroutingPipelineSolver } from "/home/user/tscircuit/tscircuit-autorouter/lib/index"
++import { signalWidth } from "../../lib/repair-bus-dogbones"
++import { canEscapeOnSurface } from "../../lib/surface-escapes"
++import type { SimpleRouteJson } from "../../lib/types"
++import { readSample } from "../negotiated/read-sample"
++
++const [inputPath, outPath, roundsArg] = process.argv.slice(2)
++const input: SimpleRouteJson = readSample(inputPath)
++const rounds = +(roundsArg ?? 12)
++const started = performance.now()
++const say = (...a: unknown[]) =>
++  console.log(`[${Math.round((performance.now() - started) / 1000)}s]`, ...a)
++
++const physical = Array.from({ length: input.layerCount }, (_, i) =>
++  i === 0 ? "top" : i === input.layerCount - 1 ? "bottom" : `inner${i}`,
++)
++const padLayer = input.connections[0].pointsToConnect[0].layer
++const carriers = (input.allowedLayers ?? physical).filter((l) => l !== padLayer)
++const SURFACE = padLayer
++const names = input.connections.map((c) => c.name)
++const pairOf = new Map(
++  (input.differentialPairs ?? []).flatMap((p) =>
++    p.connectionNames.map((n) => [n, p.connectionNames] as const),
++  ),
++)
++/** a signal, or both members of a differential pair, which share a carrier */
++const unitOf = (name: string) => (pairOf.get(name) ?? [name]).join("+")
++const units = [...new Set(names.map(unitOf))]
++const membersOf = (unit: string) => unit.split("+")
++const surfaceCapable = new Set(
++  units.filter((unit) =>
++    membersOf(unit).every((name) => {
++      const c = input.connections.find((x) => x.name === name)!
++      return c.pointsToConnect.every((p) =>
++        canEscapeOnSurface(input, c, p, signalWidth(input, c)),
++      )
++    }),
++  ),
++)
++
++// conflicts between units: weight grows each time the router reports the pair crossing
++const conflicts = new Map<string, number>()
++const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
++const weight = (a: string, b: string) => conflicts.get(key(a, b)) ?? 0
++const carrierOf = new Map<string, string>()
++units.forEach((unit, i) => carrierOf.set(unit, carriers[i % carriers.length]))
++
++/** Each unit in turn takes the layer with the least conflict weight against the units on it. */
++const recolor = () => {
++  const load = (unit: string, layer: string) =>
++    units.reduce(
++      (sum, other) =>
++        other !== unit && carrierOf.get(other) === layer
++          ? sum + weight(unit, other)
++          : sum,
++      0,
++    )
++  const order = [...units].sort(
++    (a, b) =>
++      units.reduce((s, o) => s + weight(b, o), 0) -
++      units.reduce((s, o) => s + weight(a, o), 0),
++  )
++  let moved = 0
++  for (let pass = 0; pass < 4; pass++)
++    for (const unit of order) {
++      const options = [...carriers, ...(surfaceCapable.has(unit) ? [SURFACE] : [])]
++      const current = carrierOf.get(unit)!
++      const best = options.reduce((a, b) => (load(unit, b) < load(unit, a) ? b : a), current)
++      if (best !== current && load(unit, best) < load(unit, current)) {
++        carrierOf.set(unit, best)
++        moved++
++      }
++    }
++  return moved
++}
++
++const routeOnce = () => {
++  const srj = {
++    ...input,
++    allowedLayers: undefined,
++    buses: [],
++    differentialPairs: [],
++    connections: input.connections.map((c) => {
++      const carrier = carrierOf.get(unitOf(c.name))!
++      return {
++        ...c,
++        allowedLayers: carrier === SURFACE ? [padLayer] : [padLayer, carrier],
++        maxViaCount: carrier === SURFACE ? 0 : 2,
++      }
++    }),
++  }
++  const solver: any = new AutoroutingPipelineSolver(
++    srj as never,
++    process.env.MAX_NODE ? { maxNodeDimension: +process.env.MAX_NODE } : {},
++  )
++  let pathing: any
++  while (!solver.solved && !solver.failed) {
++    solver.step()
++    pathing = solver.portPointPathingSolver
++    if (pathing && (pathing.solved || pathing.failed)) break
++  }
++  if (!pathing?.solved) return { error: String(pathing?.error ?? solver.error) }
++  const tiny = pathing.tinyPipelineSolver.getSolvedTinySolver()
++  const nameOf = (routeId: number): string =>
++    tiny.problem.routeMetadata[routeId].simpleRouteConnection?.name ??
++    tiny.problem.routeMetadata[routeId].connectionId
++  const crossings: { a: string; b: string; layers: string[] }[] = tiny
++    .getLayerBudgetCrossings()
++    .map((x: { routeIds: [number, number]; sharedLayerMask: number }) => ({
++      a: unitOf(nameOf(x.routeIds[0])),
++      b: unitOf(nameOf(x.routeIds[1])),
++      layers: physical.filter((_, z) => x.sharedLayerMask & (1 << z)),
++    }))
++  return { crossings, srj }
++}
++
++let best: { crossings: number; srj: unknown } | undefined
++for (let round = 0; round < rounds; round++) {
++  const count: Record<string, number> = {}
++  for (const layer of carrierOf.values()) count[layer] = (count[layer] ?? 0) + 1
++  const result = routeOnce()
++  if ("error" in result) {
++    say(`round ${round}: carriers ${JSON.stringify(count)} -> path stage failed: ${result.error}`)
++    break
++  }
++  const pairs = new Set(result.crossings!.filter((x) => x.a !== x.b).map((x) => key(x.a, x.b)))
++  const onPadLayer = result.crossings!.filter((x) => x.layers.includes(padLayer)).length
++  say(`round ${round}: carriers ${JSON.stringify(count)} -> ${result.crossings!.length} crossings between ${pairs.size} pairs (${onPadLayer} touch the pad layer)`)
++  if (!best || result.crossings!.length < best.crossings)
++    best = { crossings: result.crossings!.length, srj: result.srj }
++  if (!result.crossings!.length) break
++  for (const pair of pairs) conflicts.set(pair, (conflicts.get(pair) ?? 0) + 1)
++  const moved = recolor()
++  if (!moved) {
++    say("no carrier change separates the remaining pairs")
++    break
++  }
++}
++if (best) writeFileSync(outPath, JSON.stringify(best.srj))
++say(`BEST ${best?.crossings} crossings; board with its carriers written to ${outPath}`)
+-- 
+2.43.0
+

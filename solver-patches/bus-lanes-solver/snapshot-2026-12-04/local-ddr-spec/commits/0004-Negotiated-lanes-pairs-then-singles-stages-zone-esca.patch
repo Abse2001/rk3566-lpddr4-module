@@ -1,0 +1,354 @@
+From 53498fee44f1caebd8c3a9dc0ac13624b287af01 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Wed, 25 Nov 2026 03:08:32 +0000
+Subject: [PATCH 04/27] Negotiated lanes: pairs-then-singles stages, zone
+ escape room, exact frozen copper
+
+- Default stages: all differential pairs, then every other net jointly.
+- Tuning zone keeps room past each package's nearest ball for a pair to
+  leave the ball field and gather.
+- Pairs never share a gather point; a clash slides sideways to a free slot.
+- A via centred in a pad it fits inside is not blocked by pad-layer copper
+  that already clears the pad.
+- Frozen copper is stamped from exact geometry instead of snapped points
+  plus a snap-error margin, which closed exact one-trace channels.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-lane-router.ts | 137 ++++++++++++++++++++++++++++++----
+ lib/negotiated-lane-solver.ts |  80 ++++++++++++--------
+ 2 files changed, 173 insertions(+), 44 deletions(-)
+
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index 51288ac..028dd45 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -274,6 +274,20 @@ export function routeNegotiatedLanes(
+     if (connPads.has(padKey(o.center)) && o.layers.includes("top"))
+       padStamps.set(padKey(o.center), st)
+   }
++  // A via on the centre of a ball pad it fits inside lies within the pad, so on the pad's own layer
++  // any copper that clears the pad clears the via too: there the pad's clearance is the via's, and
++  // copper on that layer passing the ball must not also block its via site. Value: the pad's layer.
++  const inPadSite = new Int8Array(NN).fill(-1)
++  if (cfg.allowViaInPad)
++    for (const o of srj.obstacles) {
++      if (!padStamps.has(padKey(o.center))) continue
++      if (Math.min(Math.abs(o.width), Math.abs(o.height)) < cfg.viaD - 1e-9)
++        continue
++      const ls = o.layers
++        .map((l: string) => LAYERS.indexOf(l))
++        .filter((l: number) => l >= 0)
++      if (ls.length === 1) inPadSite[nodeOf(o.center)] = ls[0]
++    }
+   // via-in-pad only: keep a via site under every bus ball free of other nets' copper on the far layer
+   if (cfg.allowViaInPad)
+     for (const c of origProblem.connections)
+@@ -397,6 +411,9 @@ export function routeNegotiatedLanes(
+   {
+     const pts: number[][] = [[], []],
+       vias: number[] = []
++    // exact frozen geometry: [ax, ay, bx, by, halfWidth] per layer, and [x, y, radius] for vias
++    const segs: number[][][] = [[], []],
++      viaGeo: number[][] = []
+     const blockRows = (l: number, x: number, y: number, r: number) => {
+       if (x < wx(zXL) - 0.3 || x > wx(zXR) + 0.3) return
+       for (
+@@ -417,6 +434,7 @@ export function routeNegotiatedLanes(
+         if (a.route_type === "via") {
+           if (inside(a.x, a.y)) {
+             vias.push(nodeOf(a))
++            viaGeo.push([a.x, a.y, (a.via_diameter ?? cfg.viaD) / 2])
+             for (let l = 0; l < 2; l++) blockRows(l, a.x, a.y, R_TV)
+           }
+           continue
+@@ -424,10 +442,15 @@ export function routeNegotiatedLanes(
+         const b = t.route[i + 1],
+           l = LAYERS.indexOf(a.layer)
+         if (l < 0) continue
++        const hw = (a.width ?? cfg.w) / 2
+         if (!b || b.route_type !== "wire" || b.layer !== a.layer) {
+-          if (inside(a.x, a.y)) pts[l].push(nodeOf(a))
++          if (inside(a.x, a.y)) {
++            pts[l].push(nodeOf(a))
++            segs[l].push([a.x, a.y, a.x, a.y, hw])
++          }
+           continue
+         }
++        segs[l].push([a.x, a.y, b.x, b.y, hw])
+         const n = Math.max(
+           1,
+           Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.02),
+@@ -550,7 +573,12 @@ export function routeNegotiatedLanes(
+           ownCopper.set(c.name, [...(ownCopper.get(c.name) ?? []), st])
+       }
+     const m = new Uint8Array(NN)
+-    const stampSet = (cells: number[], offs: number[], dst: Uint8Array) => {
++    const stampSet = (
++      cells: number[],
++      offs: number[],
++      dst: Uint8Array,
++      skip?: (c: number) => boolean,
++    ) => {
+       m.fill(0)
+       for (const c of new Set(cells)) {
+         const ci = c % NX,
+@@ -561,17 +589,63 @@ export function routeNegotiatedLanes(
+           if (i >= 0 && j >= 0 && i < NX && j < NY) m[j * NX + i] = 1
+         }
+       }
+-      for (let c = 0; c < NN; c++) if (m[c]) dst[c]++
++      for (let c = 0; c < NN; c++) if (m[c] && !skip?.(c)) dst[c]++
++    }
++    // Frozen copper is stamped from its exact geometry, as pads are: a cell is blocked when a trace
++    // (or via) centred on it would come closer than the clearance to the frozen copper. Snapping the
++    // copper to cells first and padding for the snap error closed every channel whose clearance is
++    // exact on the grid, such as one trace between two 0.65 mm-pitch plane vias.
++    const EPS = 0.006
++    const raster = (
++      shapes: number[][],
++      reach: (s: number[]) => number,
++      dst: Uint8Array,
++      skip?: (c: number) => boolean,
++    ) => {
++      m.fill(0)
++      for (const g of shapes) {
++        const seg = g.length === 5,
++          [ax, ay] = g,
++          bx = seg ? g[2] : ax,
++          by = seg ? g[3] : ay,
++          r = reach(g)
++        const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - X0) / P)),
++          i1 = Math.min(NX - 1, Math.ceil((Math.max(ax, bx) + r - X0) / P)),
++          j0 = Math.max(0, Math.floor((Math.min(ay, by) - r - Y0) / P)),
++          j1 = Math.min(NY - 1, Math.ceil((Math.max(ay, by) + r - Y0) / P))
++        const dx = bx - ax,
++          dy = by - ay,
++          L2 = dx * dx + dy * dy
++        for (let j = j0; j <= j1; j++)
++          for (let i = i0; i <= i1; i++) {
++            const x = wx(i),
++              y = wy(j)
++            const t = L2
++              ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2))
++              : 0
++            if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < r)
++              m[j * NX + i] = 1
++          }
++      }
++      for (let c = 0; c < NN; c++) if (m[c] && !skip?.(c)) dst[c]++
+     }
+-    const pad = P * 0.71
++    const trTr = (g: number[]) => g[4] + cfg.w / 2 + GAP + EPS,
++      viaTr = (g: number[]) => g[2] + cfg.w / 2 + GAP + EPS,
++      trVia = (g: number[]) => g[4] + cfg.viaD / 2 + GAP + EPS,
++      viaVia = (g: number[]) =>
++        Math.max(
++          g[2] + cfg.viaD / 2 + GAP,
++          // hole to hole: frozen holes are taken as this router's
++          cfg.viaHole + (srj.minViaHoleEdgeToViaHoleEdgeClearance ?? 0.24),
++        ) + EPS
+     for (let l = 0; l < 2; l++) {
+-      stampSet(pts[l], disk(0.225 + pad), staticT[l])
+-      stampSet(vias, disk(R_TV + pad), staticT[l])
+-      stampSet(pts[l], disk(0.225 + H + pad), staticF[l])
+-      stampSet(vias, disk(R_TV + H + pad), staticF[l])
++      raster(segs[l], trTr, staticT[l])
++      raster(viaGeo, viaTr, staticT[l])
++      raster(segs[l], (g) => trTr(g) + H, staticF[l])
++      raster(viaGeo, (g) => viaTr(g) + H, staticF[l])
++      raster(segs[l], trVia, staticV, (c) => inPadSite[c] === l)
+     }
+-    stampSet([...pts[0], ...pts[1]], disk(R_TV + pad), staticV)
+-    stampSet(vias, disk(R_VV + pad), staticV)
++    raster(viaGeo, viaVia, staticV)
+     if (preTraces.length) log(`preloaded ${preTraces.length} frozen traces`)
+   }
+ 
+@@ -672,6 +746,32 @@ export function routeNegotiatedLanes(
+       ? [{ t: [new Int32Array(0), res], v: new Int32Array(0) }]
+       : []
+   }
++  // Gather points already given to pairs. Two pairs must not share one: pairs leaving the same ball
++  // row through the far layer would otherwise both gather on the same spot past the ball field.
++  const claimedG: Pt[] = [],
++    gSlot = 2 * H + cfg.w + 3 * cfg.w // one pair width plus 3W to the next pair
++  const gClash = (g: Pt) =>
++    claimedG.some((q) => Math.hypot(q.x - g.x, q.y - g.y) < gSlot - 1e-9)
++  const gOnPad = (g: Pt) =>
++    allPads.some(
++      (o: any) =>
++        Math.hypot(o.center.x - g.x, o.center.y - g.y) <
++        o.width / 2 + C_TP + H,
++    )
++  /** Slide a gather point sideways (across its leaving direction) to the nearest free slot. */
++  const freeG = (g: Pt, dir: Pt): Pt => {
++    if (!gClash(g)) return g
++    const side = { x: -dir.y, y: dir.x }
++    for (let k = 1; k <= 12; k++)
++      for (const sg of [1, -1]) {
++        const q = {
++          x: g.x + side.x * sg * k * gSlot,
++          y: g.y + side.y * sg * k * gSlot,
++        }
++        if (!gClash(q) && !gOnPad(q)) return q
++      }
++    return g
++  }
+   for (const pr of srj.differentialPairs ?? []) {
+     const conns = pr.connectionNames.map((n: string) =>
+       srj.connections.find((c: any) => c.name === n),
+@@ -773,11 +873,18 @@ export function routeNegotiatedLanes(
+     for (const c0 of cands[0])
+       for (const c1 of cands[1]) {
+         const twisted = c0.left >= 0 && c1.left >= 0 && c0.left !== c1.left
+-        const score = c0.score + c1.score - (twisted ? cfg.pairTwistCost : 0)
++        const clashes = (gClash(c0.g) ? 1 : 0) + (gClash(c1.g) ? 1 : 0)
++        const score =
++          c0.score +
++          c1.score -
++          (twisted ? cfg.pairTwistCost : 0) -
++          clashes * cfg.pairTwistCost
+         if (!pick || score > pick.score) pick = { c: [c0, c1], score }
+       }
+     for (const c of pick!.c) {
+-      G.push({ x: wx(gx(c.g.x)), y: wy(gy(c.g.y)) })
++      const g = freeG(c.g, c.d)
++      claimedG.push(g)
++      G.push({ x: wx(gx(g.x)), y: wy(gy(g.y)) })
+       d.push(c.d)
+     }
+     // An unavoidable twist is undone at a ball end (it has via sites), never in front of fanout exits,
+@@ -954,7 +1061,11 @@ export function routeNegotiatedLanes(
+       union(collect(tr[l], fat ? D.fatF : D.thinF), collect(vias, D.viaF)),
+     )
+     const v = union(
+-      collect([...tr[0], ...tr[1]], fat ? D.fatV : D.trV),
++      ...[0, 1].map((l) =>
++        collect(tr[l], fat ? D.fatV : D.trV).filter(
++          (c) => inPadSite[c] !== l,
++        ),
++      ),
+       collect(vias, D.viaV),
+     )
+     n.stamp = { t, f, v }
+diff --git a/lib/negotiated-lane-solver.ts b/lib/negotiated-lane-solver.ts
+index e46cb55..33dde74 100644
+--- a/lib/negotiated-lane-solver.ts
++++ b/lib/negotiated-lane-solver.ts
+@@ -43,8 +43,8 @@ type Point = { x: number; y: number }
+  * holds its meander, a differential pair is one coupled centreline on one layer,
+  * and the search never returns a path longer than its bus window.
+  *
+- * Stages run in priority order and freeze their copper: pairs before singles,
+- * tight buses before loose ones. Vias are priced per stage, so the timing
++ * By default the pairs route first and freeze their copper, then every other
++ * net is negotiated jointly; explicit stages can impose a finer priority order. Vias are priced per stage, so the timing
+  * critical nets keep them to a minimum and the later stages absorb the rest. A
+  * net that a stage cannot place is promoted into the previous stage.
+  *
+@@ -98,6 +98,38 @@ export class NegotiatedLaneSolver extends BaseSolver {
+     if (gapEnd - gapStart < 3)
+       throw Error("Negotiated lanes need a clear band between the packages")
+     const gap = gapEnd - gapStart
++    // Each end of the tuning zone keeps room past the package's nearest ball for a pair to leave
++    // the ball field and gather: the ball, its clearance, a pair width, the gather run and the lead
++    // into the zone. A fixed share of the gap is less than that between small, close packages.
++    const ro = (options.router ?? {}) as {
++      w?: number
++      pairGap?: number
++      pairLead?: number
++    }
++    const balls = this.working.obstacles.filter(
++      (o) => !(o as { isCopperPour?: boolean }).isCopperPour,
++    )
++    const mid = (gapStart + gapEnd) / 2
++    const rim = (o: (typeof balls)[number], side: 1 | -1) =>
++      o.center.x + (side * Math.abs(o.width)) / 2
++    const padStart = Math.max(
++      gapStart,
++      ...balls.filter((o) => o.center.x < mid).map((o) => rim(o, 1)),
++    )
++    const padEnd = Math.min(
++      gapEnd,
++      ...balls.filter((o) => o.center.x >= mid).map((o) => rim(o, -1)),
++    )
++    const escape =
++      (input.minTraceToPadEdgeClearance ?? 0.12) +
++      2 * (ro.w ?? input.minTraceWidth) +
++      (ro.pairGap ?? 0.18) +
++      0.7 +
++      (ro.pairLead ?? 0.3)
++    const zoneStart = Math.max(gapStart + 0.3 * gap, padStart + escape),
++      zoneEnd = Math.min(gapEnd - 0.2 * gap, padEnd - escape)
++    if (zoneEnd - zoneStart < 1.5)
++      throw Error("Negotiated lanes need a clear band between the packages")
+     const margin = options.margin ?? 9
+     const pick = (o: unknown) =>
+       this.transposed && o ? transposeBox(o as Box) : (o as Box | undefined)
+@@ -108,7 +140,7 @@ export class NegotiatedLaneSolver extends BaseSolver {
+         minY: Math.min(...points.map((p) => p.y)) - margin,
+         maxY: Math.max(...points.map((p) => p.y)) + margin,
+       },
+-      zone: options.zone ?? [gapStart + 0.3 * gap, gapEnd - 0.2 * gap],
++      zone: options.zone ?? [zoneStart, zoneEnd],
+       w: Math.max(
+         input.minTraceWidth,
+         ...input.connections.map((c) => c.nominalTraceWidth ?? c.width ?? 0),
+@@ -249,38 +281,24 @@ export class NegotiatedLaneSolver extends BaseSolver {
+   }
+ }
+ 
+-/** Pairs before singles, tight buses before loose ones, un-bussed nets last. */
++/** All differential pairs first, then every other net in one joint negotiation.
++ *
++ * Pairs are the least flexible copper (two coupled members, equal vias, a common
++ * gather point at each end), so they claim their corridors while the board is
++ * empty. Single-ended nets are then negotiated together: freezing a tight class
++ * before a looser one lets the first class wall the second in around the ball
++ * fields (address/command wrapped round the memory before the data bytes could
++ * leave), whereas a joint negotiation lets slack-rich nets give way. Bus windows
++ * and via prices per bus still rank the singles inside that negotiation. */
+ function defaultStages(input: SimpleRouteJson): NegotiatedLaneStage[] {
+-  const buses = [...(input.buses ?? [])].sort(
+-    (a, b) => (a.maxLengthSkew ?? Infinity) - (b.maxLengthSkew ?? Infinity),
+-  )
+   const paired = new Set(
+     (input.differentialPairs ?? []).flatMap((p) => p.connectionNames),
+   )
+-  const ranks: string[][] = []
+-  let last: number | undefined
+-  for (const bus of buses) {
+-    const skew = bus.maxLengthSkew ?? Infinity
+-    if (skew !== last) ranks.push([])
+-    ranks.at(-1)!.push(...bus.connectionNames)
+-    last = skew
+-  }
+-  const known = new Set(input.connections.map((c) => c.name))
+-  const bussed = new Set(ranks.flat())
+-  const loose = input.connections
+-    .map((c) => c.name)
+-    .filter((n) => !bussed.has(n))
+-  const stages = ranks.flatMap((names) => {
+-    const present = names.filter((n) => known.has(n))
+-    return [
+-      { connectionNames: present.filter((n) => paired.has(n)) },
+-      { connectionNames: present.filter((n) => !paired.has(n)) },
+-    ]
+-  })
+-  // Nets without a timing class take no part in the matching, but their balls sit among the
+-  // others: placed last they are walled in, so they go just before the largest, loosest group.
+-  stages.splice(Math.max(0, stages.length - 1), 0, { connectionNames: loose })
+-  return stages.filter((stage) => stage.connectionNames.length)
++  const names = input.connections.map((c) => c.name)
++  return [
++    { connectionNames: names.filter((n) => paired.has(n)) },
++    { connectionNames: names.filter((n) => !paired.has(n)) },
++  ].filter((stage) => stage.connectionNames.length)
+ }
+ 
+ type Box = { minX: number; maxX: number; minY: number; maxY: number }
+-- 
+2.43.0
+

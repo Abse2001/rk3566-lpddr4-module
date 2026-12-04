@@ -1,0 +1,95 @@
+From d6895e376ebd96d53ddc9ae06e116ed8673cebc4 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 20:31:42 +0000
+Subject: [PATCH 21/27] Benchmark --skip; matched stage reports why the
+ negotiated lanes cannot take an input
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-solver.ts  | 20 ++++++++++++++------
+ scripts/negotiated/benchmark.ts |  5 +++--
+ 2 files changed, 17 insertions(+), 8 deletions(-)
+
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index a6bf015..5c9385c 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -283,6 +283,8 @@ class MatchedLaneStage extends BaseSolver {
+   /** The bus-lanes model; made when its turn comes, since its time budget runs from then. */
+   pipeline: BusLanesPipelineSolver | null = null
+   private readonly pipelineInput: SimpleRouteJson | null = null
++  /** Why the negotiated lanes cannot take this input, when they cannot. */
++  private readonly rejection: string | null = null
+ 
+   constructor(problem: StageProblem) {
+     super()
+@@ -297,10 +299,10 @@ class MatchedLaneStage extends BaseSolver {
+     const engines = problem.options.matchedEngines ?? ["negotiated", "pipeline"]
+     if (engines.includes("pipeline"))
+       this.pipelineInput = { ...laneInput, traces: fixed }
+-    if (
+-      engines.includes("negotiated") &&
+-      !("rejection" in negotiatedLaneFrame(laneInput, options))
+-    )
++    const frame = negotiatedLaneFrame(laneInput, options)
++    if (engines.includes("negotiated") && "rejection" in frame)
++      this.rejection = frame.rejection
++    if (engines.includes("negotiated") && !("rejection" in frame))
+       this.negotiated = new NegotiatedLaneSolver(
+         {
+           ...laneInput,
+@@ -322,12 +324,18 @@ class MatchedLaneStage extends BaseSolver {
+ 
+   override _step(): void {
+     if (!this.pipelineInput && !this.negotiated) {
+-      this.solved = true
++      if (this.rejection) {
++        this.error = this.rejection
++        this.failed = true
++      } else this.solved = true
+       return
+     }
+     const engine = this.nextEngine()
+     if (!engine) {
+-      this.error = [this.negotiated?.error, this.pipeline?.error]
++      this.error = [
++        this.negotiated?.error ?? this.rejection,
++        this.pipeline?.error,
++      ]
+         .filter(Boolean)
+         .join("; ")
+       this.failed = true
+diff --git a/scripts/negotiated/benchmark.ts b/scripts/negotiated/benchmark.ts
+index 9885249..a1a7a6e 100644
+--- a/scripts/negotiated/benchmark.ts
++++ b/scripts/negotiated/benchmark.ts
+@@ -7,7 +7,7 @@
+ // A sample is solved only if it passes in every one of --orders routing orders. --engine negotiated|pipeline
+ // limits the matched stage to one engine; --baseline runs the bus-lanes pipeline alone instead.
+ // Usage: bun scripts/negotiated/benchmark.ts [--timeout-seconds 1800] [--jobs 3] [--only substring] [--limit N]
+-//        [--orders 1] [--engine name] [--baseline] [--sample path]... [--output results.json]
++//        [--skip substring]... [--orders 1] [--engine name] [--baseline] [--sample path]... [--output results.json]
+ import { spawn } from "node:child_process"
+ import {
+   existsSync,
+@@ -31,6 +31,7 @@ const flags = (name: string): string[] =>
+ const timeoutSeconds = +flag("timeout-seconds", "1800")
+ const jobs = +flag("jobs", "3")
+ const only = flag("only", "")
++const skip = flags("skip")
+ const limit = +flag("limit", "0")
+ const output = flag("output", "results/negotiated/results.json")
+ const orders = +flag("orders", "1")
+@@ -99,7 +100,7 @@ for (const path of flags("sample")) {
+ }
+ type Run = Sample & { order: number }
+ const selected: Run[] = samples
+-  .filter((s) => s.name.includes(only))
++  .filter((s) => s.name.includes(only) && !skip.some((x) => s.name.includes(x)))
+   .slice(0, limit || undefined)
+   .flatMap((s) =>
+     Array.from({ length: orders }, (_, order) => ({ ...s, order })),
+-- 
+2.43.0
+

@@ -1,0 +1,168 @@
+From cf2bda4e043d2060f283a8abfd97636fc599df8e Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 20:31:09 +0000
+Subject: [PATCH 20/27] Benchmark: routing-order sweep, single-engine and
+ bus-lanes baseline modes
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ scripts/negotiated/benchmark.ts  | 45 +++++++++++++++++++++++++++-----
+ scripts/negotiated/run-sample.ts | 17 ++++++++----
+ 2 files changed, 50 insertions(+), 12 deletions(-)
+
+diff --git a/scripts/negotiated/benchmark.ts b/scripts/negotiated/benchmark.ts
+index e258f0c..9885249 100644
+--- a/scripts/negotiated/benchmark.ts
++++ b/scripts/negotiated/benchmark.ts
+@@ -4,8 +4,10 @@
+ //   - any extra sample files given with --sample.
+ // Each sample is solved in its own process with a time budget and validated independently of the solver
+ // (scripts/negotiated/run-sample.ts). A sample directory may hold an options.json next to its input.
++// A sample is solved only if it passes in every one of --orders routing orders. --engine negotiated|pipeline
++// limits the matched stage to one engine; --baseline runs the bus-lanes pipeline alone instead.
+ // Usage: bun scripts/negotiated/benchmark.ts [--timeout-seconds 1800] [--jobs 3] [--only substring] [--limit N]
+-//        [--sample path]... [--output results.json]
++//        [--orders 1] [--engine name] [--baseline] [--sample path]... [--output results.json]
+ import { spawn } from "node:child_process"
+ import {
+   existsSync,
+@@ -31,6 +33,9 @@ const jobs = +flag("jobs", "3")
+ const only = flag("only", "")
+ const limit = +flag("limit", "0")
+ const output = flag("output", "results/negotiated/results.json")
++const orders = +flag("orders", "1")
++const engine = flag("engine", "")
++const baseline = process.argv.includes("--baseline")
+ const workDir = dirname(output)
+ mkdirSync(join(workDir, "inputs"), { recursive: true })
+ 
+@@ -92,16 +97,20 @@ for (const path of flags("sample")) {
+     options: existsSync(options) ? options : undefined,
+   })
+ }
+-const selected = samples
++type Run = Sample & { order: number }
++const selected: Run[] = samples
+   .filter((s) => s.name.includes(only))
+   .slice(0, limit || undefined)
++  .flatMap((s) =>
++    Array.from({ length: orders }, (_, order) => ({ ...s, order })),
++  )
+ 
+ type Row = Record<string, unknown> & {
+   sample: string
+   pass: boolean
+   milliseconds: number
+ }
+-const runOne = (sample: Sample): Promise<Row> =>
++const runOne = (sample: Run): Promise<Row> =>
+   new Promise((resolve) => {
+     const started = performance.now()
+     const child = spawn(
+@@ -109,6 +118,12 @@ const runOne = (sample: Sample): Promise<Row> =>
+       ["scripts/negotiated/run-sample.ts", sample.path, sample.options ?? "-"],
+       {
+         stdio: ["ignore", "pipe", "pipe"],
++        env: {
++          ...process.env,
++          ORDER: String(sample.order),
++          ...(engine ? { ENGINE: engine } : {}),
++          ...(baseline ? { BASELINE: "1" } : {}),
++        },
+       },
+     )
+     let text = ""
+@@ -123,10 +138,16 @@ const runOne = (sample: Sample): Promise<Row> =>
+       clearTimeout(timer)
+       const line = text.split("\n").find((l) => l.startsWith("ROW "))
+       const milliseconds = Math.round(performance.now() - started)
+-      if (line) resolve({ ...JSON.parse(line.slice(4)), sample: sample.name })
++      if (line)
++        resolve({
++          ...JSON.parse(line.slice(4)),
++          sample: sample.name,
++          order: sample.order,
++        })
+       else
+         resolve({
+           sample: sample.name,
++          order: sample.order,
+           solved: false,
+           pass: false,
+           milliseconds,
+@@ -147,16 +168,26 @@ const worker = async (): Promise<void> => {
+     rows.push(row)
+     const verdict = row.pass ? "PASS" : row.solved ? "INVALID" : "FAIL"
+     console.log(
+-      `${String(rows.length).padStart(3)}/${selected.length} ${verdict.padEnd(7)} duration=${(row.milliseconds / 1000).toFixed(1).padStart(7)}s ${sample.name}${row.error ? `  (${String(row.error).slice(0, 110)})` : ""}`,
++      `${String(rows.length).padStart(3)}/${selected.length} ${verdict.padEnd(7)} duration=${(row.milliseconds / 1000).toFixed(1).padStart(7)}s ${sample.name}${orders > 1 ? ` order=${sample.order}` : ""}${row.error ? `  (${String(row.error).slice(0, 110)})` : ""}`,
+     )
+     writeFileSync(output, `${JSON.stringify(rows, null, 1)}\n`)
+   }
+ }
+ await Promise.all(Array.from({ length: jobs }, worker))
+-const sorted = [...rows].sort((a, b) => a.milliseconds - b.milliseconds)
++// a sample is solved when it passes in every routing order; its time is the slowest of them
++const bySample = new Map<string, Row[]>()
++for (const row of rows)
++  bySample.set(row.sample, [...(bySample.get(row.sample) ?? []), row])
++const verdicts = [...bySample.values()].map((runs) => ({
++  pass: runs.every((run) => run.pass),
++  passedOrders: runs.filter((run) => run.pass).length,
++  milliseconds: Math.max(...runs.map((run) => run.milliseconds)),
++}))
++const sorted = [...verdicts].sort((a, b) => a.milliseconds - b.milliseconds)
+ const at = (q: number) =>
+   (sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]
+     ?.milliseconds ?? 0) / 1000
++const passed = verdicts.filter((v) => v.pass).length
+ console.log(
+-  `\nsamples=${rows.length} pass=${rows.filter((r) => r.pass).length} solved=${rows.filter((r) => r.solved).length} success_rate=${((100 * rows.filter((r) => r.pass).length) / Math.max(1, rows.length)).toFixed(1)}% p50=${at(0.5).toFixed(1)}s p95=${at(0.95).toFixed(1)}s`,
++  `\nsamples=${verdicts.length} orders=${orders} pass=${passed} some_orders=${verdicts.filter((v) => !v.pass && v.passedOrders).length} success_rate=${((100 * passed) / Math.max(1, verdicts.length)).toFixed(1)}% p50=${at(0.5).toFixed(1)}s p95=${at(0.95).toFixed(1)}s`,
+ )
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+index be36f64..7e651f0 100644
+--- a/scripts/negotiated/run-sample.ts
++++ b/scripts/negotiated/run-sample.ts
+@@ -13,6 +13,13 @@ const options =
+   optionsPath && optionsPath !== "-"
+     ? JSON.parse(readFileSync(optionsPath, "utf8"))
+     : {}
++// ORDER=k: the k-th routing order of both negotiations (0 is the input order), to measure how much a
++// result depends on the order nets are routed in
++const routingOrder = Number(process.env.ORDER ?? 0)
++options.lanes = { ...options.lanes, firstSeed: routingOrder }
++options.nets = { ...options.nets, seed: routingOrder + 1 }
++// ENGINE: which engine the matched stage uses ("negotiated" or "pipeline"); both when unset
++if (process.env.ENGINE) options.matchedEngines = [process.env.ENGINE]
+ // NEG_LOG=1: the ordinary-net router's own log on stderr as it runs
+ if (process.env.NEG_LOG)
+   options.nets = {
+@@ -21,6 +28,7 @@ if (process.env.NEG_LOG)
+   }
+ const row: Record<string, unknown> = {
+   sample: samplePath,
++  order: routingOrder,
+   layers: input.layerCount,
+   connections: input.connections.length,
+   buses: input.buses?.length ?? 0,
+@@ -28,11 +36,10 @@ const row: Record<string, unknown> = {
+ }
+ const started = performance.now()
+ try {
+-  // ENGINE=pipeline: the bus-lanes pipeline alone on the same sample, as the baseline of a comparison
+-  const solver =
+-    process.env.ENGINE === "pipeline"
+-      ? new BusLanesPipelineSolver(input)
+-      : new NegotiatedRouteSolver(input, options)
++  // BASELINE=1: the bus-lanes pipeline alone on the same sample, as the baseline of a comparison
++  const solver = process.env.BASELINE
++    ? new BusLanesPipelineSolver(input)
++    : new NegotiatedRouteSolver(input, options)
+   // one line per pipeline step on stderr: the stage, and the newest line of that stage's log
+   let lastLine = ""
+   while (!solver.solved && !solver.failed) {
+-- 
+2.43.0
+

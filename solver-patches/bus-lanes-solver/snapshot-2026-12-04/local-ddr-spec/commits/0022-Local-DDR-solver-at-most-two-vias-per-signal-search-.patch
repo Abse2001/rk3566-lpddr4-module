@@ -1,0 +1,631 @@
+From 8c697df63346346b43e67eaafe38af631ae1e573 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 15:17:54 +0000
+Subject: [PATCH 22/27] Local DDR solver: at most two vias per signal (search
+ states per via), equal vias on pair members, spacing classes outside
+ breakouts, gridless return-path stitching vias, ordinary nets on the
+ capacity-mesh autorouter with the grid as fallback
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/mesh-ordinary-nets.ts      | 150 +++++++++++++++++++++++++++++++
+ lib/negotiated-lane-router.ts  | 156 +++++++++++++++++++++++++++------
+ lib/negotiated-route-solver.ts |  45 +++++++++-
+ lib/stitch-return-paths.ts     | 141 +++++++++++++++++++++++++++++
+ 4 files changed, 461 insertions(+), 31 deletions(-)
+ create mode 100644 lib/mesh-ordinary-nets.ts
+ create mode 100644 lib/stitch-return-paths.ts
+
+diff --git a/lib/mesh-ordinary-nets.ts b/lib/mesh-ordinary-nets.ts
+new file mode 100644
+index 0000000..b1b87ac
+--- /dev/null
++++ b/lib/mesh-ordinary-nets.ts
+@@ -0,0 +1,150 @@
++import { AutoroutingPipelineSolver } from "@tscircuit/capacity-autorouter"
++import { BaseSolver } from "@tscircuit/solver-utils"
++import type { SimpleRouteJson, Trace } from "./types"
++
++type Obstacle = SimpleRouteJson["obstacles"][number]
++
++/** IPC-2221 external-layer width (mm, 35 um copper, 10 C rise) for a current. */
++const widthForAmps = (amps: number): number => {
++  const areaMil2 = (amps / (0.048 * 10 ** 0.44)) ** (1 / 0.725)
++  return (areaMil2 / 1.378) * 0.0254
++}
++
++export interface MeshOrdinaryNetOptions {
++  /** design current per connection name, A */
++  currents?: Record<string, number>
++  supplyWidth?: number
++  highCurrentWidth?: number
++  highCurrentAmps?: number
++}
++
++/** Fixed copper as the autorouter's obstacles: each straight wire as one rectangle along it (diagonal
++ * ones as a chain of squares, since obstacle rotation is metadata only), each via as a square on every
++ * layer. They keep their net, so a connection of the same net may join them. */
++export const copperObstacles = (
++  traces: Trace[],
++  layers: string[],
++  viaDiameter: number,
++): Obstacle[] => {
++  const out: Obstacle[] = []
++  for (const t of traces) {
++    const net = t.connection_name ? [t.connection_name] : []
++    for (let i = 0; i < t.route.length; i++) {
++      const p = t.route[i] as any
++      if (p.route_type === "via") {
++        const d = p.via_diameter ?? viaDiameter
++        out.push({
++          type: "rect",
++          layers,
++          center: { x: p.x, y: p.y },
++          width: d,
++          height: d,
++          connectedTo: net,
++        })
++        continue
++      }
++      const q = t.route[i + 1] as any
++      if (!q || q.route_type !== "wire" || q.layer !== p.layer) continue
++      const w = p.width
++      const dx = q.x - p.x
++      const dy = q.y - p.y
++      const length = Math.hypot(dx, dy)
++      if (Math.abs(dx) < 1e-9 || Math.abs(dy) < 1e-9) {
++        out.push({
++          type: "rect",
++          layers: [p.layer],
++          center: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 },
++          width: Math.abs(dx) + w,
++          height: Math.abs(dy) + w,
++          connectedTo: net,
++        })
++        continue
++      }
++      // squares one width apart: the copper clearance around them covers the corners between
++      const n = Math.max(1, Math.ceil(length / w))
++      for (let k = 0; k <= n; k++)
++        out.push({
++          type: "rect",
++          layers: [p.layer],
++          center: { x: p.x + (dx * k) / n, y: p.y + (dy * k) / n },
++          width: w,
++          height: w,
++          connectedTo: net,
++        })
++    }
++  }
++  return out
++}
++
++/** Routes ordinary nets (supply rails, decoupling capacitors, slow signals) with the capacity-mesh
++ * autorouter, gridless, around fixed copper. A net's width follows its design current as in the grid
++ * net router: signal, supply or high-current class, narrower only where its class does not fit. */
++export class MeshOrdinaryNetSolver extends BaseSolver {
++  traces: Trace[] = []
++  private readonly router?: AutoroutingPipelineSolver
++  private readonly names: Set<string>
++
++  constructor(
++    input: SimpleRouteJson,
++    connectionNames: string[],
++    fixed: Trace[],
++    options: MeshOrdinaryNetOptions = {},
++  ) {
++    super()
++    this.MAX_ITERATIONS = 1e7
++    this.names = new Set(connectionNames)
++    if (!connectionNames.length) return
++    const layers = Array.from({ length: input.layerCount }, (_, i) =>
++      i === 0 ? "top" : i === input.layerCount - 1 ? "bottom" : `inner${i}`,
++    )
++    const W0 = input.minTraceWidth
++    const W1 = Math.max(W0, options.supplyWidth ?? 0.3)
++    const W2 = Math.max(W1, options.highCurrentWidth ?? 0.8)
++    const widthOf = (name: string) => {
++      const amps = options.currents?.[name] ?? 0
++      if (amps <= 0) return W0
++      return amps >= (options.highCurrentAmps ?? 1) || widthForAmps(amps) > W1
++        ? W2
++        : W1
++    }
++    const srj = {
++      ...input,
++      traces: undefined,
++      obstacles: [
++        ...input.obstacles,
++        ...copperObstacles(
++          [...(input.traces ?? []), ...fixed],
++          layers,
++          input.minViaPadDiameter ?? 0.3,
++        ),
++      ],
++      connections: input.connections
++        .filter((c) => this.names.has(c.name))
++        .map((c) => ({ ...c, nominalTraceWidth: widthOf(c.name) })),
++      buses: undefined,
++      differentialPairs: undefined,
++    }
++    this.router = new AutoroutingPipelineSolver(srj as never)
++  }
++
++  override _step(): void {
++    if (!this.router) {
++      this.solved = true
++      return
++    }
++    this.router.step()
++    if (this.router.failed) {
++      this.error = `mesh autorouter: ${this.router.error}`
++      this.failed = true
++      return
++    }
++    if (!this.router.solved) return
++    const out = this.router.getOutputSimpleRouteJson()
++    this.traces = ((out.traces ?? []) as any[]).map((t) => ({
++      ...t,
++      type: "pcb_trace",
++      connection_name: t.connection_name,
++    }))
++    this.solved = true
++  }
++}
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index 26d809d..f46a7bd 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -123,6 +123,12 @@ export function* negotiatedLanePasses(
+     crowdedViaInPadCost: 4,
+     congestionByBus: {} as Record<string, number>,
+     exactViasByBus: {} as Record<string, number>,
++    // The most vias one DDR signal may carry, from end to end: TI (AM335x, E2E guidance) allows two
++    // on each DDR3 signal and Rockchip (RK356x design guide) two layer changes.
++    maxViasPerSignal: 2,
++    // The processor vendor's spacing classes, centre to centre in trace widths, kept outside the
++    // package breakouts: { withinBus, pairToOthers }. Null keeps only the copper clearance.
++    ddrSpacing: null as { withinBus: number; pairToOthers: number } | null,
+     preloadedTraces: [] as any[],
+     phases: null as string[][] | null,
+     keepouts: [] as any[],
+@@ -1169,6 +1175,63 @@ export function* negotiatedLanePasses(
+         occLane[l][j] += s
+     }
+   }
++  // Breakout regions (each package carrying a routed signal, grown by its ball pitch, and every
++  // supplied fanout of one): there escapes run between balls at the copper clearance; outside them a
++  // DDR signal keeps its spacing class from the others.
++  let breakoutMask: Uint8Array | null = null
++  const breakouts = () => {
++    if (breakoutMask) return breakoutMask
++    const inBreakout = (breakoutMask = new Uint8Array(NN))
++    const names = new Set(
++      srj.connections.flatMap((c: any) => [c.name, c.source_trace_id].filter(Boolean)),
++    )
++    const boxes: { x0: number; x1: number; y0: number; y1: number }[] = []
++    const byComponent = new Map<string, any[]>()
++    for (const o of srj.obstacles ?? [])
++      if (o.componentId)
++        byComponent.set(o.componentId, [...(byComponent.get(o.componentId) ?? []), o])
++    for (const pads of byComponent.values()) {
++      if (!pads.some((o: any) => (o.connectedTo ?? []).some((id: string) => names.has(id)))) continue
++      let pitch = Infinity
++      for (const a of pads)
++        for (const b of pads) {
++          const d = Math.hypot(a.center.x - b.center.x, a.center.y - b.center.y)
++          if (d > 1e-6) pitch = Math.min(pitch, d)
++        }
++      const grow = Number.isFinite(pitch) ? pitch : 0
++      boxes.push({
++        x0: Math.min(...pads.map((o: any) => o.center.x - o.width / 2)) - grow,
++        x1: Math.max(...pads.map((o: any) => o.center.x + o.width / 2)) + grow,
++        y0: Math.min(...pads.map((o: any) => o.center.y - o.height / 2)) - grow,
++        y1: Math.max(...pads.map((o: any) => o.center.y + o.height / 2)) + grow,
++      })
++    }
++    for (const t of cfg.preloadedTraces ?? []) {
++      if (![t.connection_name, t.source_trace_id].some((id: string) => names.has(id))) continue
++      const grow = cfg.w + GAP
++      boxes.push({
++        x0: Math.min(...t.route.map((p: any) => p.x)) - grow,
++        x1: Math.max(...t.route.map((p: any) => p.x)) + grow,
++        y0: Math.min(...t.route.map((p: any) => p.y)) - grow,
++        y1: Math.max(...t.route.map((p: any) => p.y)) + grow,
++      })
++    }
++    for (let c = 0; c < NN; c++) {
++      const q = xy(c)
++      if (boxes.some((b) => q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1))
++        inBreakout[c] = 1
++    }
++    return inBreakout
++  }
++  // stamps of a signal outside the breakouts at its spacing class, centre to centre
++  const classStamp = (n: Net) => {
++    if (!cfg.ddrSpacing) return null
++    const factor =
++      n.kind === "single" ? cfg.ddrSpacing.withinBus : cfg.ddrSpacing.pairToOthers
++    const r = factor * cfg.w
++    if (r <= cfg.w + GAP + 1e-9) return null
++    return n.kind === "fat" ? disk(r + H + 1e-4) : disk(r + 1e-4)
++  }
+   function buildStamp(n: Net) {
+     const tr: number[][] = perLayer(() => []),
+       vias: number[] = [],
+@@ -1181,8 +1244,16 @@ export function* negotiatedLanePasses(
+       if (k && layerOf(path[k - 1]) !== l) vias.push(c)
+     }
+     const fat = n.kind === "fat"
++    const spaced = classStamp(n)
++    const inBreakout = spaced ? breakouts() : null
+     const t = perLayer((l) =>
+-      union(collect(tr[l], fat ? D.fatT : D.thinT), collect(vias, D.viaT)),
++      spaced
++        ? union(
++            collect(tr[l].filter((c) => inBreakout![c]), fat ? D.fatT : D.thinT),
++            collect(tr[l].filter((c) => !inBreakout![c]), spaced),
++            collect(vias, D.viaT),
++          )
++        : union(collect(tr[l], fat ? D.fatT : D.thinT), collect(vias, D.viaT)),
+     )
+     const f = perLayer((l) =>
+       union(collect(tr[l], fat ? D.fatF : D.thinF), collect(vias, D.viaF)),
+@@ -1203,12 +1274,14 @@ export function* negotiatedLanePasses(
+   }
+ 
+   // ---------- A* ----------
+-  const LEN = new Float32Array(Math.max(3, NL) * NN),
+-    Gs = new Float32Array(Math.max(3, NL) * NN),
+-    PAR = new Int32Array(Math.max(3, NL) * NN),
+-    SEEN = new Uint32Array(Math.max(3, NL) * NN),
+-    DONE = new Uint32Array(Math.max(3, NL) * NN),
+-    LANE = new Uint8Array(Math.max(3, NL) * NN)
++  // search states: a grid copy per layer and per number of vias taken so far
++  const VIA_STATES = cfg.maxViasPerSignal + 1
++  const LEN = new Float32Array(NL * VIA_STATES * NN),
++    Gs = new Float32Array(NL * VIA_STATES * NN),
++    PAR = new Int32Array(NL * VIA_STATES * NN),
++    SEEN = new Uint32Array(NL * VIA_STATES * NN),
++    DONE = new Uint32Array(NL * VIA_STATES * NN),
++    LANE = new Uint8Array(NL * VIA_STATES * NN)
+   let gen = 0
+   class Heap {
+     k: number[] = []
+@@ -1354,6 +1427,10 @@ export function* negotiatedLanePasses(
+     if (n.kind === "stub") {
+       const L = n.pair!.fat.fatLayer ?? 0
+       n.dst = (n.dst % NN) + L * NN
++      // Off its balls' layer a pair's stubs each take exactly one via, so both members carry two. On
++      // the balls' layer a stub may dip under a neighbouring ball within the signal's budget; a pair
++      // left with unequal or over-budget members is moved off that layer (see pairViaBalance).
++      n.exactVias = ((n.src / NN) | 0) === L ? undefined : 1
+       return routeCore(n, Infinity)
+     }
+     if (n.kind !== "fat") return routeCapped(n)
+@@ -1397,16 +1474,18 @@ export function* negotiatedLanePasses(
+       cong = n.cong ?? 1
+     const sStat = fat ? staticF : staticT,
+       sOcc = fat ? occF : occT
+-    // Exactly two layer changes (top -> bottom -> top): every net of a matched class then carries the
+-    // same via barrels, so the class is matched through the board as well as on the surface. The search
+-    // runs on three copies of the grid (before, between and after the two vias).
+-    const X =
+-      n.kind === "single" &&
+-      n.exactVias === 2 &&
+-      NL === 2 &&
+-      n.src < NN &&
+-      n.dst < NN
+-    const dstId = X ? 2 * NN + n.dst : n.dst
++    // The search runs on a copy of the grid per layer and per via taken, so a signal never takes more
++    // than its budget. A net with exactVias (a matched class carrying the same via barrels, or a
++    // pair stub matching its partner) must arrive having taken exactly that many.
++    const maxV = Math.min(
++      n.exactVias ?? cfg.maxViasPerSignal,
++      cfg.maxViasPerSignal,
++    )
++    const exactV = n.exactVias !== undefined ? maxV : -1
++    const flat = (id: number) => id % (NN * NL)
++    const arrived = (id: number) =>
++      flat(id) === n.dst &&
++      (exactV < 0 || ((id / (NN * NL)) | 0) === exactV)
+     const ti = (n.dst % NN) % NX,
+       tj = ((n.dst % NN) / NX) | 0
+     const oct2 = (id: number) => {
+@@ -1442,18 +1521,21 @@ export function* negotiatedLanePasses(
+         heap.push(g + hfun(to), to)
+       }
+     }
+-    let found = false
++    let found = false,
++      dstFound = -1
+     while (heap.size) {
+       const id = heap.pop()
+       if (DONE[id] === gen) continue
+       DONE[id] = gen
+       expansions++
+-      if (id === dstId) {
++      if (arrived(id)) {
+         found = true
++        dstFound = id
+         break
+       }
+       const st = (id / NN) | 0,
+-        l = X ? (st === 1 ? 1 : 0) : st,
++        l = st % NL,
++        v = (st / NL) | 0,
+         c = id - st * NN,
+         i = c % NX,
+         j = (c / NX) | 0,
+@@ -1508,18 +1590,16 @@ export function* negotiatedLanePasses(
+         !inZone(i) &&
+         i !== zXL &&
+         i !== zXR &&
+-        (!X || st < 2)
++        v < maxV
+       ) {
+         const vc =
+           g +
+           n.viaCost +
+           (crowdedV[c] ? cfg.crowdedViaInPadCost : 0) +
+           0.5 * cong * (histV[c] + presFac * occV[c])
+-        if (X) {
+-          if (!staticT[1 - l][c]) relax(c + (st + 1) * NN, vc, id, 0, 0)
+-        } else
+-          for (let l2 = 0; l2 < NL; l2++)
+-            if (l2 !== l && !staticT[l2][c]) relax(c + l2 * NN, vc, id, 0, 0)
++        for (let l2 = 0; l2 < NL; l2++)
++          if (l2 !== l && !staticT[l2][c])
++            relax(c + (l2 + NL * (v + 1)) * NN, vc, id, 0, 0)
+       }
+       if (!stub && i === zXL && !laneBlocked[l][j]) {
+         const end = j * NX + zXR
+@@ -1532,9 +1612,7 @@ export function* negotiatedLanePasses(
+     if (!found) return false
+     const path: number[] = []
+     let laneTo = -1
+-    const flat = (id: number) =>
+-      X ? (id % NN) + (((id / NN) | 0) === 1 ? NN : 0) : id
+-    for (let id = dstId; id !== -1; id = PAR[id]) {
++    for (let id = dstFound; id !== -1; id = PAR[id]) {
+       path.push(flat(id))
+       if (LANE[id] && laneTo < 0) laneTo = flat(id)
+     }
+@@ -2650,6 +2728,26 @@ export function* negotiatedLanePasses(
+           }
+         }
+       }
++      // A pair whose members carry unequal vias, or more than a signal may, moves off its balls'
++      // layer: there each member changes layer once at each end.
++      for (const pair of pairs) {
++        if (!pair.fat.active || pair.fat.exactVias === 2) continue
++        const viasOf = (st: Net) =>
++          (st.path ?? []).filter(
++            (id, k, a) => k > 0 && layerOf(id) !== layerOf(a[k - 1]),
++          ).length
++        const member = (m: 0 | 1) =>
++          pair.stubs
++            .filter((st) => st.member === m)
++            .reduce((sum, st) => sum + viasOf(st), 0)
++        const [a, b] = [member(0), member(1)]
++        if (a === b && a <= cfg.maxViasPerSignal) continue
++        pair.fat.exactVias = 2
++        total++
++        dirty.add(pair.fat)
++        for (const st of pair.stubs) dirty.add(st)
++        log(`  ${pair.fat.label}: member vias ${a}/${b} -> pair moves off the terminal layer (equal vias)`)
++      }
+       if (!cfg.incremental) dirty = null
+       // A net that stays in conflict while close to its length cap has no other way round: its
+       // neighbours have to make room, so it gains priority and takes its direct route through them.
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index 5c9385c..d7a6825 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -1,3 +1,4 @@
++import { MeshOrdinaryNetSolver } from "./mesh-ordinary-nets"
+ import {
+   BasePipelineSolver,
+   BaseSolver,
+@@ -353,8 +354,48 @@ class MatchedLaneStage extends BaseSolver {
+   }
+ }
+ 
+-/** The net solver on everything the earlier stages did not route, around their copper. */
+-class OrdinaryNetStage extends NegotiatedNetSolver {
++/** Everything the earlier stages did not route, around their copper: the gridless capacity-mesh
++ * autorouter first; the grid net solver only where the mesh router cannot finish. */
++class OrdinaryNetStage extends BaseSolver {
++  traces: Trace[] = []
++  private mesh: MeshOrdinaryNetSolver
++  private grid?: GridOrdinaryNetStage
++  constructor(private readonly problem: StageProblem) {
++    super()
++    this.MAX_ITERATIONS = Number.MAX_SAFE_INTEGER
++    const matched = laneConnectionNames(problem.input)
++    const planes = planeNetNames(problem)
++    const names = problem.input.connections
++      .filter((c) => !matched.has(c.name) && !planes.has(c.name))
++      .map((c) => c.name)
++    this.mesh = new MeshOrdinaryNetSolver(
++      problem.input,
++      names,
++      problem.earlierTraces,
++      problem.options.nets ?? {},
++    )
++  }
++  override _step(): void {
++    const engine = this.grid ?? this.mesh
++    this.activeSubSolver = engine
++    engine.step()
++    if (engine.solved) {
++      this.traces = engine.traces
++      this.solved = true
++      return
++    }
++    if (!engine.failed) return
++    if (engine === this.mesh && !this.grid) {
++      this.grid = new GridOrdinaryNetStage(this.problem)
++      return
++    }
++    this.error = engine.error
++    this.failed = true
++  }
++}
++
++/** The grid net solver on everything the earlier stages did not route, around their copper. */
++class GridOrdinaryNetStage extends NegotiatedNetSolver {
+   private readonly empty: boolean
+ 
+   constructor(problem: StageProblem) {
+diff --git a/lib/stitch-return-paths.ts b/lib/stitch-return-paths.ts
+new file mode 100644
+index 0000000..f2d5258
+--- /dev/null
++++ b/lib/stitch-return-paths.ts
+@@ -0,0 +1,141 @@
++import type { SimpleRouteJson } from "./types"
++
++type Point = { x: number; y: number }
++type Route = SimpleRouteJson["traces"] extends (infer T)[] | undefined
++  ? T
++  : never
++
++/** Return-path stitching at DDR layer changes (Rockchip RK356x design guide: a via of the shared
++ * reference net within 30 mil of every signal via; TI AM335x likewise wants the return path kept
++ * where signals hop layers). */
++export interface ReturnPathRules {
++  /** the plane nets each signal layer references */
++  references: Record<string, string[]>
++  /** distance from a signal via to a via of each reference net it keeps, mm */
++  stitchingViaMm: number
++}
++
++const segmentDistance = (p: Point, a: Point, b: Point) => {
++  const dx = b.x - a.x,
++    dy = b.y - a.y,
++    l2 = dx * dx + dy * dy
++  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0
++  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
++}
++
++/** Through vias of the kept reference nets, placed next to every matched DDR signal via that has none
++ * within reach. Each is put at the nearest site, on rings around the signal via, that clears every pad,
++ * trace and via on every layer at copper clearance. Gridless: candidates are tested against the exact
++ * geometry. Returns one trace per added via; a signal via with no room is left for the validator. */
++export const stitchReturnPaths = (
++  input: SimpleRouteJson,
++  traces: Route[],
++  rules: ReturnPathRules,
++): Route[] => {
++  const viaD = input.minViaPadDiameter ?? 0.6
++  const hole = input.minViaHoleDiameter ?? 0.3
++  const clearance =
++    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.1
++  const holeGap = input.minViaHoleEdgeToViaHoleEdgeClearance ?? clearance
++  const matched = new Set([
++    ...(input.buses ?? []).flatMap((b) => b.connectionNames),
++    ...(input.differentialPairs ?? []).flatMap((p) => p.connectionNames),
++  ])
++  const all = [...(input.traces ?? []), ...traces]
++  const vias: { at: Point; net?: string; d: number }[] = all.flatMap((t) =>
++    t.route
++      .filter((p: any) => p.route_type === "via")
++      .map((p: any) => ({
++        at: { x: p.x, y: p.y },
++        net: t.connection_name,
++        d: p.via_diameter ?? viaD,
++      })),
++  )
++  const wires: { a: Point; b: Point; half: number }[] = all.flatMap((t) =>
++    t.route.slice(1).flatMap((p: any, i: number) => {
++      const q: any = t.route[i]
++      return p.route_type === "wire" && q.route_type === "wire"
++        ? [{ a: q, b: p, half: p.width / 2 }]
++        : []
++    }),
++  )
++  const fits = (p: Point) => {
++    const r = viaD / 2
++    const b = input.bounds
++    if (
++      p.x - r < b.minX ||
++      p.x + r > b.maxX ||
++      p.y - r < b.minY ||
++      p.y + r > b.maxY
++    )
++      return false
++    for (const o of input.obstacles) {
++      const dx = Math.max(Math.abs(p.x - o.center.x) - o.width / 2, 0)
++      const dy = Math.max(Math.abs(p.y - o.center.y) - o.height / 2, 0)
++      if (Math.hypot(dx, dy) < r + clearance) return false
++    }
++    for (const w of wires)
++      if (segmentDistance(p, w.a, w.b) < r + w.half + clearance) return false
++    for (const v of vias) {
++      const d = Math.hypot(p.x - v.at.x, p.y - v.at.y)
++      if (d < r + v.d / 2 + clearance || d < hole + holeGap) return false
++    }
++    return true
++  }
++  const added: Route[] = []
++  let serial = 0
++  for (const t of traces) {
++    if (!t.connection_name || !matched.has(t.connection_name)) continue
++    for (const via of t.route as any[]) {
++      if (via.route_type !== "via") continue
++      const from = rules.references[via.from_layer] ?? []
++      const to = rules.references[via.to_layer] ?? []
++      for (const net of from.filter((n) => to.includes(n))) {
++        const reach = rules.stitchingViaMm
++        if (
++          vias.some(
++            (v) =>
++              v.net === net &&
++              Math.hypot(v.at.x - via.x, v.at.y - via.y) <= reach + 1e-6,
++          )
++        )
++          continue
++        let site: Point | undefined
++        const step = Math.max(clearance / 2, 0.02)
++        for (
++          let radius = viaD + clearance;
++          radius <= reach + 1e-9 && !site;
++          radius += step
++        )
++          for (let k = 0; k < 24 && !site; k++) {
++            const angle = (k * Math.PI) / 12
++            const p = {
++              x: via.x + radius * Math.cos(angle),
++              y: via.y + radius * Math.sin(angle),
++            }
++            if (fits(p)) site = p
++          }
++        if (!site) continue
++        // a through via, top to bottom: it joins every plane of its net on the way
++        const layers = ["top", "bottom"]
++        const stitch: Route = {
++          type: "pcb_trace",
++          pcb_trace_id: `stitch_${net}_${serial++}`,
++          connection_name: net,
++          route: [
++            {
++              route_type: "via",
++              x: site.x,
++              y: site.y,
++              from_layer: layers[0],
++              to_layer: layers[1],
++            } as any,
++          ],
++        } as Route
++        added.push(stitch)
++        vias.push({ at: site, net, d: viaD })
++      }
++    }
++  }
++  return added
++}
+-- 
+2.43.0
+

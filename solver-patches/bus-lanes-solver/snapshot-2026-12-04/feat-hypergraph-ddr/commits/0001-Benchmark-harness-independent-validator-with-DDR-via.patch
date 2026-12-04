@@ -1,0 +1,2664 @@
+From 0b18bf12f736c1ef983b80401ea7cca435a9a212 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 22:14:08 +0000
+Subject: [PATCH 01/17] Benchmark harness: independent validator with DDR via
+ practice, RK3566 and AM3354 DDR examples
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-checks.ts                | 302 ++++++++++++++++++
+ scripts/negotiated/benchmark.ts               | 219 +++++++++++++
+ scripts/negotiated/build-am3354-core.ts       | 215 +++++++++++++
+ scripts/negotiated/build-ddr-examples.ts      |  45 +++
+ scripts/negotiated/build-rk3566-core.ts       | 174 ++++++++++
+ scripts/negotiated/read-sample.ts             |  11 +
+ scripts/negotiated/run-sample.ts              |  56 ++++
+ scripts/negotiated/validate-routing.ts        | 136 ++++++++
+ tests/fixtures/am3354-core/input.srj.json.gz  | Bin 0 -> 10675 bytes
+ tests/fixtures/am3354-core/options.json       |  20 ++
+ tests/fixtures/am3354-core/provenance.json    |  23 ++
+ tests/fixtures/am3354-ddr/input.srj.json.gz   | Bin 0 -> 7844 bytes
+ tests/fixtures/am3354-ddr/options.json        |   5 +
+ tests/fixtures/am3354-ddr/provenance.json     |   9 +
+ .../am3354-ddr3-block/input.srj.json.gz       | Bin 0 -> 17404 bytes
+ tests/fixtures/rk3566-core/input.srj.json.gz  | Bin 0 -> 14255 bytes
+ tests/fixtures/rk3566-core/options.json       |  50 +++
+ tests/fixtures/rk3566-core/provenance.json    |  13 +
+ tests/fixtures/rk3566-ddr/input.srj.json.gz   | Bin 0 -> 10314 bytes
+ tests/fixtures/rk3566-ddr/options.json        |  20 ++
+ tests/fixtures/rk3566-ddr/provenance.json     |  10 +
+ 21 files changed, 1308 insertions(+)
+ create mode 100644 lib/negotiated-route-checks.ts
+ create mode 100644 scripts/negotiated/benchmark.ts
+ create mode 100644 scripts/negotiated/build-am3354-core.ts
+ create mode 100644 scripts/negotiated/build-ddr-examples.ts
+ create mode 100644 scripts/negotiated/build-rk3566-core.ts
+ create mode 100644 scripts/negotiated/read-sample.ts
+ create mode 100644 scripts/negotiated/run-sample.ts
+ create mode 100644 scripts/negotiated/validate-routing.ts
+ create mode 100644 tests/fixtures/am3354-core/input.srj.json.gz
+ create mode 100644 tests/fixtures/am3354-core/options.json
+ create mode 100644 tests/fixtures/am3354-core/provenance.json
+ create mode 100644 tests/fixtures/am3354-ddr/input.srj.json.gz
+ create mode 100644 tests/fixtures/am3354-ddr/options.json
+ create mode 100644 tests/fixtures/am3354-ddr/provenance.json
+ create mode 100644 tests/fixtures/am3354-ddr3-block/input.srj.json.gz
+ create mode 100644 tests/fixtures/rk3566-core/input.srj.json.gz
+ create mode 100644 tests/fixtures/rk3566-core/options.json
+ create mode 100644 tests/fixtures/rk3566-core/provenance.json
+ create mode 100644 tests/fixtures/rk3566-ddr/input.srj.json.gz
+ create mode 100644 tests/fixtures/rk3566-ddr/options.json
+ create mode 100644 tests/fixtures/rk3566-ddr/provenance.json
+
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+new file mode 100644
+index 0000000..bcc79db
+--- /dev/null
++++ b/lib/negotiated-route-checks.ts
+@@ -0,0 +1,302 @@
++import { validateRoutedCopperDrc } from "@tscircuit/fanout-solver"
++import { busLengthReports, pairLengthReports } from "./route-lengths"
++import type { SimpleRouteJson, Trace } from "./types"
++
++/** Measurement tolerance of the clearance check, mm (far below any fabrication tolerance): copper is
++ * drawn on a grid and bevelled, so distances are exact only to a few micrometres. */
++export const CLEARANCE_TOLERANCE = 0.005
++
++/** What a length is measured in. With per-layer delays it is delay-equivalent millimetres of an
++ * outer-layer trace, via barrels included; without, plain copper length. */
++export interface Stackup {
++  layerZ?: Record<string, number>
++  layerDelay?: Record<string, number>
++  viaDelayFactor?: number
++}
++
++export interface LengthRuleReport {
++  name: string
++  skewMm: number
++  ok: boolean
++}
++
++export interface CopperIssue {
++  code?: string
++  traceId?: string
++  otherTraceId?: string
++  connectionName?: string
++  message?: string
++}
++
++/** Delay-equivalent length of a trace on a stackup. */
++export const delayLength = (trace: Trace, stackup: Stackup): number => {
++  const slowest = Math.max(1, ...Object.values(stackup.layerDelay ?? {}))
++  let total = 0
++  trace.route.forEach((a, k) => {
++    if (a.route_type === "via") {
++      const z = stackup.layerZ
++      if (z)
++        total +=
++          Math.abs(z[a.from_layer] - z[a.to_layer]) *
++          (stackup.viaDelayFactor ?? 1.2) *
++          slowest
++      return
++    }
++    const b = trace.route[k + 1]
++    if (b && b.route_type === "wire" && b.layer === a.layer)
++      total +=
++        Math.hypot(b.x - a.x, b.y - a.y) * (stackup.layerDelay?.[a.layer] ?? 1)
++  })
++  return total
++}
++
++/** A supplied trace under the name of the requested connection one of whose terminals lies on it:
++ * a fanout is the net of the connection that ends on it, whatever name its capture gave it. */
++export const attributedTrace = (
++  input: SimpleRouteJson,
++  trace: Trace,
++): Trace => {
++  if (input.connections.some((c) => c.name === trace.connection_name))
++    return trace
++  const owner = input.connections.find((connection) =>
++    connection.pointsToConnect.some((point) =>
++      trace.route.some(
++        (r) =>
++          Math.hypot(r.x - point.x, r.y - point.y) < 1e-3 &&
++          (r.route_type === "via"
++            ? r.from_layer === point.layer || r.to_layer === point.layer
++            : r.layer === point.layer),
++      ),
++    ),
++  )
++  return owner ? { ...trace, connection_name: owner.name } : trace
++}
++
++/** Clearance violations of the copper in `drawn`, against each other, the pads and the supplied
++ * copper of `input`. Supplied copper is not judged against itself: it is the problem, not a result.
++ * A via in a pad is accepted wherever the input allows via-in-pad. */
++export const drawnCopperIssues = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++): CopperIssue[] => {
++  // an unnamed trace is a net of its own
++  const named = (trace: Trace) => ({
++    ...trace,
++    connection_name: trace.connection_name ?? trace.pcb_trace_id,
++  })
++  const supplied = (input.traces ?? []).map((trace) =>
++    named(attributedTrace(input, trace)),
++  )
++  // copper-to-copper spacing: one trace width, or the pad clearance where that is smaller
++  const clearance = Math.min(
++    input.minTraceToPadEdgeClearance ??
++      input.defaultObstacleMargin ??
++      input.minTraceWidth,
++    input.minTraceWidth,
++  )
++  // supplied copper may name nets the request does not list: they are known nets all the same
++  const requested = new Set(input.connections.map((c) => c.name))
++  const suppliedNets = [
++    ...new Set(supplied.map((t) => t.connection_name)),
++  ].filter((name) => !requested.has(name))
++  const report = validateRoutedCopperDrc({
++    inputSrj: {
++      ...input,
++      traces: supplied,
++      connections: [
++        ...input.connections,
++        ...suppliedNets.map((name) => ({ name, pointsToConnect: [] })),
++      ],
++    },
++    routedSrj: { ...input, traces: [...supplied, ...drawn.map(named)] },
++    clearance: clearance - CLEARANCE_TOLERANCE,
++    allowBlindAndBuriedVias: false,
++    // the fanout solver declares its own SimpleRouteJson; the repo passes its inputs the same way
++  } as never)
++  const ids = new Set(drawn.map((trace) => trace.pcb_trace_id))
++  return (report.issues as CopperIssue[]).filter(
++    (issue) =>
++      !(input.allowViaInPad === true && issue.code === "via-at-endpoint") &&
++      (ids.has(issue.traceId ?? "") || ids.has(issue.otherTraceId ?? "")),
++  )
++}
++
++/** Every bus and differential pair of `input` whose members are all in `drawn`, against its length
++ * rule. A bus that states no skew asks for no tuning. */
++export const lengthRuleReports = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++  stackup?: Stackup,
++): { buses: LengthRuleReport[]; pairs: LengthRuleReport[] } => {
++  const routed = new Set(drawn.map((trace) => trace.connection_name))
++  const complete = (names: string[]) => names.every((name) => routed.has(name))
++  const scoped = {
++    ...input,
++    buses: (input.buses ?? []).filter((bus) => complete(bus.connectionNames)),
++    differentialPairs: (input.differentialPairs ?? []).filter((pair) =>
++      complete(pair.connectionNames),
++    ),
++  }
++  if (!stackup?.layerDelay)
++    return {
++      buses: busLengthReports(scoped, drawn).map((bus) => ({
++        name: bus.busId,
++        skewMm: bus.skewMm ?? 0,
++        ok:
++          (bus.toleranceMm === null || bus.matched) &&
++          bus.withinLengthLimit &&
++          bus.aboveMinimumLength,
++      })),
++      pairs: pairLengthReports(scoped, drawn).map((pair, index) => ({
++        name: scoped.differentialPairs[index].connectionNames.join("+"),
++        skewMm: pair.skewMm ?? 0,
++        ok: pair.matched,
++      })),
++    }
++  const lengthOf = (name: string) =>
++    drawn
++      .filter((trace) => trace.connection_name === name)
++      .reduce((sum, trace) => sum + delayLength(trace, stackup), 0)
++  return {
++    buses: scoped.buses.map((bus) => {
++      const lengths = bus.connectionNames.map(lengthOf)
++      const skewMm = Math.max(...lengths) - Math.min(...lengths)
++      return {
++        name: bus.busId,
++        skewMm,
++        ok:
++          skewMm <= (bus.maxLengthSkew ?? Infinity) + 1e-6 &&
++          Math.max(...lengths) <= (bus.maxLength ?? Infinity) + 1e-6 &&
++          Math.min(...lengths) >= (bus.minLength ?? 0) - 1e-6,
++      }
++    }),
++    pairs: scoped.differentialPairs.map((pair) => {
++      const skewMm = Math.abs(
++        lengthOf(pair.connectionNames[0]) - lengthOf(pair.connectionNames[1]),
++      )
++      return {
++        name: pair.connectionNames.join("+"),
++        skewMm,
++        ok: skewMm <= pair.lengthTolerance + 1e-6,
++      }
++    }),
++  }
++}
++
++/** Common DDR layout practice for vias on matched signals (TI SPRABI1D, SPRAD06C, AM4372 tables):
++ * at most `maxViasPerNet` vias on a net, only at its ends (the escape from each package), the same
++ * count on every member of a bus, and the same count on both members of a differential pair. */
++export interface ViaPractice {
++  maxViasPerNet: number
++}
++export const DEFAULT_VIA_PRACTICE: ViaPractice = { maxViasPerNet: 2 }
++
++export interface ViaRuleReport {
++  /** a connection, a bus or a differential pair */
++  name: string
++  ok: boolean
++  /** what breaks the practice, when something does */
++  problem?: string
++}
++
++type Box = { minX: number; maxX: number; minY: number; maxY: number }
++
++/** Every matched connection, bus and differential pair of `input`, against the via practice.
++ * Vias in supplied copper (a fanout) are the net's escape; a via the router drew is at an end
++ * when it lies within the footprint of the package one of the net's terminals is on, grown by one
++ * escape (a via, its clearance and a trace). */
++export const viaRuleReports = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++  practice: ViaPractice = DEFAULT_VIA_PRACTICE,
++): ViaRuleReport[] => {
++  const clearance =
++    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0
++  const grow =
++    (input.minViaPadDiameter ?? 0) + 2 * clearance + input.minTraceWidth
++  const footprints = new Map<string, Box>()
++  for (const o of input.obstacles) {
++    if (!o.componentId) continue
++    const box = footprints.get(o.componentId) ?? {
++      minX: Infinity,
++      maxX: -Infinity,
++      minY: Infinity,
++      maxY: -Infinity,
++    }
++    box.minX = Math.min(box.minX, o.center.x - o.width / 2 - grow)
++    box.maxX = Math.max(box.maxX, o.center.x + o.width / 2 + grow)
++    box.minY = Math.min(box.minY, o.center.y - o.height / 2 - grow)
++    box.maxY = Math.max(box.maxY, o.center.y + o.height / 2 + grow)
++    footprints.set(o.componentId, box)
++  }
++  const packageOf = (p: { x: number; y: number; layer: string }) =>
++    input.obstacles.find(
++      (o) =>
++        o.componentId &&
++        o.layers.includes(p.layer) &&
++        Math.abs(o.center.x - p.x) <= o.width / 2 + 1e-6 &&
++        Math.abs(o.center.y - p.y) <= o.height / 2 + 1e-6,
++    )?.componentId
++  const supplied = (input.traces ?? []).map((t) => attributedTrace(input, t))
++  const matched = [
++    ...(input.buses ?? []).flatMap((b) => b.connectionNames),
++    ...(input.differentialPairs ?? []).flatMap((p) => p.connectionNames),
++  ]
++  const viaCount = new Map<string, number>()
++  const reports: ViaRuleReport[] = []
++  for (const name of new Set(matched)) {
++    const connection = input.connections.find((c) => c.name === name)
++    if (!connection) continue
++    const ends = connection.pointsToConnect
++      .map(packageOf)
++      .flatMap((id) => (id ? [footprints.get(id)!] : []))
++    const viasOf = (traces: Trace[]) => {
++      const seen = new Map<string, { x: number; y: number }>()
++      for (const t of traces)
++        for (const r of t.route)
++          if (r.route_type === "via")
++            seen.set(`${r.x.toFixed(4)},${r.y.toFixed(4)}`, r)
++      return [...seen.values()]
++    }
++    const own = (t: Trace) => t.connection_name === name
++    const drawnVias = viasOf(drawn.filter(own))
++    const fanoutVias = viasOf(supplied.filter(own))
++    const total = drawnVias.length + fanoutVias.length
++    viaCount.set(name, total)
++    const midRoute = drawnVias.filter(
++      (v) =>
++        !ends.some(
++          (b) =>
++            v.x >= b.minX && v.x <= b.maxX && v.y >= b.minY && v.y <= b.maxY,
++        ),
++    ).length
++    const problem =
++      total > practice.maxViasPerNet
++        ? `${total} vias (at most ${practice.maxViasPerNet})`
++        : midRoute
++          ? `${midRoute} via${midRoute > 1 ? "s" : ""} along the route, away from both packages`
++          : undefined
++    reports.push({ name, ok: !problem, problem })
++  }
++  const groups: [string, string[]][] = [
++    ...(input.buses ?? []).map(
++      (b) => [b.busId, b.connectionNames] as [string, string[]],
++    ),
++    ...(input.differentialPairs ?? []).map(
++      (p) =>
++        [p.connectionNames.join("+"), p.connectionNames] as [string, string[]],
++    ),
++  ]
++  for (const [name, members] of groups) {
++    const counts = [...new Set(members.map((m) => viaCount.get(m) ?? 0))]
++    reports.push({
++      name,
++      ok: counts.length <= 1,
++      problem:
++        counts.length > 1
++          ? `members carry different via counts (${counts.sort().join(", ")})`
++          : undefined,
++    })
++  }
++  return reports
++}
+diff --git a/scripts/negotiated/benchmark.ts b/scripts/negotiated/benchmark.ts
+new file mode 100644
+index 0000000..c4eefc6
+--- /dev/null
++++ b/scripts/negotiated/benchmark.ts
+@@ -0,0 +1,219 @@
++// Runs NegotiatedRouteSolver over the whole local dataset and prints one row per sample:
++//   - the 11 AM3352 benchmark placements (scripts/am3352-samples.ts),
++//   - every SimpleRouteJson under tests/fixtures and examples/data,
++//   - any extra sample files given with --sample.
++// Each sample is solved in its own process with a time budget and validated independently of the solver
++// (scripts/negotiated/run-sample.ts). A sample directory may hold an options.json next to its input.
++// Routes every sample with BusLanesPipelineSolver and validates it independently (connectivity, clearance,
++// bus and pair length rules, DDR via practice). Routed outputs are kept under <output dir>/routed/<label>/.
++// Usage: bun scripts/negotiated/benchmark.ts [--timeout-seconds 1800] [--jobs 3] [--only substring] [--limit N]
++//        [--skip substring]... [--label head] [--sample path]... [--output results.json]
++import { spawn } from "node:child_process"
++import {
++  existsSync,
++  mkdirSync,
++  readdirSync,
++  statSync,
++  writeFileSync,
++} from "node:fs"
++import { dirname, join } from "node:path"
++import { am3352SamplePlacements, loadAm3352Sample } from "../am3352-samples"
++import { readSample } from "./read-sample"
++
++const flag = (name: string, fallback: string): string => {
++  const at = process.argv.indexOf(`--${name}`)
++  return at < 0 ? fallback : process.argv[at + 1]
++}
++const flags = (name: string): string[] =>
++  process.argv.flatMap((arg, at) =>
++    arg === `--${name}` ? [process.argv[at + 1]] : [],
++  )
++const timeoutSeconds = +flag("timeout-seconds", "1800")
++const jobs = +flag("jobs", "3")
++const only = flag("only", "")
++const skip = flags("skip")
++const limit = +flag("limit", "0")
++const output = flag("output", "results/negotiated/results.json")
++const orders = +flag("orders", "1")
++// a label for the routed outputs of this run (e.g. base or head)
++const solverName = flag("label", "head")
++const workDir = dirname(output)
++mkdirSync(join(workDir, "inputs"), { recursive: true })
++mkdirSync(join(workDir, "routed", flag("label", "head")), {
++  recursive: true,
++})
++
++const walk = (dir: string): string[] =>
++  readdirSync(dir).flatMap((name) => {
++    const path = join(dir, name)
++    return statSync(path).isDirectory() ? walk(path) : [path]
++  })
++const isRoutingInput = (path: string): boolean => {
++  if (
++    !/\.json(\.gz)?$/.test(path) ||
++    /\.meta\.json$|options\.json$|provenance\.json$/.test(path)
++  )
++    return false
++  try {
++    const sample = readSample(path)
++    return (
++      Array.isArray(sample.connections) &&
++      sample.connections.length > 0 &&
++      Array.isArray(sample.obstacles) &&
++      typeof sample.layerCount === "number" &&
++      sample.bounds !== undefined
++    )
++  } catch {
++    return false
++  }
++}
++
++// tests/fixtures/README.md: the root-level byte/CA prefix fixtures and raw negative captures are kept
++// for regression history only and are not part of the score
++const isRetiredFixture = (path: string): boolean =>
++  /^tests\/fixtures\/ddr_[a-z_]+-(byte\d|ca|raw)\.json$/.test(path)
++
++type Sample = { name: string; path: string; options?: string }
++const samples: Sample[] = []
++for (const placement of am3352SamplePlacements) {
++  const { input, metadata } = await loadAm3352Sample(placement.name)
++  const path = join(workDir, "inputs", `am3352-${placement.name}.json`)
++  writeFileSync(path, JSON.stringify(input))
++  // the bus-lanes pipeline is told which supplied fanouts are power nets, as its README describes
++  const options = join(
++    workDir,
++    "inputs",
++    `am3352-${placement.name}.options.json`,
++  )
++  writeFileSync(
++    options,
++    JSON.stringify({
++      busLanes: {
++        singleCarrier: { fixedConnections: metadata.powerConnections },
++      },
++    }),
++  )
++  samples.push({ name: `am3352/${placement.name}`, path, options })
++}
++for (const root of ["tests/fixtures", "examples/data"])
++  for (const path of walk(root).sort())
++    if (isRoutingInput(path) && !isRetiredFixture(path)) {
++      const options = join(dirname(path), "options.json")
++      samples.push({
++        name: path
++          .replace(/^tests\/fixtures\//, "")
++          .replace(/\.(srj\.|simple-route\.)?json(\.gz)?$/, ""),
++        path,
++        options: existsSync(options) ? options : undefined,
++      })
++    }
++for (const path of flags("sample")) {
++  const options = join(dirname(path), "options.json")
++  samples.push({
++    name: path,
++    path,
++    options: existsSync(options) ? options : undefined,
++  })
++}
++type Run = Sample & { order: number }
++const selected: Run[] = samples
++  .filter((s) => s.name.includes(only) && !skip.some((x) => s.name.includes(x)))
++  .slice(0, limit || undefined)
++  .flatMap((s) =>
++    Array.from({ length: orders }, (_, order) => ({ ...s, order })),
++  )
++
++type Row = Record<string, unknown> & {
++  sample: string
++  pass: boolean
++  milliseconds: number
++}
++const runOne = (sample: Run): Promise<Row> =>
++  new Promise((resolve) => {
++    const started = performance.now()
++    const child = spawn(
++      "bun",
++      [
++        "scripts/negotiated/run-sample.ts",
++        sample.path,
++        sample.options ?? "-",
++        join(
++          workDir,
++          "routed",
++          solverName,
++          `${sample.name.replaceAll("/", "__")}.order${sample.order}.json`,
++        ),
++      ],
++      {
++        stdio: ["ignore", "pipe", "pipe"],
++        env: {
++          ...process.env,
++          ORDER: String(sample.order),
++        },
++      },
++    )
++    let text = ""
++    child.stdout.on("data", (chunk) => {
++      text += chunk
++    })
++    child.stderr.on("data", (chunk) => {
++      text += chunk
++    })
++    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutSeconds * 1000)
++    child.on("close", () => {
++      clearTimeout(timer)
++      const line = text.split("\n").find((l) => l.startsWith("ROW "))
++      const milliseconds = Math.round(performance.now() - started)
++      if (line)
++        resolve({
++          ...JSON.parse(line.slice(4)),
++          sample: sample.name,
++          order: sample.order,
++        })
++      else
++        resolve({
++          sample: sample.name,
++          order: sample.order,
++          solved: false,
++          pass: false,
++          milliseconds,
++          error:
++            milliseconds >= timeoutSeconds * 1000
++              ? "timed out"
++              : text.trim().split("\n").slice(-1)[0].slice(0, 200),
++        })
++    })
++  })
++
++const rows: Row[] = []
++let next = 0
++const worker = async (): Promise<void> => {
++  while (next < selected.length) {
++    const sample = selected[next++]
++    const row = await runOne(sample)
++    rows.push(row)
++    const verdict = row.pass ? "PASS" : row.solved ? "INVALID" : "FAIL"
++    console.log(
++      `${String(rows.length).padStart(3)}/${selected.length} ${verdict.padEnd(7)} duration=${(row.milliseconds / 1000).toFixed(1).padStart(7)}s ${sample.name}${orders > 1 ? ` order=${sample.order}` : ""}${row.error ? `  (${String(row.error).slice(0, 110)})` : ""}`,
++    )
++    writeFileSync(output, `${JSON.stringify(rows, null, 1)}\n`)
++  }
++}
++await Promise.all(Array.from({ length: jobs }, worker))
++// a sample is solved when it passes in every routing order; its time is the slowest of them
++const bySample = new Map<string, Row[]>()
++for (const row of rows)
++  bySample.set(row.sample, [...(bySample.get(row.sample) ?? []), row])
++const verdicts = [...bySample.values()].map((runs) => ({
++  pass: runs.every((run) => run.pass),
++  passedOrders: runs.filter((run) => run.pass).length,
++  milliseconds: Math.max(...runs.map((run) => run.milliseconds)),
++}))
++const sorted = [...verdicts].sort((a, b) => a.milliseconds - b.milliseconds)
++const at = (q: number) =>
++  (sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]
++    ?.milliseconds ?? 0) / 1000
++const passed = verdicts.filter((v) => v.pass).length
++console.log(
++  `\nsamples=${verdicts.length} orders=${orders} pass=${passed} some_orders=${verdicts.filter((v) => !v.pass && v.passedOrders).length} success_rate=${((100 * passed) / Math.max(1, verdicts.length)).toFixed(1)}% p50=${at(0.5).toFixed(1)}s p95=${at(0.95).toFixed(1)}s`,
++)
+diff --git a/scripts/negotiated/build-am3354-core.ts b/scripts/negotiated/build-am3354-core.ts
+new file mode 100644
+index 0000000..b794978
+--- /dev/null
++++ b/scripts/negotiated/build-am3354-core.ts
+@@ -0,0 +1,215 @@
++// Builds the AM3354 + DDR3L core routing problem from the module's plan (plan.json of the pixel-dash module) and
++// the DDR block's length rules (tests/fixtures/am3354-ddr3-block): the processor (U1), the memory (U_DDR), their
++// decoupling and bulk capacitors, the VREF divider, the ZQ / VTP calibration resistors and the crystal.
++// Connections: the 50 DDR signals with the TI rules, the calibration, crystal and local-capacitor nets, and the
++// plane nets, whose pads only need a via.
++// Usage: bun scripts/negotiated/build-am3354-core.ts <module>/plan.json tests/fixtures/am3354-core
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
++import { gzipSync } from "node:zlib"
++import { readSample } from "./read-sample"
++
++const [planPath, outDir] = process.argv.slice(2)
++const plan = JSON.parse(readFileSync(planPath, "utf8"))
++const block = readSample(
++  "tests/fixtures/am3354-ddr3-block/input.srj.json.gz",
++) as any
++
++// pad offsets in the part's own frame (pixel-dash module/plan.ts, FP)
++type Pad = { pin: string; x: number; y: number; w: number; h: number }
++const two = (dx: number, w: number, h: number): Pad[] => [
++  { pin: "pin1", x: -dx, y: 0, w, h },
++  { pin: "pin2", x: dx, y: 0, w, h },
++]
++const FOOTPRINT: Record<string, Pad[]> = {
++  C100N_0201: two(0.27432, 0.368427, 0.324),
++  R240_0201: two(0.241554, 0.3031, 0.324),
++  C100N_0402: two(0.420116, 0.5, 0.54),
++  C1U_0402: two(0.420116, 0.5, 0.54),
++  C15P_0402: two(0.420116, 0.5, 0.54),
++  R49R9_0402: two(0.432816, 0.565658, 0.54),
++  R1K_0402: two(0.432816, 0.565658, 0.54),
++  C10U_0603: two(0.700024, 0.8, 0.9),
++  XTAL_24M: [
++    { pin: "pin1", x: -1.100074, y: -0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin2", x: 1.100074, y: -0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin3", x: 1.100074, y: 0.850011, w: 1.4, h: 1.2 },
++    { pin: "pin4", x: -1.100074, y: 0.850011, w: 1.4, h: 1.2 },
++  ],
++}
++const PLANE_LAYER: Record<string, string> = {
++  GND: "inner1",
++  VDDS_DDR: "inner2",
++  VDD_3V3: "inner2",
++  VDD_CORE: "inner3",
++  VDD_MPU: "inner3",
++  VDD_1V8: "inner3",
++  VDDS_RTC: "inner3",
++  DDR_VREF: "inner3",
++}
++
++const obstacles: any[] = []
++const padsByNet = new Map<string, any[]>()
++const addPad = (pad: {
++  id: string
++  net?: string
++  part: string
++  layer: string
++  x: number
++  y: number
++  w: number
++  h: number
++  circle?: boolean
++}) => {
++  obstacles.push({
++    type: "rect",
++    ...(pad.circle ? { shape: "circle" } : {}),
++    layers: [pad.layer],
++    center: { x: +pad.x.toFixed(4), y: +pad.y.toFixed(4) },
++    width: +pad.w.toFixed(4),
++    height: +pad.h.toFixed(4),
++    connectedTo: pad.net ? [pad.net, pad.id] : [pad.id],
++    componentId: pad.part,
++  })
++  if (pad.net) padsByNet.set(pad.net, [...(padsByNet.get(pad.net) ?? []), pad])
++}
++for (const [id, ball] of Object.entries<any>(plan.ball)) {
++  const part = id.split(".")[0]
++  addPad({
++    id,
++    net: plan.ballNet[id],
++    part,
++    layer: "top",
++    x: ball.x,
++    y: ball.y,
++    w: 2 * ball.r,
++    h: 2 * ball.r,
++    circle: true,
++  })
++}
++let rotatedParts = 0
++for (const part of plan.parts) {
++  const footprint = FOOTPRINT[part.part]
++  if (!footprint) continue // the board-to-board connectors are not part of the core
++  const angle = (part.rot * Math.PI) / 180
++  const c = Math.cos(angle)
++  const s = Math.sin(angle)
++  const mirror = part.layer === "bottom" ? -1 : 1
++  if (Math.abs(part.rot % 90) > 1e-6) rotatedParts++
++  for (const q of footprint) {
++    // an obliquely placed pad is entered as the axis-aligned box around it (the checker has no rotated pads)
++    addPad({
++      id: `${part.name}.${q.pin}`,
++      net: part.nets[q.pin],
++      part: part.name,
++      layer: part.layer,
++      x: part.x + mirror * q.x * c - q.y * s,
++      y: part.y + mirror * q.x * s + q.y * c,
++      w: Math.abs(q.w * c) + Math.abs(q.h * s),
++      h: Math.abs(q.w * s) + Math.abs(q.h * c),
++    })
++  }
++}
++
++// DDR signals: the block's connections, renamed to their net names
++const rename = new Map<string, string>()
++for (const connection of block.connections) {
++  const net = plan.ballNet[connection.pointsToConnect[0].port_selector]
++  if (!net) throw new Error(`No net for ${connection.name}`)
++  rename.set(connection.name, net)
++}
++const ddrNets = new Set(rename.values())
++const point = (pad: any) => ({
++  x: +pad.x.toFixed(4),
++  y: +pad.y.toFixed(4),
++  layer: pad.layer,
++  pointId: pad.id,
++})
++const connections: any[] = []
++for (const [net, pads] of padsByNet) {
++  const plane = PLANE_LAYER[net] !== undefined
++  if (!plane && new Set(pads.map((p) => p.part)).size < 2) continue // an interface signal of the processor alone
++  connections.push({
++    name: net,
++    pointsToConnect: pads.map(point),
++    ...(ddrNets.has(net)
++      ? { nominalTraceWidth: block.connections[0].nominalTraceWidth }
++      : {}),
++  })
++}
++const present = new Set(connections.map((c) => c.name))
++const missing = [...ddrNets].filter((n) => !present.has(n))
++if (missing.length)
++  throw new Error(`DDR nets without two pads: ${missing.join(", ")}`)
++
++const xs = obstacles.map((o) => o.center.x)
++const ys = obstacles.map((o) => o.center.y)
++const margin = 3
++const input = {
++  layerCount: 6,
++  allowedLayers: ["top", "bottom"],
++  minTraceWidth: block.minTraceWidth,
++  minViaPadDiameter: 0.3,
++  minViaHoleDiameter: 0.15,
++  minTraceToPadEdgeClearance: 0.1,
++  minViaHoleEdgeToViaHoleEdgeClearance:
++    block.minViaHoleEdgeToViaHoleEdgeClearance,
++  minBoardEdgeClearance: block.minBoardEdgeClearance,
++  allowViaInPad: true,
++  bounds: {
++    minX: Math.min(...xs) - margin,
++    maxX: Math.max(...xs) + margin,
++    minY: Math.min(...ys) - margin,
++    maxY: Math.max(...ys) + margin,
++  },
++  obstacles,
++  connections,
++  // TI SPRS717 table 7-68: 25 mil within every net class, the address / control / clock class included
++  buses: block.buses.map((bus: any) => ({
++    ...bus,
++    maxLengthSkew: 0.635,
++    connectionNames: bus.connectionNames.map((n: string) => rename.get(n)),
++  })),
++  differentialPairs: block.differentialPairs.map((pair: any) => ({
++    ...pair,
++    connectionNames: pair.connectionNames.map((n: string) => rename.get(n)),
++  })),
++}
++const options = {
++  nets: {
++    planeNets: PLANE_LAYER,
++    planeLayers: ["inner1", "inner2", "inner3", "inner4"],
++  },
++}
++mkdirSync(outDir, { recursive: true })
++writeFileSync(`${outDir}/input.srj.json.gz`, gzipSync(JSON.stringify(input)))
++writeFileSync(`${outDir}/options.json`, `${JSON.stringify(options, null, 1)}\n`)
++const routed = connections.filter(
++  (c) => !ddrNets.has(c.name) && PLANE_LAYER[c.name] === undefined,
++)
++writeFileSync(
++  `${outDir}/provenance.json`,
++  `${JSON.stringify(
++    {
++      source:
++        "Abse2001/pixel-dash module/plan.json (placement, nets) and tests/fixtures/am3354-ddr3-block (DDR connections and length rules)",
++      stackup:
++        "6 layers: top / GND / VDDS_DDR + 3V3 / core rails + VREF / GND / bottom; signals on top and bottom",
++      lengthRules:
++        "TI SPRS717 tables 7-68 and 7-69: 25 mil skew within each class, byte and address length windows, pair P/N 5 mil",
++      parts: new Set(obstacles.map((o) => o.componentId)).size,
++      pads: obstacles.length,
++      obliquePartsEnteredAsBoxes: rotatedParts,
++      connections: {
++        total: connections.length,
++        ddr: ddrNets.size,
++        plane: Object.keys(PLANE_LAYER).length,
++        routed: routed.map((c) => c.name),
++      },
++    },
++    null,
++    1,
++  )}\n`,
++)
++console.log(
++  `parts ${new Set(obstacles.map((o) => o.componentId)).size}, pads ${obstacles.length}, connections ${connections.length} (${ddrNets.size} DDR; routed: ${routed.map((c) => `${c.name}:${c.pointsToConnect.length}`).join(" ")}); oblique parts ${rotatedParts}`,
++)
+diff --git a/scripts/negotiated/build-ddr-examples.ts b/scripts/negotiated/build-ddr-examples.ts
+new file mode 100644
+index 0000000..cf0b33a
+--- /dev/null
++++ b/scripts/negotiated/build-ddr-examples.ts
+@@ -0,0 +1,45 @@
++// The DDR interfaces of the RK3566 and AM3354 module cores as routing problems of their own: the
++// length-matched connections (buses and differential pairs) between the processor and its memory,
++// with every other pad, part and keep-out of the core left in place as obstacles. The stack-up and
++// length rules are the core fixture's. Usage: bun scripts/negotiated/build-ddr-examples.ts
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
++import { gzipSync } from "node:zlib"
++import { readSample } from "./read-sample"
++
++for (const [core, example] of [
++  ["rk3566-core", "rk3566-ddr"],
++  ["am3354-core", "am3354-ddr"],
++] as const) {
++  const input = readSample(`tests/fixtures/${core}/input.srj.json.gz`)
++  const matched = new Set([
++    ...(input.buses ?? []).flatMap((b) => b.connectionNames),
++    ...(input.differentialPairs ?? []).flatMap((p) => p.connectionNames),
++  ])
++  const ddr = {
++    ...input,
++    connections: input.connections.filter((c) => matched.has(c.name)),
++  }
++  const dir = `tests/fixtures/${example}`
++  mkdirSync(dir, { recursive: true })
++  writeFileSync(`${dir}/input.srj.json.gz`, gzipSync(JSON.stringify(ddr)))
++  // the validator measures lengths on the core's stack-up (per-layer delay, via barrels)
++  const options = JSON.parse(readFileSync(`tests/fixtures/${core}/options.json`, "utf8"))
++  writeFileSync(
++    `${dir}/options.json`,
++    `${JSON.stringify({ lanes: { router: options.lanes?.router ?? {} } }, null, 1)}\n`,
++  )
++  writeFileSync(
++    `${dir}/provenance.json`,
++    `${JSON.stringify(
++      {
++        source: `tests/fixtures/${core}, built by scripts/negotiated/build-ddr-examples.ts`,
++        connections: ddr.connections.length,
++        layers: input.layerCount,
++        allowedLayers: input.allowedLayers,
++      },
++      null,
++      1,
++    )}\n`,
++  )
++  console.log(example, ddr.connections.length, "connections")
++}
+diff --git a/scripts/negotiated/build-rk3566-core.ts b/scripts/negotiated/build-rk3566-core.ts
+new file mode 100644
+index 0000000..81298f1
+--- /dev/null
++++ b/scripts/negotiated/build-rk3566-core.ts
+@@ -0,0 +1,174 @@
++// Builds the RK3566 + LPDDR4X core routing problem from the module's design data:
++// the SoC (U1), the memory (U2), their decoupling capacitors and the two calibration resistors.
++// Connections: the 67 DDR signals (with the Rockchip length rules as buses and pairs), the supply rails that
++// are routed as traces, the calibration nets, and the plane nets (ground and the core rails), whose pads only
++// need a via. Usage: bun scripts/negotiated/build-rk3566-core.ts <rk3566-module>/source tests/fixtures/rk3566-core
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
++import { gzipSync } from "node:zlib"
++
++const [sourceDir, outDir] = process.argv.slice(2)
++const read = (path: string) =>
++  JSON.parse(readFileSync(`${sourceDir}/${path}`, "utf8"))
++const netlist = read("design/netlist.json")
++const padFile = read("design/pads.json")
++const currents = read("design/currents.json")
++const ddr = read("route/ddr.input.json")
++const origin = padFile.rk as { x: number; y: number } // the DDR problem is in SoC-local coordinates
++
++const PLANE_LAYER: Record<string, string> = {
++  GND: "inner1",
++  VDD_CPU: "inner2",
++  VDD_LOGIC: "inner2",
++  VDD_GPU: "inner2",
++  VDD_NPU: "inner2",
++  VCC_DDR: "inner2",
++  VCC0V6_DDR: "inner2",
++}
++const PLANE_NETS = Object.keys(PLANE_LAYER)
++const coreRefs = new Set<string>(
++  netlist.components
++    .filter(
++      (c: any) =>
++        c.ref === "U1" ||
++        c.ref === "U2" ||
++        c.group === "decap" ||
++        c.ref === "R1" ||
++        c.ref === "R2",
++    )
++    .map((c: any) => c.ref),
++)
++const pads = padFile.pads.filter((p: any) => coreRefs.has(p.ref))
++const local = (p: any) => ({
++  x: +(p.x - origin.x).toFixed(4),
++  y: +(p.y - origin.y).toFixed(4),
++})
++const padId = (p: any) => `${p.ref}.${p.names[0]}`
++
++const obstacles = pads.map((p: any) => ({
++  type: "rect",
++  ...(p.shape === "circle" ? { shape: "circle" } : {}),
++  layers: [p.layer],
++  center: local(p),
++  width: p.w,
++  height: p.h,
++  connectedTo: p.net ? [p.net, padId(p)] : [padId(p)],
++  componentId: p.ref,
++}))
++
++const byNet = new Map<string, any[]>()
++for (const p of pads)
++  if (p.net) byNet.set(p.net, [...(byNet.get(p.net) ?? []), p])
++const point = (p: any) => ({ ...local(p), layer: p.layer, pointId: padId(p) })
++const ddrNames = new Set<string>(
++  ddr.connections.map((c: any) => `DDR_${c.name}`),
++)
++const connections: any[] = []
++for (const [net, list] of byNet) {
++  if (list.length < 2 && !PLANE_NETS.includes(net)) continue
++  // a net only one core part touches (an interface signal of the SoC) is not part of the core
++  if (!PLANE_NETS.includes(net) && new Set(list.map((p) => p.ref)).size < 2)
++    continue
++  connections.push({
++    name: net,
++    pointsToConnect: list.map(point),
++    ...(ddrNames.has(net) ? { nominalTraceWidth: ddr.minTraceWidth } : {}),
++  })
++}
++const present = new Set(connections.map((c) => c.name))
++const missing = [...ddrNames].filter((n) => !present.has(n))
++if (missing.length)
++  throw new Error(`DDR nets without two core pads: ${missing.join(", ")}`)
++
++const xs = obstacles.map((o: any) => o.center.x)
++const ys = obstacles.map((o: any) => o.center.y)
++const margin = 3
++const input = {
++  layerCount: 6,
++  allowedLayers: ["top", "inner3", "bottom"],
++  minTraceWidth: 0.1,
++  minViaPadDiameter: 0.25,
++  minViaHoleDiameter: 0.15,
++  minTraceToPadEdgeClearance: 0.1,
++  minBoardEdgeClearance: 0.3,
++  allowViaInPad: true,
++  bounds: {
++    minX: Math.min(...xs) - margin,
++    maxX: Math.max(...xs) + margin,
++    minY: Math.min(...ys) - margin,
++    maxY: Math.max(...ys) + margin,
++  },
++  obstacles,
++  connections,
++  buses: ddr.buses.map((b: any) => ({
++    ...b,
++    connectionNames: b.connectionNames.map((n: string) => `DDR_${n}`),
++  })),
++  differentialPairs: ddr.differentialPairs.map((p: any) => ({
++    ...p,
++    connectionNames: p.connectionNames.map((n: string) => `DDR_${n}`),
++  })),
++}
++const routed = connections.filter(
++  (c) => !ddrNames.has(c.name) && !PLANE_NETS.includes(c.name),
++)
++const options = {
++  lanes: {
++    router: {
++      layerZ: {
++        top: 0,
++        inner1: 0.111,
++        inner2: 0.727,
++        inner3: 0.841,
++        inner4: 1.457,
++        bottom: 1.548,
++      },
++      layerDelay: { top: 1, bottom: 1, inner3: 1.16 },
++      viaDelayFactor: 1.2,
++    },
++  },
++  nets: {
++    planeNets: PLANE_LAYER,
++    planeLayers: ["inner1", "inner2", "inner4"],
++    currents: Object.fromEntries(
++      routed
++        .filter((c) => currents.amps[c.name] !== undefined)
++        .map((c) => [c.name, currents.amps[c.name]]),
++    ),
++    viaAmps: currents.via_amps,
++  },
++}
++mkdirSync(outDir, { recursive: true })
++writeFileSync(`${outDir}/input.srj.json.gz`, gzipSync(JSON.stringify(input)))
++writeFileSync(`${outDir}/options.json`, `${JSON.stringify(options, null, 1)}\n`)
++writeFileSync(
++  `${outDir}/provenance.json`,
++  `${JSON.stringify(
++    {
++      source:
++        "Abse2001/rk3566-lpddr4-module source/design (netlist.json, pads.json, currents.json) and source/route/ddr.input.json (buses, pairs)",
++      stackup:
++        "JLC06161H-1080A, 6 layers: top / GND / supply islands / signal / GND / bottom",
++      lengthRules:
++        "Rockchip RK356x hardware design guide, LPDDR4: pair P/N 12 mil, CA to CK 500 mil, DQ/DMI to DQS 600 mil",
++      parts: coreRefs.size,
++      pads: pads.length,
++      connections: {
++        total: connections.length,
++        ddr: ddrNames.size,
++        plane: PLANE_NETS.length,
++        routedSupplyAndCalibration: routed.length,
++      },
++    },
++    null,
++    1,
++  )}\n`,
++)
++console.log(
++  `parts ${coreRefs.size}, pads ${pads.length}, connections ${connections.length} (${ddrNames.size} DDR, ${routed.length} routed rails / calibration: ${routed.map((c) => `${c.name}:${c.pointsToConnect.length}`).join(" ")})`,
++)
++console.log(
++  "plane nets",
++  PLANE_NETS.map((n) => `${n}:${byNet.get(n)?.length ?? 0}`).join(" "),
++  "bounds",
++  JSON.stringify(input.bounds),
++)
+diff --git a/scripts/negotiated/read-sample.ts b/scripts/negotiated/read-sample.ts
+new file mode 100644
+index 0000000..e7c69dc
+--- /dev/null
++++ b/scripts/negotiated/read-sample.ts
+@@ -0,0 +1,11 @@
++import { readFileSync } from "node:fs"
++import { gunzipSync } from "node:zlib"
++import type { SimpleRouteJson } from "../../lib/types"
++
++/** Reads a SimpleRouteJson file, gzipped or plain. */
++export const readSample = (path: string): SimpleRouteJson => {
++  const bytes = readFileSync(path)
++  return JSON.parse(
++    (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8"),
++  )
++}
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+new file mode 100644
+index 0000000..f75d7f9
+--- /dev/null
++++ b/scripts/negotiated/run-sample.ts
+@@ -0,0 +1,56 @@
++// Routes one SimpleRouteJson sample and validates the result independently of the solver: every
++// requested connection joined, copper clearance, bus and pair length rules, and the via practice of
++// DDR layout guides. Prints one JSON row.
++// Usage: bun scripts/negotiated/run-sample.ts <sample.json[.gz]> [options.json] [routed-out.json]
++//   options.json may hold { busLanes: BusLanesPipelineOptions, nets: { planeNets },
++//   lanes: { router: stackup } }.
++import { readFileSync, writeFileSync } from "node:fs"
++import { BusLanesPipelineSolver } from "../../lib/bus-lanes-pipeline-solver"
++import { readSample } from "./read-sample"
++import { validateRouting } from "./validate-routing"
++
++const [samplePath, optionsPath, routedPath] = process.argv.slice(2)
++const input = readSample(samplePath)
++const options =
++  optionsPath && optionsPath !== "-"
++    ? JSON.parse(readFileSync(optionsPath, "utf8"))
++    : {}
++const routingOrder = Number(process.env.ORDER ?? 0)
++const solverName = "bus-lanes"
++const row: Record<string, unknown> = {
++  sample: samplePath,
++  order: routingOrder,
++  solver: solverName,
++  layers: input.layerCount,
++  connections: input.connections.length,
++  buses: input.buses?.length ?? 0,
++  pairs: input.differentialPairs?.length ?? 0,
++}
++const started = performance.now()
++try {
++  const solver = new BusLanesPipelineSolver(input, options.busLanes ?? {})
++  solver.solve()
++  row.milliseconds = Math.round(performance.now() - started)
++  row.solved = solver.solved
++  row.error = solver.error
++  if (solver.solved) {
++    const routed = solver.getOutput()
++    Object.assign(
++      row,
++      validateRouting({
++        input,
++        routed,
++        newTraces: solver.traces,
++        planeNets: options.nets?.planeNets ?? {},
++        stackup: options.lanes?.router,
++      }),
++    )
++    if (routedPath) writeFileSync(routedPath, JSON.stringify(routed))
++  } else row.pass = false
++} catch (error) {
++  row.milliseconds = Math.round(performance.now() - started)
++  row.solved = false
++  row.pass = false
++  row.error = String(error instanceof Error ? error.message : error)
++}
++console.log(`ROW ${JSON.stringify(row)}`)
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+new file mode 100644
+index 0000000..61031fb
+--- /dev/null
++++ b/scripts/negotiated/validate-routing.ts
+@@ -0,0 +1,136 @@
++// Solver-independent acceptance of a routed SimpleRouteJson:
++//   - every requested connection joins all its points (pads of a plane net: each reaches a via of that net,
++//     the pour itself is not in the file),
++//   - copper clearance (validateRoutedCopperDrc),
++//   - every bus inside its skew and length window, every differential pair inside its tolerance. With a
++//     stackup (layerDelay, layerZ) lengths are delay-equivalent millimetres of an outer-layer trace, the
++//     measure the solver matches to; otherwise plain copper length including supplied fanouts.
++import { validateOriginalEndpointConnectivity } from "@tscircuit/fanout-solver"
++import {
++  type Stackup,
++  attributedTrace,
++  drawnCopperIssues,
++  lengthRuleReports,
++  viaRuleReports,
++} from "../../lib/negotiated-route-checks"
++import type { SimpleRouteJson, Trace } from "../../lib/types"
++
++export interface RoutingVerdict {
++  pass: boolean
++  connected: string
++  planePadsJoined: string
++  drcIssues: number
++  busesMatched: string
++  worstBusSkewMm: number
++  pairsMatched: string
++  worstPairSkewMm: number
++  lengthMeasure: "delay-equivalent" | "copper"
++  /** matched nets, buses and pairs that follow the via practice */
++  viaPractice: string
++  viaProblems: string[]
++  firstIssues: unknown[]
++}
++
++export const validateRouting = (problem: {
++  input: SimpleRouteJson
++  routed: SimpleRouteJson
++  newTraces: Trace[]
++  planeNets: Record<string, string>
++  stackup?: Stackup
++}): RoutingVerdict => {
++  const { newTraces, planeNets, stackup } = problem
++  // a supplied fanout is the net of the connection that ends on it, whatever name its capture gave it
++  const input = {
++    ...problem.input,
++    traces: problem.input.traces?.map((trace) =>
++      attributedTrace(problem.input, trace),
++    ),
++  }
++  const routed = {
++    ...problem.routed,
++    traces: problem.routed.traces?.map((trace) =>
++      attributedTrace(problem.input, trace),
++    ),
++  }
++  const connectivity = validateOriginalEndpointConnectivity({
++    inputSrj: {
++      ...input,
++      connections: input.connections.filter(
++        (c) => planeNets[c.name] === undefined,
++      ),
++    },
++    routedSrj: routed,
++  })
++  const drc = { issues: drawnCopperIssues(input, newTraces) }
++
++  // plane pads: a trace of the net starts on the pad and reaches one of the net's vias
++  let planePads = 0
++  let planeJoined = 0
++  const planeIssues: unknown[] = []
++  for (const connection of input.connections) {
++    if (planeNets[connection.name] === undefined) continue
++    const mine = newTraces.filter((t) => t.connection_name === connection.name)
++    const vias = mine.flatMap((t) =>
++      t.route.filter((r) => r.route_type === "via"),
++    )
++    for (const point of connection.pointsToConnect) {
++      planePads++
++      const pad = input.obstacles.find(
++        (o) =>
++          o.layers.includes(point.layer) &&
++          Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
++          Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
++      )
++      const inside = (r: { x: number; y: number }) =>
++        pad
++          ? Math.abs(r.x - pad.center.x) <= pad.width / 2 + 0.03 &&
++            Math.abs(r.y - pad.center.y) <= pad.height / 2 + 0.03
++          : Math.hypot(r.x - point.x, r.y - point.y) < 0.06
++      const joined = mine.some((t) => {
++        const wires = t.route.filter((r) => r.route_type === "wire")
++        const last = wires.at(-1)
++        return (
++          wires.some((r) => r.layer === point.layer && inside(r)) &&
++          last !== undefined &&
++          vias.some((v) => Math.hypot(v.x - last.x, v.y - last.y) < 0.06)
++        )
++      })
++      if (joined) planeJoined++
++      else if (planeIssues.length < 3)
++        planeIssues.push({
++          code: "plane-pad-without-via",
++          connectionName: connection.name,
++          point,
++        })
++    }
++  }
++
++  const { buses, pairs } = lengthRuleReports(input, newTraces, stackup)
++  const vias = viaRuleReports(input, newTraces)
++  return {
++    pass:
++      vias.every((v) => v.ok) &&
++      connectivity.valid &&
++      planeJoined === planePads &&
++      drc.issues.length === 0 &&
++      buses.every((b) => b.ok) &&
++      pairs.every((p) => p.ok),
++    connected: `${connectivity.connectedConnectionCount}/${connectivity.checkedConnectionCount}`,
++    planePadsJoined: `${planeJoined}/${planePads}`,
++    drcIssues: drc.issues.length,
++    busesMatched: `${buses.filter((b) => b.ok).length}/${buses.length}`,
++    worstBusSkewMm: +Math.max(0, ...buses.map((b) => b.skewMm)).toFixed(3),
++    pairsMatched: `${pairs.filter((p) => p.ok).length}/${pairs.length}`,
++    worstPairSkewMm: +Math.max(0, ...pairs.map((p) => p.skewMm)).toFixed(3),
++    lengthMeasure: stackup?.layerDelay ? "delay-equivalent" : "copper",
++    viaPractice: `${vias.filter((v) => v.ok).length}/${vias.length}`,
++    viaProblems: vias
++      .filter((v) => !v.ok)
++      .slice(0, 6)
++      .map((v) => `${v.name}: ${v.problem}`),
++    firstIssues: [...connectivity.issues, ...planeIssues, ...drc.issues].slice(
++      0,
++      4,
++    ),
++  }
++}
+diff --git a/tests/fixtures/am3354-core/input.srj.json.gz b/tests/fixtures/am3354-core/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c43051f03a19dd6bfcaeace0221176bc666260c
+GIT binary patch
+literal 10675
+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
+ZK<AmF(v$WItn|y@{|~b%d`jj40sus+58VI&
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/am3354-core/options.json b/tests/fixtures/am3354-core/options.json
+new file mode 100644
+index 0000000..b42ce4b
+--- /dev/null
++++ b/tests/fixtures/am3354-core/options.json
+@@ -0,0 +1,20 @@
++{
++ "nets": {
++  "planeNets": {
++   "GND": "inner1",
++   "VDDS_DDR": "inner2",
++   "VDD_3V3": "inner2",
++   "VDD_CORE": "inner3",
++   "VDD_MPU": "inner3",
++   "VDD_1V8": "inner3",
++   "VDDS_RTC": "inner3",
++   "DDR_VREF": "inner3"
++  },
++  "planeLayers": [
++   "inner1",
++   "inner2",
++   "inner3",
++   "inner4"
++  ]
++ }
++}
+diff --git a/tests/fixtures/am3354-core/provenance.json b/tests/fixtures/am3354-core/provenance.json
+new file mode 100644
+index 0000000..449a1b4
+--- /dev/null
++++ b/tests/fixtures/am3354-core/provenance.json
+@@ -0,0 +1,23 @@
++{
++ "source": "Abse2001/pixel-dash module/plan.json (placement, nets) and tests/fixtures/am3354-ddr3-block (DDR connections and length rules)",
++ "stackup": "6 layers: top / GND / VDDS_DDR + 3V3 / core rails + VREF / GND / bottom; signals on top and bottom",
++ "lengthRules": "TI SPRS717 tables 7-68 and 7-69: 25 mil skew within each class, byte and address length windows, pair P/N 5 mil",
++ "parts": 91,
++ "pads": 600,
++ "obliquePartsEnteredAsBoxes": 12,
++ "connections": {
++  "total": 66,
++  "ddr": 50,
++  "plane": 8,
++  "routed": [
++   "DDR_VTP",
++   "CAP_VDD_RTC",
++   "CAP_VDD_SRAM_CORE",
++   "CAP_VBB_MPU",
++   "OSC0_IN",
++   "CAP_VDD_SRAM_MPU",
++   "OSC0_OUT",
++   "DDR_ZQ"
++  ]
++ }
++}
+diff --git a/tests/fixtures/am3354-ddr/input.srj.json.gz b/tests/fixtures/am3354-ddr/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..5da5e25f481fd36837617d2546036665f765d049
+GIT binary patch
+literal 7844
+zcmV;V9$VobiwFP!000001HGMTbK5qzfd7j=`^Avp?r##Q#nxg)i<8_t8I79gZ9O-U
+zGl@HGC)59a2P6oPl1Ksv#OasD5$!xa#PZ-^`!)D_{O9x|ef{(NHn<P(2FI^oU;jFN
+zS+KwTIk^Ad!Q1Qi!QJ4u*SELVZ-Y;FgKsbA-H+qv)BBe%Z+{H#9pdJH_xy5PAHQTT
+z$8V>%(+~FdUitU4*RQAQ2W}vL%I<Z2{4)OX`zif;I{rAGKc8wpl6@=tboW~MqV_2D
+z^Jhn|#~;@}hw|U&`Q`X<ULU^<?%#g=d1AlKpXV<>2lv0&w|*Gh|0haF$f%Bgv#&gd
+zL{9a;;#c{Y|Hvpwsvog`{`mLD!M*2__}{z1>u*2bj-S7tSnPfc-v0T18r%<loIbw|
+z?gl^qIObn|e);kF>uGRT#9l=C)7{|n>6{1Y*WmBL{eJ?NgpT9h4gMM2Q<o%x<NkX$
+z_^S-O7v2s2IKBM-$6NW;=hyT3^!e@dW%tT{=ya70?go384Bh;Pzkd7vdOn@s9=;6j
+z2YYw$?_JM?ZlJ}NWt+n=C=f>|hz{}mB+-XV3dj@#(oIO9AIEflE*LWu#+XEqK#qoP
+zK{-aDjP&bF9?RjD2Xlgi38*+v*{)!mqA-TQn#14s3<WYE0pxvWaRK>=0_l@T|7~Zy
+z1)8HEda!zvz1#BFy+FbQ)SJxZJ<bw^k;3XtMhnOl3Zx6HH}AGifw@M(baZRZBFzpN
+zN8Df_Ci)d8XY>ok9S);rt;q>_6S>DAjP>h`P~B&1fDVblCe9q3B7gzf!}nwEIwSjl
+zQ2plBBehNlb#JcT_W6L`J&d?^+b0A%_t53)Fu_0s)RWD4JKpiCGPTbL^zC$e=KbBw
+zJ|k4O-!1vOezeaBvu&3Lac&<F?%L;4wlN?fru}Zo!??6h2=#1_d$xT-xMY`AdTk#P
+zrr5k7Zmjb`{hAN?b_jqFx#olWy>&c*Sr;#u4@aME5&8*9k|Z$_Y!8PG&=QV@Jboh-
+zMyO`<wlKwjgqilROx|QDj8NMytIHUL5^CJMSD7F|0_sgVA9LYGVFc&6dBvHbPy(&{
+zdAH`$jY0|ZZf+8D6h^3em+yOlL<w>4(!5a+q4Lf1Ix7@NsDFoCzEL1y{>{6a4F)1q
+z!Fd>WIE)YrF9-d53`DSr^S0;NA|y4^a329o^Yx0^fsuVUpnQ)?9ZRhv0@a((0A=?1
+zpxRwpw|zozlDl+n3`9thTdaJU+9w3-HrIxkeMG2hZ^jcY+x8iOrp+tM+&&;!v-x{o
+zU?754l5oei&j%H3o-J9~CxqHHpO{?RCxodr*R73pKB!mo0PYX~K~l{t$=*62*r<6k
+z^K6YUCZ0)dTQ1`ca0oTu^JbSG*6%k@tIf8YARnQS0#tkaVRv{xoR9ZB8J1#z0)?B8
+zm@^bafO9`*+4hiS8*bewm;mvvV@{ATHS16va*6^8@b5b23<VS5;C0ML6ijUmuS3pJ
+zAOR{~$6O#`YE~a+;V5JP5r59IgZEsnGeMyQ$asx%jY0_$^4a#|D&<a&K?&9Ja-w>N
+z0|`*`XBo*o1|-nW*Xe>UuYI;g8JX>~WNIGbu<5spBNQ@#im#Us>0$l!e!Mx1SKP)i
+zSoLi@9j*_oecbGLeaTQbVM=~*pLwQ!j6w-B@<aNx;cGi4NSOLYUV)sVKmv?hBnM_F
+zga8>AgpVkM5D%}s=s5}`%)={~3nWbFMC%fT4`}0}g<PRf8rwJuB`iJ8i{l0Z5uoBs
+zz;V#@#cYoO29R!M+SbrQ!%dVC0vN!t?PCE1n+dgbFnycO6G~F0?GqY%w0%T#iN;_w
+zGidvSM*3_Y&&Zwa<7tbtfScQgGZ$tIMzAg0hXbgxz+2hJGj?SAh}we8yx2MxP>K<_
+z07h(`3aG=@xB~NCk1-A#K#EbwfL@Hj22x|Gof!%vK#oPfFh(H+xUnFdAQ3`4{wWHd
+zkr$&78mTb~p=nwf1=8G-kubrcjKT*@E6XshP%w?18HEz0%@|}rbH+gf$TJ2Q(4Q@$
+z(H@pnCkS}1feDW60|GVLIv9Mh#&$DYR+{9@KB{q^**+pL&nyrp7>Hn*whw1y()RI;
+zG}=C%L5A5roVhz=FoMO|KAgEV+h+tSvuOX;_7Oq8Y#j?I%LrTmQ?^b8)MRU1zS#!E
+z_ruLn?(JiT7@%-!zS+m!aC+EP_8{VL0?avA)Y0g$T<`h1XB1S^d^8Ru(4s|FV~m3d
+zG->h5Cs>$fi#Bj5jkFpE(MYXv5DoMi2N0mx0&#(b2sUgSK%;dWIEco1X&g*#(XRD|
+z8x%<B?nBB?_t_y)LQV#u{B`e97y(NDv`wAE1K*nVY>(12+kIGgZ}wE$xr@UIvh(br
+zbaNC+fSVVb%WWy<7@USlZsC*}4z0PNqhOjFIua&0-;DzZJ0_$uh?wDUni)C@qKToS
+z0Gb&(5~9(Fc8No2rs*h%=9-RzX{zZMkYG*chvV&#C^c(NF2GNFe$Vh81=8&9M{9)C
+zVBcb)l;tIX>~awMkeY9LKK^*vju+#Uzv~eKBtXs?=3+eIkg0u0eKXHB+&-7NgWG2`
+z7jO(lxP9BFGs}zH=Yt*1SFy221W41B+X#qe+Ks^n&x+fpGhcXu0BLU9_8EbfKMK{h
+zP6$4Xk6*C3!$1V(!po~?>;nSVrq}~>&Gta%>be_lxD>L>*ib+LhRx4V9pNAXmvp1R
+z0lgXp&0MWfFwN~62@{a66OdCJNMMRvV9szbfx0a)A8{~!qm11g2hvQrkq`|t-6)hj
+z*f$ENxqzc!f|h@ypaGYFBe8+*rr|ei>`@rO_tWqjex7YoQq%LVT^|Pya1IF$8dSG2
+z;DEY~f@ZvH5(g8g+oJoJU||BBK|oG%Ac49qFlRWJK;0IYk2shh-4>8@97y2qN`bk+
+z!h|QfQ2@=>m7pLR@3F+ego!o=8dS7#*Z})2QOE##y?ffHv%|yYT`AbsI341f*>!+G
+zruk+suY5#c1UUAV9a6s&3tLkAl=`w=l*4VhD3@{DX9QUHez@5=hs}rb@IM4ffOO}o
+zjX|baTUa?9?)ZAYDFPu-vPCyMLtq3LcJ9^o$+V?9S84lP0FTb?8G{UPXCnfa@r{iL
+zi~wccZ%5AId9>#nmDUK9pq1DnjvM=gP;o{8gIKe5EPyhzWemeomu&%hiTQnuZioX1
+z$w#B00bKckrjFFm6onIP%NZ|*84e~`n0Hc`Q9vQi%=(gS^DMiQ2^K5JqWNOEDGnq+
+zq;q{nfrA<}3LH$LQP7|sjRXf#X%sZ$8y9gfp+fz@+v+tArs>{B3`nR{<FEl%;bu?o
+z`I#Pj6iA?D@7JYfTZ4=ZHZ>0S*~8Oe{eD?4yN(bj0dJej><EDmY}}>FruHHAbvs|U
+z{xF^K1bT+R2yt!Z*Y?Q(a$P8^SOtQ?s4vy&g6~eAA^<{#+CCZ7rtOo#RN6il)T1%T
+zAQEk#3t-U2_?-K|3V{)#&rF)_lfhPPSm%ODG6EPR^K2ap;KYwl9}kN|x_BrL(s;Iq
+z8JTTKlsC(`F%F{UOI|G>#HtMxLVy~NhUt94yi*P`QWRKyMP@~FQ!Sbq4k*-<QQ*L;
+z%#SXeU||Amc`42SL1BanGYTBQnc23M&3HTJL&`@SP;G@~Bj1nZDrpo%fK4;V59JzZ
+zBuGFSW>l_{MnMESHt%RwIG9k)MuCHwHU=70wsF`XzKua<cCel;!ceS7y`oF}8Xo)d
+zdNyQx$g=!c4fcOBymkIx{zM<7B(AIm0O0a)=A<K=qyY*0jB09=H6(t2QO#_UM#Qa{
+zw;}1+CTZN~+n-n^?XylzZIUKNbt=m?hv&_BB3Ne@S)<A-e*kL%_-GT*HLXf4o=;gm
+ze#mL(HfgDGFc((w`m94so1`8I%wGFd<FvAg>l;<0YE;)YF$2@ebQRT&P28}jnC`5)
+zUYQ)a$ONjjOzfaCp`;W^Ndc@^FMdQZtP~toS1Kt*Qqn%6no%Sx1;Eyv)Fx+a_U@_l
+zQLB_@6)Hy!rI1n#A?>4x&M1bC8kWyTiln4{M08H=8!51arrUGAg1%5wtDNT5X*86q
+zONu0?K-Qt`_E!``Ore~CG*gOXrcl&KTB%J`Gd0O4v(8dYtvX*hCwMjYtEy4*?GHU9
+zIR(+y@}(YznZkpbNHz74)D#Z;ZYfPV^N{2ejw?HWu}#?6IILSqI<ZP>TC+HAMFXZD
+zhN{A0eW|J*hN^-|H^Z&$2p&BoV+G@;RouB}-&w(=@5d5!VHLEG+BF)=5$n=J(pE5S
+z#j#f&hPc8>Wmwl9lDfiSr4?*!!kV_O?9L3~u2z+>TtRfT?nTvI<?A0tNbU-!eYZVJ
+z(Hcb<25SOaNv}po4hzSPrNKr>25S)8WyN7_;>N}mOd70JPSg5zm2aCy7y=6qtZZRt
+z5r)8mNsBe?g}z2e`f31MvDe7Hy@El9ZYAYv6||3@i=8(r>@`BNR|8sU1*-@{Uky;D
+zzD7v;Y5*%~H#TWa8&`Jugz#6ZT39YGzgQX#S*jW%=_>%XFaa6UQH-IkU{KkzrZJMY
+z0$6M7RAVG%HRK%I<c!T;yPO!BSfw<pO11T=F@~Z-<0*UmS&Sj5hQWNa30Za1J{tRZ
+zY+p@*@BM$?NiVfZY2GE(7Emu^BrOHPjw-6RiZP@V2s)Jg{5nQbQYfliTD7r>YSxkt
+zWol|?Rr1PBgjc)a^jgwkf@Gq`q@x7GLqV9=o2C*Z73~K%OOTATAKbA`+_<OWI<X4b
+zXT_Q(7-rhftDhwpb_!zUW||<GDTuMinvSKKCid0TAealQczxEPWr8H6{Zyk>g5jjb
+zQC%lUO4?6UH#Tuin$g<MDGkUDCZCchr}9XcRM#H3gi0irTmwCAQ|IusXInTw9@rP;
+z`^)*pmagJM1G0c5PBmPeWJRbX6zvhJtQgu*dAJ@{H89TtnD%?TjF#UcR7kvtx6c8o
+zEo=#@<vnPkO7nmC@UUtqTjFy7TR;NJ+YU`O`6_FCv|m0~yigj|7X>k-3SfKep7y);
+z;IS$Ur}K$R>up&VU8UWqBT_KpZ?A7}uitLIW6$x*GvRzcs)0sc9kuxSf;Jtl5A4kL
+z?Pj<<q)!{>U8(%4F|_h|Ab6Y<t)Cl{IG~9(cv%Q)s1%NRyBH+Ir%oY>)F)1$Q;o{d
+zZgy!-%D&$0(#DYT&jFM%31S#y8N~`4g|aoiY@hgnxbufb39Y|urv@2OH@F?j(de*T
+z?{i%K=f+T$&w_B-8D|N9=MG6i$Jgd9!&>2_7C6Jm5r?K<EUYZBs&$BAw^jZ!w&fS?
+zRUb@ENfIYq6cdspPOObxtNLx>H6o2Daf4V46E058ay++Yw6taNg8i={n)wqzy3lt+
+zI9(CM5{>qV=EuYfBVOTs5?_o3f-s0WTBUq0Wyg+_&i~&SJN68SFd@{VkpW>DJx)h^
+zrDIlEo=eN<bQ<)0z*qJ-<rmHEWcf6RGa{6hm$~V3iWahhNP9;N6XHicH>6wV%dz_1
+zU5oj=UYh^mkTq3i@i~k&CJAK)56&urDluu_n2|@QIO;sndgs@nOo#2EOouSW+}bIO
+zvKGVwkoFDeJF<%3I15yvlJjdz)5FRQ8e_<Ah6UldvStJD$_R2a+AEq*yz23!RBz~5
+zjojL8O6laEnd8wsI{+Ekax~g2npeMm%qVhhOXOU0Jd?<|Es+DFxrA2l<%=8&joiZZ
+z8zZ-H{XXzq4-z*HMtcPdNh}Tmxl9SGv~eOIF^L+ZHi@7ah$KoHFHKTy;tDX@FPMy(
+zW+jl9@1=)H(j2nHn9S8|Jw&{c=6EIM?FKAl<;Zu^(yUGTXx0qk*3ztj(P-t;Fr%>1
+zmatJ{Hh9cvOU$TY9iYSm^q`_eTQyhDm1*_#hzsmJ3o6<tm3Wb+0c$B`E8|jT5VDq1
+z2Ig{E=hS$&hDz62R?eC0HHK~Gdf>2$;ekG0899zddqs2W_h}e(p!1f<&HKRfNCIrx
+z<}Hx}qg7?Co=((KwP~}eO?y!_J+?Ar1s3fSt2)$+h#P^MwrR^iblS&2G-OS03@K?G
+zjrNL0Nz{0qrB+#cZ0Qpop>3~6LXkVt=PLup(P*z|qPv2%Y$9&+mblG(=u6@4T656A
+zTpkIcrkjDZO53t!c(8;zxX&h-<=7q6wsA1pD_BrT0bbwwq!qYDv+FK^R_Ryrr}}gv
+z>Cvpa3quKKR~`a%x0H`jbI3;KWV)lhGG3$RctNRr;ss?fb4cj=HLx(MFB}YmAZ(4>
+zrll+0z`If><ctZ4Y5f3BCB!m-9FO*j=Mg`W5v-TFF!a0{UCdUBv<9%bk=wu%4Pnfp
+zR3LhZ6KXTc2sXEMU_OWVeo(5C@A@^Bi)b9zmL#}wdkAMOGcq&aw1=0FBn*U=MAT2T
+z8RfXEd0NJRF9`UIx=V>4g|$U9VeHa+C5fWe7_Qu~Wwakc8EO9S7M%tSJ*v$pNBv>T
+zs2|1`M#K{nz_%{-?VbRxEcZ?iv+aSce;GG-CE^JvZ!9L)VZ5S9R#9pHs8K*1!*u|+
+zLc3{hE5#Gg3GAS!wE#6#Y5_H1rM7wHKQy$RrFH`@3UTB&@B0CSwzJd%Q7`WK2&16Z
+zG396#(wtl&v|01uPds7H8xu->PnY*1v;`{dA2njqWY%`w3T;bPUpxU_?k5)q^-^kE
+zQvGJAVN&exDNMi(YOd$!Yd<Au@wGx^XPuFqfpHy2?57WWUmN!#u(Qs<0!i6!Ffr(L
+z^tN=|3h9UDOs#kV1{xAa<PJ1JFM?Sx(*7C4nE2)P7}qD%IGAx~Fk@)>q~#tXUC_&5
+z#+|{0F-9Q?`S^*FKy$y$&1iPk_790Esmq4$pfqI-vNfFG#y+Z4bnTSobvRqHBJvSv
+zM;cb@IxK-%$D}qeS)Nsd)I6S@;{O4di->|sb$5({*=hVx#*kK0>Iw18!`W%1AAs5a
+z(5vLvHBqku+9{(@N<Sn{zGZ_?)?Hdi6eV>FVKcSOwCQ?(*teF@;t6OTIgCASqHLFN
+zOto1r3xNctR)F24+;Nmo=mjQ<my@)X*Ww8%YY>;)=mX-0RG;-`a9fM68L$klPolu7
+zRWUztE`Y=C;I=GSDW8Dm@uO;R-HYI=u-*)A%Q6--;FupwLoYUP*K)l{JLG7;n6ob!
+zNOPM|dkO>_I1p4Zvvf&G?NIs&pQR2+&__g@8-m(Xu!!bI8)&oM3TbooSI2BRJE=&b
+z&{~gG>jGlMaBhZ6g#yZ+GT{t}4(U}eOGs)4*_J%XIb#wUm(R^`sZc)IQ!rI^_yHz*
+zthYj{P(C{`Z@%{+U<B;FN4ia@T)&Vru&+9bXZ{F)(Pt{E&sYnjz@xq6d1ciJ>+Mi?
+zCBG5EjslrKV#0V4LY?X@@M!ONl<;k`kyh(dUC5jN`)%9u%Lh#GViH56*R~HIj^>5D
+z{$6Ch6sm8z<tqQjz2|1DEFS>S1-$0!(beL{$!PCn#Vgh9MdSh`_D{Rd%~{Rz0RWrF
+z`weif!MP}yt5LZk5`@uB>ryxrpwbH$8=Vikr<TJD_yaJ|nD`#whpi7<*@#^SrTv3e
+zBI=XK7<Ba1blj7Cz&N7%pyE7;3M1{GF_MY5P%oKv;~0a7=Z<p>9-hIGEOTy}l=TA)
+z3P9RBAX^fg@Z+aqw*Js)&MzO}H}C2dPk;|2iuszQh$LZsm<7)VHE;Gc<SqMa%8qq2
+zn+ReUyOyPN<r9XWG@ls&&I3tCYJri>1(XNDT%Pr=n`qBDnitiHC!o<}$K=6CFT>fq
+zvd$2)8cueVlW{m(C(w&0%)_ZmdKu2v8FUj!v7nr-OX#7hx6Ys!PZ)yw+FMXBgV{QR
+zZo*hS^C=*qdD(28K`)*#KlMqM^fH{SGw3Fe?34~3PQY%)>u9!5pz}wdvl3!6Ep&5Z
+zost?*Hl2bg-gm6OspUpAJ0~Z19aGaCoFO|J5wyjnj!1h)tk#~8&>l)==Un8jV^+HP
+zXydX$(gnQ=X6N){7h`wZ9zwQ6-Uw&s?Bfo)!Mf64LN`d(DX9(0M7EqXgd9G2717SI
+z(GGaNP~ga>Q=9cFq@6<|C?-1(Q-rji-l%(21U+6YskBeV-BI_z2#6^%)*<nGsrB6h
+zBjBbUK^l<Iw9<DEjDV1}N+0!MpKkZi$c@Y^y)NrjNV^9|K+KCupY#yY?(vZu_fhF#
+z$7R+r+d~RW&U+-5+0Pz^?{4=P$%TzS0-r=O1!^{aFDR)2Wz!7@<;o4>^da@Mdx%6G
+zGtSsh>I+0_fY`PwvRqc~MD^vHD*K*p9F5y{ygh%w5Y=Iu3}fgPttut$oze?QRGwc$
+zor_xy6sFBD=P?f*3lH)~j7i=2qC?V|K^K(N24zBM<+P%};Jm*N>`#a0Aw2)w95W;l
+zP?;)-w0FdqrIEz}M%q35MI4*UCI1{6N4A?Cf>@7XbAdF%i-|9G5Cp^p9B@}w@DF*V
+zXe*8R=g=s6V)uYPri`ROq<tg$4j*5*>_{BwaWe%$TTz6!Jd)63hfafzA*=AUL=b$~
+zVo*638!(k|5ys{W693#Bll9clmQf(m-Vw_Mp%F<a{EX}m>`$#VI{(}hv3~K4di(?&
+z?HkUkEbm}jJppHK)nnLJq4UqdjkjnO^)c&_Y^&1-h!LTIJU79tB(~M({Bu)8cJd~)
+zT@-*VG4uxieiA?8<@L<CehtpYZwxrU5Iz{(4Zgp=oZo)#Uen^a{29ItL7ZUCPBjbo
+zZ#THl2W<Qs^M7#fl2K9g%RQIEH`~6exJQ-dl;_uPFX!Xe-H+qv)B7?UE^AEc#EB}g
+zlb@c_%A8i1t2eHOBx?WG;zm_Z2Rxmh70F$8q*5z)R^hH*yUbP$upiRSJ&$y_M?+VY
+zJMIdbOZYnUtDA$_(vdFiRjd{7;Z`}|#Wet};FE@ss}+^GR#AD%cIxCE)pFXvU7Rh{
+z$?a;@P34kOoE_Z?KD*VPs1@+FRsqjqRqEnU*jDOCNnJY>M-4pF16OSd^Zl8v*z*du
+z$P%d)?NqC1XYaPkg`_y%vz2>si(4($sa~vI)t)jx%(WGIS%LO-LOs+AHB}`pE_!NZ
+zUR9W5^}c<g)wgHwwvH;Z+g%se*UV~ho@mAS{kXNC$+LfI2306;aS(_O??Q`r=qur>
+z=o7usM62}VYrUR)t^%xJO%+^6uSa>*YAlA460nLc(c6NmQuj7`UhTR{&?>6b0Ie44
+zjaI1B?b%V{Rxyt2`lk}-g=QPKR136<Y|z`Xq1I|-dcBFO7Uyo&pf|c~l}01gYBaKU
+z+p}7rRWzf*?2}m2>PC8|@ouRW>2A-cP)FMJaI8n|DKV><Muj@jQ@WXEpjF!r71yXx
+z$CVPIRu!jORdF<IGds4VN6epgJBL?k^R&5_dg9@!Vyn1^cRP`w(qgYPd&WSKTR}k@
+z!mU=mmwFcBsumL^6KROI8u?0(+))Krv5^LFwGzJ4%<+xY$-5Fa-tELqaRzK>;wI56
+zDymge$)hUdTB(GcrjfX+(A`qv-H;NMri2ZFbdZ(ftYRe<XpMaPP!CzTE_VBfciTtQ
+z3I}U|G_ZYDY!xN(ZYYTw^-PaCRHar?67RN>sFabZRv8&}HP}?WTla5wkSfs3cQx9)
+zScO@kORo@XjAqz&K@C`{1gp}I`!{knYGs)fD4jk<sZc0&;nhN+qa6z^?bx)>7*&zG
+z`fmS5rb#WxkD5X5Xy>SUuYFyP)q>1+5$kk;YDKxb%l5B&KQ-Q=Ca+qARr>2Haiwij
+zX)Z>3$&U^*qN+W1g*euUF}ng?1Gi&<Mb&$1|3*)(65p9#d?O`bl}`FP!Ya5Ez22i$
+zE8@z1q20Y*a67lF0=?;g{&Y9^?a!a5Vv)*kfBwwBHTR2;yD{rbs>;FtO0I2L9lzz@
+zDy>!21Th;XGF3tmMe!5*CEjl(8CRK{l9{7VcY|-ozZa+T@9bA#n-m;}I=;jI^D7^3
+z|L^n{`z=E+V9~q$-Q4Tn&29PJn7D}fUzwYgV<Oqk%0Y*0%j9%sB_Caxo0Zwq`fupQ
+zd5W2xjjQsD4f6r<ZnG%nZ>q(y{z=2H$$Mil0VEejR91J$g*9^cU6~e;({s{Dq_E0d
+znoRSEJe9~p$W)444I`FL2{#kVAH)osm<ST9mgF>xsFZT>Eqik=r!4p{=Q8;08o0o5
+zylSZ$-20RrUhH^fp>rEv&8NG;mzV$k_w?g*etS87T_0caC2GH#VlM*DV*BZC@HPL5
+zyVtL$AIJ0OQ(j@&oo{cf4o{EY^S_8$31}*_H!4pbKlG}+D*n(<|NcJ_E*e2zr~v>*
+CL>?Ug
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/am3354-ddr/options.json b/tests/fixtures/am3354-ddr/options.json
+new file mode 100644
+index 0000000..b84e3c4
+--- /dev/null
++++ b/tests/fixtures/am3354-ddr/options.json
+@@ -0,0 +1,5 @@
++{
++ "lanes": {
++  "router": {}
++ }
++}
+diff --git a/tests/fixtures/am3354-ddr/provenance.json b/tests/fixtures/am3354-ddr/provenance.json
+new file mode 100644
+index 0000000..3f8be8a
+--- /dev/null
++++ b/tests/fixtures/am3354-ddr/provenance.json
+@@ -0,0 +1,9 @@
++{
++ "source": "tests/fixtures/am3354-core, built by scripts/negotiated/build-ddr-examples.ts",
++ "connections": 49,
++ "layers": 6,
++ "allowedLayers": [
++  "top",
++  "bottom"
++ ]
++}
+diff --git a/tests/fixtures/am3354-ddr3-block/input.srj.json.gz b/tests/fixtures/am3354-ddr3-block/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b2045766b8308b6eb316a3299cdb5e285754e7f
+GIT binary patch
+literal 17404
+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
+Ab^rhX
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/rk3566-core/input.srj.json.gz b/tests/fixtures/rk3566-core/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..982bee8f61d86a2b56540d77488078ed1ae4f90d
+GIT binary patch
+literal 14255
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+new file mode 100644
+index 0000000..80b6934
+--- /dev/null
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -0,0 +1,50 @@
++{
++ "lanes": {
++  "router": {
++   "layerZ": {
++    "top": 0,
++    "inner1": 0.111,
++    "inner2": 0.727,
++    "inner3": 0.841,
++    "inner4": 1.457,
++    "bottom": 1.548
++   },
++   "layerDelay": {
++    "top": 1,
++    "bottom": 1,
++    "inner3": 1.16
++   },
++   "viaDelayFactor": 1.2
++  }
++ },
++ "nets": {
++  "planeNets": {
++   "GND": "inner1",
++   "VDD_CPU": "inner2",
++   "VDD_LOGIC": "inner2",
++   "VDD_GPU": "inner2",
++   "VDD_NPU": "inner2",
++   "VCC_DDR": "inner2",
++   "VCC0V6_DDR": "inner2"
++  },
++  "planeLayers": [
++   "inner1",
++   "inner2",
++   "inner4"
++  ],
++  "currents": {
++   "VCC_1V8": 0.8,
++   "VCC_3V3": 0.6,
++   "VCCA_1V8": 0.3,
++   "VCCIO_SD": 0.3,
++   "VCCIO6": 0.1,
++   "VDDA_0V9": 0.3,
++   "VDDA0V9_IMAGE": 0.1,
++   "VCC3V3_PMU": 0.2,
++   "VDDA0V9_PMU": 0.1,
++   "VCCA1V8_PMU": 0.2,
++   "VCCA1V8_IMAGE": 0.1
++  },
++  "viaAmps": 0.6
++ }
++}
+diff --git a/tests/fixtures/rk3566-core/provenance.json b/tests/fixtures/rk3566-core/provenance.json
+new file mode 100644
+index 0000000..c105f71
+--- /dev/null
++++ b/tests/fixtures/rk3566-core/provenance.json
+@@ -0,0 +1,13 @@
++{
++ "source": "Abse2001/rk3566-lpddr4-module source/design (netlist.json, pads.json, currents.json) and source/route/ddr.input.json (buses, pairs)",
++ "stackup": "JLC06161H-1080A, 6 layers: top / GND / supply islands / signal / GND / bottom",
++ "lengthRules": "Rockchip RK356x hardware design guide, LPDDR4: pair P/N 12 mil, CA to CK 500 mil, DQ/DMI to DQS 600 mil",
++ "parts": 80,
++ "pads": 921,
++ "connections": {
++  "total": 87,
++  "ddr": 67,
++  "plane": 7,
++  "routedSupplyAndCalibration": 13
++ }
++}
+diff --git a/tests/fixtures/rk3566-ddr/input.srj.json.gz b/tests/fixtures/rk3566-ddr/input.srj.json.gz
+new file mode 100644
+index 0000000000000000000000000000000000000000..95395076396471d19d275bdd2f25f252e782d37b
+GIT binary patch
+literal 10314
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/fixtures/rk3566-ddr/options.json b/tests/fixtures/rk3566-ddr/options.json
+new file mode 100644
+index 0000000..c0b2a45
+--- /dev/null
++++ b/tests/fixtures/rk3566-ddr/options.json
+@@ -0,0 +1,20 @@
++{
++ "lanes": {
++  "router": {
++   "layerZ": {
++    "top": 0,
++    "inner1": 0.111,
++    "inner2": 0.727,
++    "inner3": 0.841,
++    "inner4": 1.457,
++    "bottom": 1.548
++   },
++   "layerDelay": {
++    "top": 1,
++    "bottom": 1,
++    "inner3": 1.16
++   },
++   "viaDelayFactor": 1.2
++  }
++ }
++}
+diff --git a/tests/fixtures/rk3566-ddr/provenance.json b/tests/fixtures/rk3566-ddr/provenance.json
+new file mode 100644
+index 0000000..a7050f9
+--- /dev/null
++++ b/tests/fixtures/rk3566-ddr/provenance.json
+@@ -0,0 +1,10 @@
++{
++ "source": "tests/fixtures/rk3566-core, built by scripts/negotiated/build-ddr-examples.ts",
++ "connections": 66,
++ "layers": 6,
++ "allowedLayers": [
++  "top",
++  "inner3",
++  "bottom"
++ ]
++}
+-- 
+2.43.0
+

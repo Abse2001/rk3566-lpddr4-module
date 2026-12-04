@@ -1,0 +1,162 @@
+From babf17954e597783f9f6b3966b6219977d695a73 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 19:47:44 +0000
+Subject: [PATCH 23/27] Local DDR solver: mesh result accepted only when
+ connected and clear; lane margins and breakout margin follow the spacing
+ classes
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/mesh-ordinary-nets.ts     | 35 ++++++++++++++++++++++++++++++++---
+ lib/negotiated-lane-router.ts | 35 +++++++++++++++++++++++++++++++----
+ 2 files changed, 63 insertions(+), 7 deletions(-)
+
+diff --git a/lib/mesh-ordinary-nets.ts b/lib/mesh-ordinary-nets.ts
+index b1b87ac..ac91136 100644
+--- a/lib/mesh-ordinary-nets.ts
++++ b/lib/mesh-ordinary-nets.ts
+@@ -1,5 +1,7 @@
+ import { AutoroutingPipelineSolver } from "@tscircuit/capacity-autorouter"
++import { validateOriginalEndpointConnectivity } from "@tscircuit/fanout-solver"
+ import { BaseSolver } from "@tscircuit/solver-utils"
++import { drawnCopperIssues } from "./negotiated-route-checks"
+ import type { SimpleRouteJson, Trace } from "./types"
+ 
+ type Obstacle = SimpleRouteJson["obstacles"][number]
+@@ -85,9 +87,9 @@ export class MeshOrdinaryNetSolver extends BaseSolver {
+   private readonly names: Set<string>
+ 
+   constructor(
+-    input: SimpleRouteJson,
++    private readonly input: SimpleRouteJson,
+     connectionNames: string[],
+-    fixed: Trace[],
++    private readonly fixed: Trace[],
+     options: MeshOrdinaryNetOptions = {},
+   ) {
+     super()
+@@ -127,6 +129,24 @@ export class MeshOrdinaryNetSolver extends BaseSolver {
+     this.router = new AutoroutingPipelineSolver(srj as never)
+   }
+ 
++  private firstDefect(traces: Trace[]): string | undefined {
++    const issues = drawnCopperIssues(this.input, [...this.fixed, ...traces])
++    if (issues.length) return `${issues.length} clearance defects, first: ${issues[0].message}`
++    const connectivity = validateOriginalEndpointConnectivity({
++      inputSrj: {
++        ...this.input,
++        connections: this.input.connections.filter((c) => this.names.has(c.name)),
++      },
++      routedSrj: {
++        ...this.input,
++        traces: [...(this.input.traces ?? []), ...this.fixed, ...traces],
++      },
++    } as never)
++    if (!connectivity.valid)
++      return `${connectivity.checkedConnectionCount - connectivity.connectedConnectionCount} connections left open`
++    return undefined
++  }
++
+   override _step(): void {
+     if (!this.router) {
+       this.solved = true
+@@ -140,11 +160,20 @@ export class MeshOrdinaryNetSolver extends BaseSolver {
+     }
+     if (!this.router.solved) return
+     const out = this.router.getOutputSimpleRouteJson()
+-    this.traces = ((out.traces ?? []) as any[]).map((t) => ({
++    const traces: Trace[] = ((out.traces ?? []) as any[]).map((t) => ({
+       ...t,
+       type: "pcb_trace",
+       connection_name: t.connection_name,
+     }))
++    // The result is used only if it stands on this board's own rules: every connection joined and
++    // the copper clear of everything already there. Otherwise the caller routes these nets itself.
++    const defect = this.firstDefect(traces)
++    if (defect) {
++      this.error = `mesh autorouter result rejected: ${defect}`
++      this.failed = true
++      return
++    }
++    this.traces = traces
+     this.solved = true
+   }
+ }
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index f46a7bd..bed61f2 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -128,7 +128,12 @@ export function* negotiatedLanePasses(
+     maxViasPerSignal: 2,
+     // The processor vendor's spacing classes, centre to centre in trace widths, kept outside the
+     // package breakouts: { withinBus, pairToOthers }. Null keeps only the copper clearance.
+-    ddrSpacing: null as { withinBus: number; pairToOthers: number } | null,
++    ddrSpacing: null as {
++      withinBus: number
++      pairToOthers: number
++      /** how far beyond a package's pads its breakout reaches, mm; one ball pitch by default */
++      breakoutMarginMm?: number
++    } | null,
+     preloadedTraces: [] as any[],
+     phases: null as string[][] | null,
+     keepouts: [] as any[],
+@@ -1198,7 +1203,8 @@ export function* negotiatedLanePasses(
+           const d = Math.hypot(a.center.x - b.center.x, a.center.y - b.center.y)
+           if (d > 1e-6) pitch = Math.min(pitch, d)
+         }
+-      const grow = Number.isFinite(pitch) ? pitch : 0
++      const grow =
++        cfg.ddrSpacing!.breakoutMarginMm ?? (Number.isFinite(pitch) ? pitch : 0)
+       boxes.push({
+         x0: Math.min(...pads.map((o: any) => o.center.x - o.width / 2)) - grow,
+         x1: Math.max(...pads.map((o: any) => o.center.x + o.width / 2)) + grow,
+@@ -1232,6 +1238,17 @@ export function* negotiatedLanePasses(
+     if (r <= cfg.w + GAP + 1e-9) return null
+     return n.kind === "fat" ? disk(r + H + 1e-4) : disk(r + 1e-4)
+   }
++  // Rows a net keeps free on each side of its tuning lane. Two lanes whose reservations do not overlap
++  // are 2 * margin + 1 rows apart: one copper pitch by default, the net's spacing class when the board
++  // gives one (the zone between the packages lies outside every breakout).
++  const laneMargin = (n: Net): number => {
++    if (!cfg.ddrSpacing) return 2
++    const spacing =
++      (n.kind === "single"
++        ? cfg.ddrSpacing.withinBus
++        : cfg.ddrSpacing.pairToOthers) * cfg.w
++    return Math.max(2, Math.ceil((spacing / P - 1) / 2))
++  }
+   function buildStamp(n: Net) {
+     const tr: number[][] = perLayer(() => []),
+       vias: number[] = [],
+@@ -1269,7 +1286,12 @@ export function* negotiatedLanePasses(
+     n.stamp = { t, f, v }
+     if (n.laneAt !== undefined) {
+       const row = ((path[n.laneAt] % NN) / NX) | 0
+-      n.stamp.lane = [n.laneLayer!, row - n.below - 2, row + n.above + 2]
++      const margin = laneMargin(n)
++      n.stamp.lane = [
++        n.laneLayer!,
++        row - n.below - margin,
++        row + n.above + margin,
++      ]
+     }
+   }
+ 
+@@ -1338,7 +1360,12 @@ export function* negotiatedLanePasses(
+     for (let j = a; j <= b; j++) if (laneBlocked[l][j]) return Infinity
+     let occ = 0,
+       h = 0
+-    for (let j = Math.max(0, a - 2); j <= Math.min(NY - 1, b + 2); j++) {
++    const margin = laneMargin(n)
++    for (
++      let j = Math.max(0, a - margin);
++      j <= Math.min(NY - 1, b + margin);
++      j++
++    ) {
+       if (occLane[l][j] > occ) occ = occLane[l][j]
+       h += histLane[l][j]
+     }
+-- 
+2.43.0
+

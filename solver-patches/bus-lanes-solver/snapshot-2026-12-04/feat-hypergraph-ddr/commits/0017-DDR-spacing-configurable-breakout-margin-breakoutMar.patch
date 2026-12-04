@@ -1,0 +1,108 @@
+From a35f5d280e2aa5ad93227607356e397da2d2e6a3 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 19:47:37 +0000
+Subject: [PATCH 17/17] DDR spacing: configurable breakout margin
+ (breakoutMarginMm), 2 mm on the RK3566 fixtures
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/ddr-spacing.ts                      | 13 +++++++++++--
+ lib/negotiated-route-checks.ts          |  6 +++++-
+ tests/fixtures/rk3566-core/options.json |  3 ++-
+ tests/fixtures/rk3566-ddr/options.json  |  3 ++-
+ 4 files changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/lib/ddr-spacing.ts b/lib/ddr-spacing.ts
+index bfc072a..ef02c81 100644
+--- a/lib/ddr-spacing.ts
++++ b/lib/ddr-spacing.ts
+@@ -24,6 +24,10 @@ export interface DdrSpacingRules {
+   pairToOthers: number
+   /** routed length of a signal that may run below its spacing, mm */
+   relaxedLengthMm: number
++  /** How far beyond a package's pads its breakout reaches, mm: there traces neck down and fan out
++   * from the ball pitch, and the classes do not apply. Defaults to one ball pitch. Vendors show
++   * the neck-down in their fan-out figures without giving its depth, so it is a board setting. */
++  breakoutMarginMm?: number
+ }
+ 
+ /** The rules with every matched net's bus and differential pair, taken from the whole interface so
+@@ -47,7 +51,11 @@ export const ddrSpacingSpec = (
+       nets[name] = { ...nets[name], pair: pair.connectionNames.join("+") }
+   const matched = new Set(Object.keys(nets))
+   return {
+-    fields: breakoutRegions(input, (name) => matched.has(name)),
++    fields: breakoutRegions(
++      input,
++      (name) => matched.has(name),
++      rules.breakoutMarginMm,
++    ),
+     withinBus: rules.withinBus,
+     toOtherDdr: rules.toOtherDdr,
+     pairToOthers: rules.pairToOthers,
+@@ -69,6 +77,7 @@ export interface Box {
+ export const breakoutRegions = (
+   input: SimpleRouteJson,
+   matched: (connectionName: string) => boolean,
++  breakoutMarginMm?: number,
+ ): Box[] => {
+   const aliases = new Set(
+     input.connections
+@@ -98,7 +107,7 @@ export const breakoutRegions = (
+     for (const a of centres)
+       for (const b of centres)
+         if (a !== b) pitch = Math.min(pitch, Math.hypot(a.x - b.x, a.y - b.y))
+-    const grow = Number.isFinite(pitch) ? pitch : 0
++    const grow = breakoutMarginMm ?? (Number.isFinite(pitch) ? pitch : 0)
+     fields.push({
+       minX: Math.min(...group.map((o) => o.center.x - o.width / 2)) - grow,
+       maxX: Math.max(...group.map((o) => o.center.x + o.width / 2)) + grow,
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+index 83fe0fa..b8e82f1 100644
+--- a/lib/negotiated-route-checks.ts
++++ b/lib/negotiated-route-checks.ts
+@@ -341,7 +341,11 @@ export const ddrSpacingReports = (
+       pairOf.set(name, pair.connectionNames.join("+"))
+   const matched = new Set([...busOf.keys(), ...pairOf.keys()])
+   // ball fields: each package's pads, where escapes run between balls
+-  const fields = breakoutRegions(input, (name) => matched.has(name))
++  const fields = breakoutRegions(
++    input,
++    (name) => matched.has(name),
++    rules.breakoutMarginMm,
++  )
+   const inField = (p: { x: number; y: number }) =>
+     fields.some(
+       (b) => p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY,
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+index 2e5d85e..fa45cac 100644
+--- a/tests/fixtures/rk3566-core/options.json
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -52,7 +52,8 @@
+    "withinBus": 3,
+    "toOtherDdr": 3,
+    "pairToOthers": 4,
+-   "relaxedLengthMm": 0
++   "relaxedLengthMm": 0,
++   "breakoutMarginMm": 2
+   }
+  },
+  "returnPath": {
+diff --git a/tests/fixtures/rk3566-ddr/options.json b/tests/fixtures/rk3566-ddr/options.json
+index da0079c..a048622 100644
+--- a/tests/fixtures/rk3566-ddr/options.json
++++ b/tests/fixtures/rk3566-ddr/options.json
+@@ -22,7 +22,8 @@
+    "withinBus": 3,
+    "toOtherDdr": 3,
+    "pairToOthers": 4,
+-   "relaxedLengthMm": 0
++   "relaxedLengthMm": 0,
++   "breakoutMarginMm": 2
+   }
+  },
+  "returnPath": {
+-- 
+2.43.0
+

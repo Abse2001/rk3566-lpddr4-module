@@ -1,0 +1,374 @@
+From 57bf9902405d1592a0337a41573066765c986902 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 09:40:21 +0000
+Subject: [PATCH 14/27] Negotiated route solver: package-to-package signals in
+ the lane stage, shared plane vias, escalating lane attempts, proportional
+ skew margin, validator fixes
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-lane-router.ts          |  11 ++-
+ lib/negotiated-lane-solver.ts          |  28 +++++--
+ lib/negotiated-net-router.ts           |  29 +++++--
+ lib/negotiated-route-solver.ts         | 101 ++++++++++++++++++++-----
+ scripts/negotiated/validate-routing.ts |  27 ++++++-
+ 5 files changed, 161 insertions(+), 35 deletions(-)
+
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index eb2bf8e..0d6f887 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -2227,16 +2227,19 @@ export function routeNegotiatedLanes(
+       const ms = routable.filter((n) => n.bus === bus)
+       if (!ms.length) continue
+       let top: number, lo: number
++      // the emitted copper differs a little from the length model (bevels, clean-up), more on long
++      // lanes: the allowance is 2 % of the rule, never less than cfg.skewMargin
++      const skewMargin = Math.max(cfg.skewMargin, 0.02 * (bus.maxLengthSkew ?? 0))
+       if (cfg.busWindow?.[bus.busId]) [lo, top] = cfg.busWindow[bus.busId]
+       else if (bus.minLength !== undefined) {
+         top = bus.maxLength - 0.05
+         lo = Math.max(
+           bus.minLength + cfg.windowMargin,
+-          top - (bus.maxLengthSkew ?? Infinity) + cfg.skewMargin,
++          top - (bus.maxLengthSkew ?? Infinity) + skewMargin,
+         )
+       } else if (bus.maxLength !== undefined) {
+         top = bus.maxLength - 0.02
+-        lo = top - (bus.maxLengthSkew ?? 0.635) + cfg.skewMargin
++        lo = top - (bus.maxLengthSkew ?? 0.635) + skewMargin
+       } else {
+         const skew = bus.maxLengthSkew ?? 0.635,
+           bases = ms.map((n) => n.base!).filter(Number.isFinite)
+@@ -2257,7 +2260,7 @@ export function routeNegotiatedLanes(
+             .filter((name) => !routedNames.has(name))
+             .map((name) => frozenLen.get(name))
+             .filter((v): v is number => v !== undefined && v > 0),
+-          fMin = Math.min(...frozen) + skew - cfg.skewMargin - 0.04,
++          fMin = Math.min(...frozen) + skew - skewMargin - 0.04,
+           fMax = Math.max(...frozen),
+           clamp = (t: number) =>
+             frozen.length && fMax <= fMin ? Math.min(Math.max(t, fMax), fMin) : t
+@@ -2266,7 +2269,7 @@ export function routeNegotiatedLanes(
+           for (const t of [b, b + skew].map(clamp))
+             if (cost(t) < cost(best) - 1e-9) best = t
+         top = best + 0.02
+-        lo = top - skew + cfg.skewMargin
++        lo = top - skew + skewMargin
+       }
+       for (const n of ms) {
+         n.top = top
+diff --git a/lib/negotiated-lane-solver.ts b/lib/negotiated-lane-solver.ts
+index 6569955..b041cc0 100644
+--- a/lib/negotiated-lane-solver.ts
++++ b/lib/negotiated-lane-solver.ts
+@@ -23,6 +23,8 @@ export interface NegotiatedLaneOptions {
+   viaCost?: number
+   /** Routing orders tried per stage before its stuck nets are promoted. */
+   attemptsPerStage?: number
++  /** Router options of the n-th attempt at a stage, over `router` (e.g. more congestion pressure on a retry). */
++  attemptRouter?: Record<string, unknown>[]
+   /** Routing order of the first attempt; later attempts take the next ones. */
+   firstSeed?: number
+   /** Times a stage may hand its stuck nets to the stage before it. */
+@@ -33,17 +35,32 @@ export interface NegotiatedLaneOptions {
+ 
+ type Point = { x: number; y: number }
+ 
+-/** The router geometry the input itself states: clearance, via size, via-in-pad, pair gap, signal layers. */
++/** The layers the lanes may use: the allowed layers together with the layers the terminals are on
++ * (a carrier restricted to inner layers still starts and ends on the pads' layer), in stack order. */
++const signalLayers = (input: SimpleRouteJson): string[] | undefined => {
++  if (!input.allowedLayers) return undefined
++  const used = new Set([
++    ...input.allowedLayers,
++    ...input.connections.flatMap((c) => c.pointsToConnect.map((p) => p.layer)),
++  ])
++  const stack = [
++    "top",
++    ...Array.from({ length: Math.max(0, input.layerCount - 2) }, (_, k) => `inner${k + 1}`),
++    "bottom",
++  ]
++  return stack.filter((layer) => used.has(layer))
++}
++
++/** The router geometry the input itself states: clearance, via size, via-in-pad, signal layers.
++ * A pair is drawn at the router's own coupled gap, never closer than the stated one allows. */
+ const designRules = (input: SimpleRouteJson): Record<string, unknown> => {
+   const stated: Record<string, unknown> = {
+     gap: input.minTraceToPadEdgeClearance,
+     viaD: input.minViaPadDiameter ?? (input as { minViaDiameter?: number }).minViaDiameter,
+     viaHole: input.minViaHoleDiameter,
+     allowViaInPad: input.allowViaInPad,
+-    layers: input.allowedLayers,
++    layers: signalLayers(input),
+   }
+-  const pairGaps = (input.differentialPairs ?? []).flatMap((pair) => (pair.traceGap === undefined ? [] : [pair.traceGap]))
+-  if (pairGaps.length) stated.pairGap = Math.min(...pairGaps)
+   return Object.fromEntries(Object.entries(stated).filter(([, rule]) => rule !== undefined))
+ }
+ 
+@@ -209,11 +226,12 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       viaCostByBus: this.viaCostByBus(),
+       ...this.routerOptions,
+       ...(stage.options ?? {}),
++      ...(this.options.attemptRouter?.[this.attempt] ?? {}),
+       seed,
+       preloadedTraces: frozen,
+       onlyNets: stage.connectionNames,
+     })
+-    this.log.push(`stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}): ${result.log.at(-1)}`)
++    this.log.push(`stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}, ${result.iterations} passes): ${result.log.at(-1)}`)
+     this.attempt++
+     if (!result.solved && this.attempt < attempts) return
+     this.attempt = 0
+diff --git a/lib/negotiated-net-router.ts b/lib/negotiated-net-router.ts
+index 23b28f9..1b56f87 100644
+--- a/lib/negotiated-net-router.ts
++++ b/lib/negotiated-net-router.ts
+@@ -431,7 +431,7 @@ export function routeNegotiatedNets(
+     const need = amps > 0 ? widthForAmps(amps) : 0
+     const cls =
+       plane || amps <= 0
+-        ? c.nominalTraceWidth && c.nominalTraceWidth > W0 + EPS
++        ? c.nominalTraceWidth && c.nominalTraceWidth > (W0 + W1) / 2
+           ? 1
+           : 0
+         : amps >= (options.highCurrentAmps ?? 1) || need > W1 + EPS
+@@ -913,10 +913,29 @@ export function routeNegotiatedNets(
+         if (!p) {
+           stub = false
+           ok = false
+-          if (options.onLog)
+-            say(
+-              `    ${n.name}: no path to the terminal at (${t.x.toFixed(2)}, ${t.y.toFixed(2)})${t.part ? ` of ${t.part}` : ""}`,
+-            )
++          if (options.onLog) {
++            // what surrounds the two ends: can a via go in them, can a trace leave them
++            for (const end of [t, n.terms.find((other) => other !== t) ?? t]) {
++              const cells = [...new Set(Array.from(end.nodes, (id) => id % NN))]
++              const layer = (end.nodes[0] / NN) | 0
++              const viaSites = cells.filter((c) => viaOk(c)).length
++              let exits = 0
++              for (const c of cells)
++                for (const [dx, dy] of DIRS) {
++                  const ii = (c % NX) + dx
++                  const jj = ((c / NX) | 0) + dy
++                  if (
++                    inGrid(ii, jj) &&
++                    !cells.includes(jj * NX + ii) &&
++                    !block[0][layer][jj * NX + ii]
++                  )
++                    exits++
++                }
++              say(
++                `    ${n.name}: ${end === t ? "no path to" : "from"} the terminal at (${end.x.toFixed(2)}, ${end.y.toFixed(2)})${end.part ? ` of ${end.part}` : ""}: ${cells.length} cells on ${LAYERS[layer]}, ${viaSites} take a via (via-in-pad ${viaInPad ? "allowed" : "not allowed"}), ${exits} free exits on its layer`,
++              )
++            }
++          }
+           continue
+         }
+         if (phased) {
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index 3747eb9..c034fc6 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -27,6 +27,29 @@ export interface NegotiatedRouteProblem {
+   options: NegotiatedRouteOptions
+ }
+ 
++/** Negotiation settings of the lane stage, the same for every board. A stage is first tried with
++ * gentle history pricing and a short pass limit, which settles an interface with loose length
++ * rules in a few dozen passes; each retry raises the pressure, which is what tightly matched
++ * lanes on two layers need. Any of them can be overridden through `options.lanes`.
++ */
++export const DEFAULT_LANE_OPTIONS: NegotiatedLaneOptions = {
++  attemptsPerStage: 3,
++  attemptRouter: [
++    { histInc: 1, maxIters: 60 },
++    { histInc: 2.5, maxIters: 700 },
++    { histInc: 5, maxIters: 700 },
++  ],
++  router: { stallIters: 60, presMax: 100, maxKicks: 4, kickGrowth: 1 },
++}
++
++const laneOptions = (
++  problem: NegotiatedRouteProblem,
++): NegotiatedLaneOptions => ({
++  ...DEFAULT_LANE_OPTIONS,
++  ...problem.options.lanes,
++  router: { ...DEFAULT_LANE_OPTIONS.router, ...problem.options.lanes?.router },
++})
++
+ /** The connections that carry a length rule: members of a bus or of a differential pair. */
+ export const matchedConnectionNames = (input: SimpleRouteJson): Set<string> =>
+   new Set([
+@@ -34,6 +57,58 @@ export const matchedConnectionNames = (input: SimpleRouteJson): Set<string> =>
+     ...(input.differentialPairs ?? []).flatMap((pair) => pair.connectionNames),
+   ])
+ 
++const padUnder = (
++  input: SimpleRouteJson,
++  point: { x: number; y: number; layer: string },
++) =>
++  input.obstacles.find(
++    (o) =>
++      o.componentId !== undefined &&
++      o.layers.includes(point.layer) &&
++      Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
++      Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
++  )
++
++/** The two packages: the parts the length-matched connections end on. */
++export const packageIds = (input: SimpleRouteJson): Set<string> => {
++  const matched = matchedConnectionNames(input)
++  const ids = new Set<string>()
++  for (const connection of input.connections) {
++    if (!matched.has(connection.name)) continue
++    for (const point of connection.pointsToConnect) {
++      const id = padUnder(input, point)?.componentId
++      if (id !== undefined) ids.add(id)
++    }
++  }
++  return ids
++}
++
++/** The connections of the lane stage: the matched ones, and every other point-to-point signal that
++ * runs from one package to the other. Such a signal crosses the same band as the matched lanes and
++ * has to be given a lane with them, or it finds that band walled off on every layer afterwards.
++ */
++export const laneConnectionNames = (input: SimpleRouteJson): Set<string> => {
++  const names = matchedConnectionNames(input)
++  const packages = packageIds(input)
++  for (const connection of input.connections) {
++    if (names.has(connection.name) || connection.pointsToConnect.length !== 2)
++      continue
++    const ends = connection.pointsToConnect.map(
++      (point) => padUnder(input, point)?.componentId,
++    )
++    if (
++      ends[0] !== undefined &&
++      ends[1] !== undefined &&
++      ends[0] !== ends[1] &&
++      packages.has(ends[0]) &&
++      packages.has(ends[1]) &&
++      connection.pointsToConnect.every((point) => point.layer === "top")
++    )
++      names.add(connection.name)
++  }
++  return names
++}
++
+ /** Routes a whole processor-and-memory core with negotiated congestion.
+  *
+  * Stage `planeDropSolver` gives every pad of a plane net (ground, the core rails) its
+@@ -141,28 +216,18 @@ const reservedEscapes = (
+   const input = problem.input
+   const matched = new Set(matchedConnections.map((c) => c.name))
+   const planes = planeNetNames(problem)
+-  const padAt = (point: { x: number; y: number; layer: string }) =>
+-    input.obstacles.find(
+-      (o) =>
+-        o.componentId !== undefined &&
+-        o.layers.includes(point.layer) &&
+-        Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
+-        Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
+-    )
+-  const packages = new Set(
+-    matchedConnections.flatMap((c) =>
+-      c.pointsToConnect.map((p) => padAt(p)?.componentId),
+-    ),
+-  )
++  const packages = packageIds(input)
+   const layers = input.allowedLayers ?? ["top", "bottom"]
+   const far = (layer: string): string =>
+     layer === layers[0] ? layers[layers.length - 1] : layers[0]
+-  const diameter = input.minViaPadDiameter ?? 0.3
++  // a little wider than a via: the stage that uses the site keeps its own rounding margin around it
++  const diameter = (input.minViaPadDiameter ?? 0.3) + 0.06
+   const sites: Trace[] = []
+   for (const connection of input.connections) {
+     if (matched.has(connection.name) || planes.has(connection.name)) continue
+     connection.pointsToConnect.forEach((point, index) => {
+-      if (!packages.has(padAt(point)?.componentId)) return
++      const part = padUnder(input, point)?.componentId
++      if (part === undefined || !packages.has(part)) return
+       sites.push({
+         type: "pcb_trace",
+         pcb_trace_id: `reserved_escape_${connection.name}_${index}`,
+@@ -205,7 +270,7 @@ class MatchedLaneStage extends BaseSolver {
+ 
+   constructor(problem: StageProblem) {
+     super()
+-    const matched = matchedConnectionNames(problem.input)
++    const matched = laneConnectionNames(problem.input)
+     const connections = problem.input.connections.filter((c) =>
+       matched.has(c.name),
+     )
+@@ -220,7 +285,7 @@ class MatchedLaneStage extends BaseSolver {
+               ...reservedEscapes(problem, connections),
+             ],
+           },
+-          problem.options.lanes,
++          laneOptions(problem),
+         )
+       : null
+     this.activeSubSolver = this.laneSolver
+@@ -259,7 +324,7 @@ class OrdinaryNetStage extends NegotiatedNetSolver {
+   private readonly empty: boolean
+ 
+   constructor(problem: StageProblem) {
+-    const matched = matchedConnectionNames(problem.input)
++    const matched = laneConnectionNames(problem.input)
+     const planes = planeNetNames(problem)
+     const onlyNets = problem.input.connections
+       .filter((c) => !matched.has(c.name) && !planes.has(c.name))
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+index ed0fea6..a29b092 100644
+--- a/scripts/negotiated/validate-routing.ts
++++ b/scripts/negotiated/validate-routing.ts
+@@ -62,8 +62,29 @@ export const validateRouting = (problem: {
+   stackup?: Stackup
+ }): RoutingVerdict => {
+   const { input, routed, newTraces, planeNets, stackup } = problem
+-  const clearance =
+-    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.1
++  // copper-to-copper spacing: one trace width, or the pad clearance where that is smaller
++  const clearance = Math.min(
++    input.minTraceToPadEdgeClearance ??
++      input.defaultObstacleMargin ??
++      input.minTraceWidth,
++    input.minTraceWidth,
++  )
++  // supplied copper (power fanouts) names connections the request does not list: they are known nets
++  const requested = new Set(input.connections.map((c) => c.name))
++  const suppliedNets = [
++    ...new Set(
++      (input.traces ?? []).flatMap((t) =>
++        t.connection_name ? [t.connection_name] : [],
++      ),
++    ),
++  ].filter((name) => !requested.has(name))
++  const drcInput = {
++    ...input,
++    connections: [
++      ...input.connections,
++      ...suppliedNets.map((name) => ({ name, pointsToConnect: [] })),
++    ],
++  }
+   const ordinary = {
+     ...input,
+     connections: input.connections.filter(
+@@ -76,7 +97,7 @@ export const validateRouting = (problem: {
+   })
+   // copper is drawn on a 0.05 mm grid and bevelled: distances are checked to within CLEARANCE_TOLERANCE
+   const copper = validateRoutedCopperDrc({
+-    inputSrj: input,
++    inputSrj: drcInput,
+     routedSrj: routed,
+     clearance: clearance - CLEARANCE_TOLERANCE,
+     allowBlindAndBuriedVias: false,
+-- 
+2.43.0
+

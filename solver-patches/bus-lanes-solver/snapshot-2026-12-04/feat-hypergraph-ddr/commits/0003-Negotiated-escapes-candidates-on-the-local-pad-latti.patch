@@ -1,0 +1,154 @@
+From f958bde60fc4c739a0c84f8669b2d88048a8cd17 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 23:13:47 +0000
+Subject: [PATCH 03/17] Negotiated escapes: candidates on the local pad lattice
+ (no off-lattice vias), symmetric escapes for the members of a differential
+ pair
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiate-signal-dogbones.ts | 97 ++++++++++++++++++++++----------
+ 1 file changed, 66 insertions(+), 31 deletions(-)
+
+diff --git a/lib/negotiate-signal-dogbones.ts b/lib/negotiate-signal-dogbones.ts
+index c9b8308..20a6943 100644
+--- a/lib/negotiate-signal-dogbones.ts
++++ b/lib/negotiate-signal-dogbones.ts
+@@ -30,24 +30,12 @@ interface Endpoint {
+ /** Negotiation rounds before the assignment gives up. */
+ const MAX_ROUNDS = 200
+ 
+-const OCTANTS = [
+-  [1, 0],
+-  [1, 1],
+-  [0, 1],
+-  [-1, 1],
+-  [-1, 0],
+-  [-1, -1],
+-  [0, -1],
+-  [1, -1],
+-] as const
+-
+ /** Escape vias ("dogbones") for every pad terminal whose carrier is another layer, assigned by
+  * negotiated congestion over discrete via positions.
+  *
+- * Each terminal gets the positions where a via of the board's size fits next to its pad: in the
+- * gap between its pad and each nearby pad (in a ball grid, the diagonal site between four balls),
+- * straight out from the pad in each of eight directions, and in the pad itself where the input
+- * allows via-in-pad. Every terminal first takes its preferred position (the same preference as the
++ * Each terminal gets the positions on its local pad lattice where a via of the board's size fits:
++ * the gaps between nearby pads (in a ball grid, the diagonal site between four balls), the same
++ * gaps past an open edge, and the pad itself where the input allows via-in-pad. Every terminal first takes its preferred position (the same preference as the
+  * fanout solver's matcher); positions two terminals cannot both use get dearer each round and
+  * remember it, until no two escapes collide. Throws "No collision-free local dogbone assignment"
+  * when a terminal has no legal position or the negotiation does not settle, as the matcher did.
+@@ -151,27 +139,41 @@ export function negotiateLocalSignalDogbones(
+       })
+       const padReach = Math.max(pad.width, pad.height) / 2
+       const reach = padReach + 2 * (options.viaDiameter + 2 * options.clearance)
+-      const candidates: Point[] = []
+-      for (const other of input.obstacles) {
++      // Candidates follow the local pad lattice, so escape vias line up and leave the channels
++      // between them open on every layer: the gap between the pad and each nearby pad, the same gap
++      // mirrored through the pad (the lattice position on an open side, past the last row), and
++      // the gaps between pairs of nearby pads (the next ring out).
++      const nearby = input.obstacles.filter((other) => {
+         const d = Math.hypot(
+           other.center.x - pad.center.x,
+           other.center.y - pad.center.y,
+         )
+         // the same pad on another layer shares the centre: no gap between them
+-        if (d > options.traceWidth * 1e-3 && d <= 2 * reach)
+-          candidates.push({
+-            x: (pad.center.x + other.center.x) / 2,
+-            y: (pad.center.y + other.center.y) / 2,
+-          })
+-      }
+-      const out = padReach + options.clearance + viaRadius
+-      for (const [dx, dy] of OCTANTS) {
+-        const len = Math.hypot(dx, dy)
+-        candidates.push({
+-          x: point.x + (dx / len) * out,
+-          y: point.y + (dy / len) * out,
+-        })
++        return d > options.traceWidth * 1e-3 && d <= 2 * reach
++      })
++      const candidates: Point[] = []
++      const mid = (a: Point, b: Point) => ({
++        x: (a.x + b.x) / 2,
++        y: (a.y + b.y) / 2,
++      })
++      for (const other of nearby) {
++        candidates.push(mid(pad.center, other.center))
++        candidates.push(
++          mid(pad.center, {
++            x: 2 * pad.center.x - other.center.x,
++            y: 2 * pad.center.y - other.center.y,
++          }),
++        )
+       }
++      for (let a = 0; a < nearby.length; a++)
++        for (let b = a + 1; b < nearby.length; b++)
++          if (
++            Math.hypot(
++              nearby[a].center.x - nearby[b].center.x,
++              nearby[a].center.y - nearby[b].center.y,
++            ) <= reach
++          )
++            candidates.push(mid(nearby[a].center, nearby[b].center))
+       if (input.allowViaInPad) candidates.push({ x: point.x, y: point.y })
+       const inPad = (p: Point) =>
+         Math.abs(p.x - pad.center.x) < pad.width / 2 + viaRadius &&
+@@ -270,6 +272,33 @@ export function negotiateLocalSignalDogbones(
+           reachOf(a) + reachOf(b) + viaSeparation + viaToTrace,
+     ),
+   )
++  // The two members of a differential pair escaping from one package: common practice (and the
++  // coupled routing that follows) wants their vias side by side, both stubs leaving the same way.
++  const partner = endpoints.map((a) => {
++    const pair = input.differentialPairs?.find((p) =>
++      p.connectionNames.includes(a.name),
++    )
++    if (!pair) return -1
++    const other = pair.connectionNames.find((n) => n !== a.name)
++    return endpoints.findIndex(
++      (b) =>
++        b.name === other &&
++        Math.hypot(b.source.x - a.source.x, b.source.y - a.source.y) <=
++          reachOf(a) + reachOf(b),
++    )
++  })
++  /** mm by which a pair member's escape is not a translate of its partner's */
++  const asymmetry = (i: number, p: Point, choices: number[]) => {
++    const j = partner[i]
++    if (j < 0) return 0
++    const a = endpoints[i]
++    const b = endpoints[j]
++    const q = b.sites[choices[j]]
++    return Math.hypot(
++      p.x - a.source.x - (q.x - b.source.x),
++      p.y - a.source.y - (q.y - b.source.y),
++    )
++  }
+   const choice = endpoints.map(() => 0)
+   const history = endpoints.map((e) => e.sites.map(() => 0))
+   // a preference step is worth one rank unit; a collision costs `present` of them
+@@ -285,7 +314,13 @@ export function negotiateLocalSignalDogbones(
+           const j = endpoints.indexOf(b)
+           if (collide(a, p, b, b.sites[choice[j]])) clashes++
+         }
+-        const cost = s + present * clashes + history[i][s]
++        // a preference step is one unit; a pair escape that is not symmetric costs a unit per
++        // track pitch of asymmetry
++        const cost =
++          s +
++          present * clashes +
++          history[i][s] +
++          asymmetry(i, p, choice) / (options.traceWidth + options.clearance)
+         if (cost < best - 1e-9) {
+           best = cost
+           choice[i] = s
+-- 
+2.43.0
+

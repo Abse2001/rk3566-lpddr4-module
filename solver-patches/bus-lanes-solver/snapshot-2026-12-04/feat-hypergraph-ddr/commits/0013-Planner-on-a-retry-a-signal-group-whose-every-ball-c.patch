@@ -1,0 +1,216 @@
+From 525c77a680b38584eb1273ed53cae5d1432b16da Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 13:52:20 +0000
+Subject: [PATCH 13/17] Planner: on a retry, a signal group whose every ball
+ can leave its package on the surface stays on its pad layer without vias
+ (canEscapeOnSurface)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/bus-lanes-pipeline-solver.ts |  27 +++++-
+ lib/surface-escapes.ts           | 146 +++++++++++++++++++++++++++++++
+ 2 files changed, 169 insertions(+), 4 deletions(-)
+ create mode 100644 lib/surface-escapes.ts
+
+diff --git a/lib/bus-lanes-pipeline-solver.ts b/lib/bus-lanes-pipeline-solver.ts
+index 7bc3322..a2699cb 100644
+--- a/lib/bus-lanes-pipeline-solver.ts
++++ b/lib/bus-lanes-pipeline-solver.ts
+@@ -1,3 +1,5 @@
++import { signalWidth } from "./repair-bus-dogbones"
++import { canEscapeOnSurface } from "./surface-escapes"
+ import { type DdrSpacingRules, ddrSpacingSpec } from "./ddr-spacing"
+ import { effectiveCarrierLayers } from "./effective-carrier-layers"
+ import { nativeGroupsEligible, routeNativeGroups } from "./route-native-groups"
+@@ -919,14 +921,31 @@ export class BusLanesPipelineSolver extends BaseSolver {
+           .filter((p) => !(p.layers ?? [p.layer]).includes(l)).length
+       const rank = (l: string) =>
+         preferred.includes(l) ? preferred.indexOf(l) : preferred.length
++      // A retry measures each ball before routing: a group whose every ball can leave its package
++      // on this layer without a via (canEscapeOnSurface) does not pay for the pad field there.
++      const escapesOnSurface = (layer: string) =>
++        this.attempt > 0 &&
++        members.every((connection) =>
++          connection.pointsToConnect.every(
++            (point) =>
++              (point.layers ?? [point.layer]).includes(layer) &&
++              canEscapeOnSurface(
++                this.routingInput,
++                connection,
++                { ...point, layer },
++                signalWidth(this.routingInput, connection),
++              ),
++          ),
++        )
+       const layerCost = new Map(
+         allowed.map((layer) => [
+           layer,
+           countVias(layer) +
+-            this.routingInput.obstacles.filter(
+-              (o) => o.componentId && o.layers.includes(layer),
+-            ).length /
+-              8,
++            (escapesOnSurface(layer)
++              ? 0
++              : this.routingInput.obstacles.filter(
++                  (o) => o.componentId && o.layers.includes(layer),
++                ).length / 8),
+         ]),
+       )
+       const retryOrder = new Map(
+diff --git a/lib/surface-escapes.ts b/lib/surface-escapes.ts
+new file mode 100644
+index 0000000..aa8d4a0
+--- /dev/null
++++ b/lib/surface-escapes.ts
+@@ -0,0 +1,146 @@
++import type { Connection, Obstacle, SimpleRouteJson, Terminal } from "./types"
++
++interface Raster {
++  x0: number
++  y0: number
++  nx: number
++  ny: number
++  step: number
++  /** index into `pads` of the one pad blocking a cell, -1 when free, -2 when several block it */
++  owner: Int32Array
++  pads: Obstacle[]
++}
++
++const rasters = new WeakMap<Obstacle[], Map<string, Raster>>()
++
++/** Each package's pads on one layer, rasterised at a twentieth of a trace width (or finer) with
++ * every pad grown by the trace's half width and the copper clearance. */
++const rasterFor = (
++  input: SimpleRouteJson,
++  componentId: string,
++  layer: string,
++  width: number,
++): Raster => {
++  let byKey = rasters.get(input.obstacles)
++  if (!byKey) {
++    byKey = new Map()
++    rasters.set(input.obstacles, byKey)
++  }
++  const key = JSON.stringify([componentId, layer, width])
++  const cached = byKey.get(key)
++  if (cached) return cached
++  const clearance =
++    input.minTraceToPadEdgeClearance ?? input.defaultObstacleMargin ?? 0.075
++  const reach = width / 2 + clearance
++  const own = input.obstacles.filter(
++    (o) => o.componentId === componentId && o.layers.includes(layer),
++  )
++  const margin = 2 * reach
++  const x0 = Math.min(...own.map((o) => o.center.x - o.width / 2)) - margin
++  const x1 = Math.max(...own.map((o) => o.center.x + o.width / 2)) + margin
++  const y0 = Math.min(...own.map((o) => o.center.y - o.height / 2)) - margin
++  const y1 = Math.max(...own.map((o) => o.center.y + o.height / 2)) + margin
++  const step = Math.min(width, clearance) / 5
++  const nx = Math.ceil((x1 - x0) / step) + 1
++  const ny = Math.ceil((y1 - y0) / step) + 1
++  // every copper obstacle on the layer near the package, its own pads included
++  const pads = input.obstacles.filter(
++    (o) =>
++      o.layers.includes(layer) &&
++      o.center.x + o.width / 2 + reach >= x0 &&
++      o.center.x - o.width / 2 - reach <= x1 &&
++      o.center.y + o.height / 2 + reach >= y0 &&
++      o.center.y - o.height / 2 - reach <= y1,
++  )
++  const owner = new Int32Array(nx * ny).fill(-1)
++  pads.forEach((o, k) => {
++    const ix0 = Math.max(
++      0,
++      Math.floor((o.center.x - o.width / 2 - reach - x0) / step),
++    )
++    const ix1 = Math.min(
++      nx - 1,
++      Math.ceil((o.center.x + o.width / 2 + reach - x0) / step),
++    )
++    const iy0 = Math.max(
++      0,
++      Math.floor((o.center.y - o.height / 2 - reach - y0) / step),
++    )
++    const iy1 = Math.min(
++      ny - 1,
++      Math.ceil((o.center.y + o.height / 2 + reach - y0) / step),
++    )
++    for (let iy = iy0; iy <= iy1; iy++)
++      for (let ix = ix0; ix <= ix1; ix++) {
++        const dx = Math.max(
++          Math.abs(x0 + ix * step - o.center.x) - o.width / 2,
++          0,
++        )
++        const dy = Math.max(
++          Math.abs(y0 + iy * step - o.center.y) - o.height / 2,
++          0,
++        )
++        if (Math.hypot(dx, dy) >= reach - 1e-9) continue
++        const id = iy * nx + ix
++        owner[id] = owner[id] === -1 ? k : -2
++      }
++  })
++  const raster = { x0, y0, nx, ny, step, owner, pads }
++  byKey.set(key, raster)
++  return raster
++}
++
++/** Whether a trace of `width` can leave the package pad under `point` on the pad's own layer,
++ * between the other pads at copper clearance, without a via. A quick flood fill on a raster of the
++ * package: it ignores the other signals' traces, so it predicts which balls can escape on the
++ * surface, not a route. A terminal that is not a package pad counts as reachable. */
++export const canEscapeOnSurface = (
++  input: SimpleRouteJson,
++  connection: Connection,
++  point: Terminal,
++  width: number,
++): boolean => {
++  const owners = new Set(
++    [
++      connection.name,
++      connection.source_trace_id,
++      point.pointId,
++      point.pcb_port_id,
++    ].filter((s): s is string => !!s),
++  )
++  const pad = input.obstacles.find(
++    (o) =>
++      o.componentId &&
++      o.layers.includes(point.layer) &&
++      o.connectedTo.some((id) => owners.has(id)) &&
++      Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-6 &&
++      Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-6,
++  )
++  if (!pad?.componentId) return true
++  const r = rasterFor(input, pad.componentId, point.layer, width)
++  // the pad's own copper, and any other copper of the same signal, is passable
++  const passable = new Set(
++    r.pads
++      .map((o, k) => (o.connectedTo.some((id) => owners.has(id)) ? k : -1))
++      .filter((k) => k >= 0),
++  )
++  const free = (id: number) => r.owner[id] === -1 || passable.has(r.owner[id])
++  const ix = Math.round((point.x - r.x0) / r.step)
++  const iy = Math.round((point.y - r.y0) / r.step)
++  const start = iy * r.nx + ix
++  const seen = new Uint8Array(r.nx * r.ny)
++  const queue = [start]
++  seen[start] = 1
++  while (queue.length) {
++    const id = queue.pop()!
++    const cx = id % r.nx
++    const cy = (id - cx) / r.nx
++    if (cx === 0 || cy === 0 || cx === r.nx - 1 || cy === r.ny - 1) return true
++    for (const next of [id + 1, id - 1, id + r.nx, id - r.nx])
++      if (!seen[next] && free(next)) {
++        seen[next] = 1
++        queue.push(next)
++      }
++  }
++  return false
++}
+-- 
+2.43.0
+

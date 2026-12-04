@@ -1,0 +1,157 @@
+From 7b964118a6d5ffc030fb61498eb74afebde672b0 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 00:29:11 +0000
+Subject: [PATCH 05/17] Escape vias: exact matching first, negotiated sites
+ when no collision-free match exists; negotiated sites prefer gaps between
+ three or more pads
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/alternate-signal-dogbones.ts | 17 +++++++++-----
+ lib/initial-signal-dogbones.ts   | 22 +++++++++++++++++-
+ lib/negotiate-signal-dogbones.ts | 38 +++++++++++++++++++++++++++-----
+ 3 files changed, 64 insertions(+), 13 deletions(-)
+
+diff --git a/lib/alternate-signal-dogbones.ts b/lib/alternate-signal-dogbones.ts
+index c484172..d821bb6 100644
+--- a/lib/alternate-signal-dogbones.ts
++++ b/lib/alternate-signal-dogbones.ts
+@@ -1,6 +1,5 @@
+ import { backwardFacingPackageTerminals } from "./backward-facing-package-terminals"
+-import type { routeLocalSignalDogbones } from "@tscircuit/fanout-solver"
+-import { negotiateLocalSignalDogbones } from "./negotiate-signal-dogbones"
++import { routeLocalSignalDogbones } from "@tscircuit/fanout-solver"
+ import type { SimpleRouteJson, Point } from "./types"
+ 
+ /** The site matcher's preferred quadrant is expressed in a routing frame.
+@@ -10,6 +9,15 @@ export function routeAlternateSignalDogbones(
+   input: SimpleRouteJson,
+   options: Parameters<typeof routeLocalSignalDogbones>[1],
+   attempt: number,
++  /** how the via sites are assigned: the fanout solver's matcher unless the caller names another */
++  assign: (
++    input: SimpleRouteJson,
++    options: Parameters<typeof routeLocalSignalDogbones>[1],
++  ) => ReturnType<typeof routeLocalSignalDogbones> = (scene, siteOptions) =>
++    routeLocalSignalDogbones(
++      scene as Parameters<typeof routeLocalSignalDogbones>[0],
++      siteOptions,
++    ),
+ ): ReturnType<typeof routeLocalSignalDogbones> {
+   const delta = input.connections.reduce(
+     (s, c) => ({
+@@ -70,10 +78,7 @@ export function routeAlternateSignalDogbones(
+       route: t.route.map((p) => rotate(p, turns)),
+     })),
+   }
+-  const result = negotiateLocalSignalDogbones(
+-    rotated as SimpleRouteJson,
+-    options,
+-  )
++  const result = assign(rotated as SimpleRouteJson, options)
+   return {
+     connections: result.connections.map((c) => ({
+       ...c,
+diff --git a/lib/initial-signal-dogbones.ts b/lib/initial-signal-dogbones.ts
+index 8eee274..a6ca23e 100644
+--- a/lib/initial-signal-dogbones.ts
++++ b/lib/initial-signal-dogbones.ts
+@@ -1,10 +1,13 @@
+ import { routeAlternateSignalDogbones } from "./alternate-signal-dogbones"
++import { negotiateLocalSignalDogbones } from "./negotiate-signal-dogbones"
+ import { isUnroutedComponentPad } from "./is-unrouted-component-pad"
+ import type { Connection, SimpleRouteJson } from "./types"
+ 
+ type Options = Parameters<typeof routeAlternateSignalDogbones>[1]
+ 
+-/** A pad-layer route needs no local via. If the preferred carrier allocation
++/** An exact (matched) assignment of escape vias is tried first, on the preferred allocation and on
++ * relaxed ones; where none exists the sites are negotiated (negotiateLocalSignalDogbones).
++ * A pad-layer route needs no local via. If the preferred carrier allocation
+  * fails, keep signals with no legal local via on their allowed native surface.
+  * Bus co-location is a preference; differential partners must remain together.
+  * Only solver-owned approaches change. Supplied copper remains immutable. */
+@@ -147,6 +150,23 @@ export function initialSignalDogbones(
+         if (result) return result
+       }
+     }
++    // No exact assignment exists for any allocation tried: the package is over-constrained for a
++    // collision-free match. Negotiate the sites instead, on the preferred allocation: contested
++    // sites get dearer until every ball has one of its own.
++    try {
++      return routeAlternateSignalDogbones(
++        input,
++        options,
++        attempt,
++        negotiateLocalSignalDogbones,
++      )
++    } catch (negotiated) {
++      if (
++        !(negotiated instanceof Error) ||
++        negotiated.message !== "No collision-free local dogbone assignment"
++      )
++        throw negotiated
++    }
+     throw contextualError(
+       error,
+       changed ? "native_fallback_assignment" : "preferred_assignment",
+diff --git a/lib/negotiate-signal-dogbones.ts b/lib/negotiate-signal-dogbones.ts
+index 20a6943..906b941 100644
+--- a/lib/negotiate-signal-dogbones.ts
++++ b/lib/negotiate-signal-dogbones.ts
+@@ -203,11 +203,37 @@ export function negotiateLocalSignalDogbones(
+           owners,
+         )
+       // the fanout solver's preference: one interstitial quadrant for every terminal, so
+-      // neighbouring stubs do not oppose each other, then the shortest stub
+-      const rank = (p: Point) =>
+-        Number(p.x < point.x) * 2 +
+-        Number(p.y > point.y) * 2 +
+-        Math.hypot(p.x - point.x, p.y - point.y)
++      // neighbouring stubs do not oppose each other; then a position between more pads; then the
++      // shortest stub
++      const quadrant = (p: Point) =>
++        Number(p.x < point.x) * 2 + Number(p.y > point.y) * 2
++      // How many pads a position sits between: the pads whose edges are about as close as the
++      // nearest one. A via in the gap between three or four pads (the diagonal site of a ball grid)
++      // leaves the channels between them open; one on the line between two pads blocks that
++      // channel on every layer. Engineers place dogbones in the first kind of gap.
++      const edgeDistance = (p: Point, o: (typeof nearby)[number]) =>
++        Math.hypot(
++          Math.max(0, Math.abs(p.x - o.center.x) - o.width / 2),
++          Math.max(0, Math.abs(p.y - o.center.y) - o.height / 2),
++        )
++      const surrounding = [pad, ...nearby]
++      const gapDegree = (p: Point) => {
++        const distances = surrounding.map((o) => edgeDistance(p, o))
++        const nearest = Math.min(...distances)
++        return Math.min(
++          3,
++          new Set(
++            surrounding
++              .filter((_, k) => distances[k] <= nearest + options.clearance / 2)
++              .map((o) => `${o.center.x.toFixed(4)},${o.center.y.toFixed(4)}`),
++          ).size,
++        )
++      }
++      const rank = (a: Point, b: Point) =>
++        quadrant(a) - quadrant(b) ||
++        gapDegree(b) - gapDegree(a) ||
++        Math.hypot(a.x - point.x, a.y - point.y) -
++          Math.hypot(b.x - point.x, b.y - point.y)
+       const seen = new Set<string>()
+       const sites = candidates
+         .filter((p) => {
+@@ -216,7 +242,7 @@ export function negotiateLocalSignalDogbones(
+           seen.add(key)
+           return Math.hypot(p.x - point.x, p.y - point.y) <= reach && fits(p)
+         })
+-        .sort((a, b) => rank(a) - rank(b))
++        .sort(rank)
+       if (!sites.length)
+         throw Error("No collision-free local dogbone assignment")
+       endpoints.push({
+-- 
+2.43.0
+

@@ -40,3 +40,11 @@ What they add (short list; the code is the reference):
 4. Rip-up-and-reroute repair script (`scripts/repair.ts`): rips up the named nets and routes them again with every
    other trace of the routed board frozen.
 5. Escape-capacity ILP (`scripts/capacity.py`): how many DDR balls can leave a BGA field at once on the signal layers.
+
+## Full solver snapshot (2026-12-04)
+
+`bus-lanes-solver/snapshot-2026-12-04/` holds both local solver branches in full, as patch sets that rebuild them
+exactly (commits, uncommitted work, untracked scripts): `local-ddr-spec` (the grid DDR router behind the in-spec
+RK3566 block, including later work than `in-spec-ddr/`) and `feat-hypergraph-ddr` (`NegotiatedRouteSolver` and the
+fixture builders, including the AM3354 core builder). Its README says how to rebuild each one.
+

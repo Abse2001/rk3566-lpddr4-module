@@ -1,0 +1,70 @@
+From 0ea9947866f14966c8dccdce66b28410b1717f82 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 02:14:08 +0000
+Subject: [PATCH 09/17] Revert per-signal layer choice and per-connection
+ budget for shared-layer buses
+
+It lets the RK3566 lane negotiation get closer (7 to 11 signals left instead of 15 to 18) but
+regresses am3352/inner-layers-right (passes in 104 s before, runs out of iterations after).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/route-shared-layer-buses.ts | 21 ++++++++-------------
+ 1 file changed, 8 insertions(+), 13 deletions(-)
+
+diff --git a/lib/route-shared-layer-buses.ts b/lib/route-shared-layer-buses.ts
+index aea6acc..3b8f954 100644
+--- a/lib/route-shared-layer-buses.ts
++++ b/lib/route-shared-layer-buses.ts
+@@ -32,11 +32,9 @@ export function* routeSharedLayerBuses(
+   let serial = 0
+   const fixed = fixedCopper(allocation)
+   const bounded = allocation.buses?.some((bus) => bus.maxLength !== undefined)
+-  // Every signal and pair may use any signal layer its escape via reaches, with or without a
+-  // length limit: the negotiation, not the first allocation, settles which carrier each one takes.
+-  const availableLayers = new Map(
+-    native.connections.map((c) => [c.name, signalLayers(native, c)]),
+-  )
++  const availableLayers = bounded
++    ? new Map(native.connections.map((c) => [c.name, signalLayers(native, c)]))
++    : terminalLayers
+   const plans = planSharedPairCorridors(allocation, availableLayers)
+   for (const paired of plans) {
+     if (!paired) {
+@@ -60,7 +58,9 @@ export function* routeSharedLayerBuses(
+     const reachableLayers = new Map<string, string[]>()
+     for (const connection of ordinary) {
+       const reachableForConnection: string[] = []
+-      for (const layer of availableLayers.get(connection.name)!) {
++      for (const layer of bounded
++        ? availableLayers.get(connection.name)!
++        : [connection.pointsToConnect[0].layer]) {
+         const key = JSON.stringify([
+           connection.name,
+           layer,
+@@ -127,19 +127,14 @@ export function* routeSharedLayerBuses(
+       pairedTraces: paired,
+       traceWidths: widths,
+       reportProgress: undefined,
+-      terminalLayers: reachableLayers,
++      terminalLayers: bounded ? reachableLayers : new Map(),
+       enableTerminalReservations: () => !bounded,
+       deferRetainedSelfClearance: true,
+     })
+     let state = route.next(),
+       steps = 0
+     try {
+-      // the same search budget for every connection, so a large interface is not cut off before
+-      // each of its signals has been routed
+-      while (
+-        !state.done &&
+-        steps++ < (bounded ? 300000 : 6000 * ordinary.length)
+-      ) {
++      while (!state.done && steps++ < (bounded ? 300000 : 16000)) {
+         yield
+         state = route.next()
+       }
+-- 
+2.43.0
+

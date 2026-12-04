@@ -1,0 +1,1060 @@
+From eb10b8f4d79c5b830ce4821dd379adc0b46a7a68 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 16:16:44 +0000
+Subject: [PATCH 15/27] Negotiated route solver: matched stage runs the
+ bus-lanes pipeline beside the negotiated lanes, pass-by-pass lane solver with
+ verified copper, fail fast on shut-in nets
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-lane-router.ts          |  79 +++++++-
+ lib/negotiated-lane-solver.ts          | 268 +++++++++++++++++--------
+ lib/negotiated-net-router.ts           |   3 +
+ lib/negotiated-route-checks.ts         | 184 +++++++++++++++++
+ lib/negotiated-route-solver.ts         |  89 +++++---
+ scripts/negotiated/benchmark.ts        |   7 +-
+ scripts/negotiated/validate-routing.ts | 137 +++----------
+ 7 files changed, 532 insertions(+), 235 deletions(-)
+ create mode 100644 lib/negotiated-route-checks.ts
+
+diff --git a/lib/negotiated-lane-router.ts b/lib/negotiated-lane-router.ts
+index 0d6f887..26d809d 100644
+--- a/lib/negotiated-lane-router.ts
++++ b/lib/negotiated-lane-router.ts
+@@ -1,3 +1,4 @@
++import { segmentDistance } from "./geometry"
+ // Negotiated two-layer DDR router with mid-route vias, reserved tuning lanes and coupled pairs.
+ // Board space in mm, +X right, +Y up. Input/Output: SimpleRouteJson (tscircuit).
+ //
+@@ -22,6 +23,19 @@ export function routeNegotiatedLanes(
+   input: any,
+   options: Record<string, any> = {},
+ ): NegotiatedLaneResult {
++  const passes = negotiatedLanePasses(input, options)
++  for (;;) {
++    const pass = passes.next()
++    if (pass.done) return pass.value
++  }
++}
++
++/** The same routing one negotiation pass at a time: every `next()` runs a pass and yields the search
++ * nodes expanded so far, the last one returns the result. */
++export function* negotiatedLanePasses(
++  input: any,
++  options: Record<string, any> = {},
++): Generator<number, NegotiatedLaneResult> {
+   const srj = structuredClone(input)
+   const cfg = {
+     p: 0.05,
+@@ -1373,6 +1387,8 @@ export function routeNegotiatedLanes(
+     n.dst = (n.dst % NN) + best.layer * NN
+     return true
+   }
++  /** Search nodes expanded so far: the router's measure of work done. */
++  let expansions = 0
+   function routeCore(n: Net, cap: number): boolean {
+     gen++
+     const heap = new Heap(),
+@@ -1431,6 +1447,7 @@ export function routeNegotiatedLanes(
+       const id = heap.pop()
+       if (DONE[id] === gen) continue
+       DONE[id] = gen
++      expansions++
+       if (id === dstId) {
+         found = true
+         break
+@@ -2173,14 +2190,55 @@ export function routeNegotiatedLanes(
+     )
+     // judge the copper the trims actually produce, not the trims asked for: a trim the run cannot hold
+     // comes out shorter, and the pair would pass as tuned while its members still differ
+-    const got = sane ? [0, 1].map((k) => joinMember(n, k, mem.pts[k]).len) : [0, Infinity]
++    const joined = sane ? [0, 1].map((k) => joinMember(n, k, mem.pts[k])) : null
++    const got = joined ? joined.map((j) => j.len) : [0, Infinity]
+     return {
+       ec,
+       trims,
+       amp,
+-      ok: sane && r[0] > -0.01 && r[1] > -0.01 && mem.ok && Math.abs(got[0] - got[1]) <= 0.05,
++      ok:
++        sane &&
++        r[0] > -0.01 &&
++        r[1] > -0.01 &&
++        mem.ok &&
++        Math.abs(got[0] - got[1]) <= 0.05 &&
++        membersClear(n, joined!),
+     }
+   }
++  /** The two members of a pair as drawn (stubs and offset centreline) keep their clearance from each
++   * other. Where the stubs leave two balls that stand one behind the other, the members can come out
++   * folded over one another: a centreline that produces that is not a route for this pair. */
++  function membersClear(
++    n: Net,
++    joined: { a: number[]; mem: Pt[]; b: number[] }[],
++  ): boolean {
++    const copper = joined.map((j) => {
++      const segments: { layer: number; from: Pt; to: Pt }[] = []
++      for (const ids of [j.a, j.b])
++        for (let k = 1; k < ids.length; k++)
++          if (layerOf(ids[k]) === layerOf(ids[k - 1]))
++            segments.push({
++              layer: layerOf(ids[k]),
++              from: xy(ids[k - 1]),
++              to: xy(ids[k]),
++            })
++      for (let k = 1; k < j.mem.length; k++)
++        segments.push({
++          layer: n.fatLayer ?? 0,
++          from: j.mem[k - 1],
++          to: j.mem[k],
++        })
++      return segments
++    })
++    const apart = cfg.w + GAP - 0.005
++    return copper[0].every((s) =>
++      copper[1].every(
++        (t) =>
++          s.layer !== t.layer ||
++          segmentDistance([s.from, s.to], [t.from, t.to]) >= apart,
++      ),
++    )
++  }
+ 
+   // ---------- targets ----------
+   /** `settled`: no net is in conflict, so the geometry is final enough to judge clearances on. */
+@@ -2551,7 +2609,7 @@ export function routeNegotiatedLanes(
+       ({ fat: 0, stub: 1, single: 2 })[a.kind] -
+       { fat: 0, stub: 1, single: 2 }[b.kind],
+   )
+-  function negotiate(): boolean {
++  function* negotiate(): Generator<number, boolean> {
+     // Only nets that are in conflict (or whose reservation changed) are ripped up: re-routing settled
+     // nets every round makes crossing pairs swap places for ever instead of one of them taking a via.
+     let dirty: Set<Net> | null = null,
+@@ -2571,6 +2629,7 @@ export function routeNegotiatedLanes(
+         ).some((x: string) => first.has(x))
+     }
+     for (let it = 0; it < cfg.maxIters; it++) {
++      if (it) yield expansions
+       iterations = it + 1
+       for (const n of order)
+         if (n.active && (!dirty || dirty.has(n)))
+@@ -2745,6 +2804,16 @@ export function routeNegotiatedLanes(
+             )
+             dirty.add(st)
+           }
++          // Once the stubs cannot be weighted any further the same search returns the same centreline
++          // again. A centreline that cannot hold the pair's trims is then priced like one in conflict:
++          // each round it stays untunable its cells cost more, until a route beside it is the cheaper.
++          if (
++            n.pair!.stubs.every((st) => st.lenWeight >= cfg.overWeightMax)
++          )
++            for (const id of n.path ?? []) {
++              const l = layerOf(id)
++              histT[l][id - l * NN] += cfg.histInc
++            }
+         }
+         presFac = Math.max(cfg.presRestart, presFac / 4)
+       }
+@@ -2919,7 +2988,7 @@ export function routeNegotiatedLanes(
+     log(
+       `  pair ${pr.fat.label}: leaves ${JSON.stringify(pr.d[0])} at (${pr.G[0].x.toFixed(2)},${pr.G[0].y.toFixed(2)}), arrives from ${JSON.stringify(pr.d[1])} at (${pr.G[1].x.toFixed(2)},${pr.G[1].y.toFixed(2)})`,
+     )
+-  const success = negotiate()
++  const success = yield* negotiate()
+   if (success) {
+     log(`SOLVED in ${((performance.now() - t0) / 1e3).toFixed(0)}s`)
+     const out = emit()
+@@ -2940,7 +3009,7 @@ export function routeNegotiatedLanes(
+     }
+     for (const pr of pairs) {
+       const [a, b] = pr.conns.map((c: any) => emittedLen(c.name))
+-      const mdl = pairTune(pr.fat, pr.fat.target)
++      const mdl = pairTune(pr.fat, pr.fat.target ?? 0)
+       const mm = [0, 1].map((k) => joinMember(pr.fat, k, pairMembers(pr.fat, mdl.ec, mdl.trims).pts[k]).len)
+       log(`  pair ${pr.fat.label}: emitted skew ${(a - b).toFixed(3)} mm (model ${(mm[0] - mm[1]).toFixed(3)} mm)`)
+     }
+diff --git a/lib/negotiated-lane-solver.ts b/lib/negotiated-lane-solver.ts
+index b041cc0..ec9957a 100644
+--- a/lib/negotiated-lane-solver.ts
++++ b/lib/negotiated-lane-solver.ts
+@@ -1,7 +1,12 @@
+ import { BaseSolver } from "@tscircuit/solver-utils"
+ import type { GraphicsObject } from "graphics-debug"
+ import { layerColor } from "./layer-colors"
+-import { routeNegotiatedLanes } from "./negotiated-lane-router"
++import { negotiatedLanePasses } from "./negotiated-lane-router"
++import {
++  type Stackup,
++  drawnCopperIssues,
++  lengthRuleReports,
++} from "./negotiated-route-checks"
+ import type { SimpleRouteJson, Trace } from "./types"
+ 
+ export interface NegotiatedLaneStage {
+@@ -64,6 +69,102 @@ const designRules = (input: SimpleRouteJson): Record<string, unknown> => {
+   return Object.fromEntries(Object.entries(stated).filter(([, rule]) => rule !== undefined))
+ }
+ 
++/** Where the lanes of an input run: the frame they are routed in (lanes travel along x, so a
++ * vertically stacked pair of packages is transposed) and the tuning zone between the two packages.
++ * An input the lanes cannot take (a terminal off the top layer, a branching net, no clear band
++ * between the packages) is answered with the reason instead. */
++export const negotiatedLaneFrame = (
++  input: SimpleRouteJson,
++  options: NegotiatedLaneOptions = {},
++):
++  | { rejection: string }
++  | {
++      transposed: boolean
++      working: SimpleRouteJson
++      points: SimpleRouteJson["connections"][number]["pointsToConnect"]
++      zone: [number, number]
++    } => {
++  if (
++    input.connections.some(
++      (c) =>
++        c.pointsToConnect.length !== 2 ||
++        c.pointsToConnect.some((p) => p.layer !== "top"),
++    )
++  )
++    return {
++      rejection:
++        "Negotiated lanes require two top-layer terminals per connection",
++    }
++  const ends = input.connections.map((c) => c.pointsToConnect)
++  const spread = (axis: "x" | "y") =>
++    Math.min(...ends.map(([a, b]) => Math.abs(a[axis] - b[axis])))
++  // lanes run along x; a vertically stacked pair of packages is routed transposed
++  const transposed = spread("y") > spread("x")
++  const working = transposed ? transposeSrj(input) : input
++  const points = working.connections.flatMap((c) => c.pointsToConnect)
++  const first = working.connections.map((c) =>
++    Math.min(...c.pointsToConnect.map((p) => p.x)),
++  )
++  const second = working.connections.map((c) =>
++    Math.max(...c.pointsToConnect.map((p) => p.x)),
++  )
++  const gapStart = Math.max(...first)
++  const gapEnd = Math.min(...second)
++  if (gapEnd - gapStart < 3)
++    return { rejection: "Negotiated lanes need a clear band between the packages" }
++  const gap = gapEnd - gapStart
++  // Each end of the tuning zone keeps room past the package's nearest ball for a pair to leave
++  // the ball field and gather: the ball, its clearance, a pair width, the gather run and the lead
++  // into the zone. A fixed share of the gap is less than that between small, close packages.
++  const ro = (options.router ?? {}) as {
++    w?: number
++    pairGap?: number
++    pairLead?: number
++  }
++  // package balls bound the zone; other fixed copper (reserved escape stubs, keep-outs) does not
++  const pads = working.obstacles.filter(
++    (o) => !(o as { isCopperPour?: boolean }).isCopperPour,
++  )
++  const owned = pads.filter((o) => (o as { componentId?: string }).componentId)
++  // of the parts on the board, only the ones a routed connection ends on are the two packages:
++  // a capacitor or resistor lying in the band is an obstacle, not a rim of it
++  const packageIds = new Set(
++    points.flatMap((point) =>
++      owned
++        .filter(
++          (o) =>
++            Math.abs(o.center.x - point.x) <= Math.abs(o.width) / 2 + 1e-6 &&
++            Math.abs(o.center.y - point.y) <= Math.abs(o.height) / 2 + 1e-6,
++        )
++        .map((o) => (o as { componentId?: string }).componentId),
++    ),
++  )
++  const packages = owned.filter((o) => packageIds.has((o as { componentId?: string }).componentId))
++  const balls = packages.length ? packages : owned.length ? owned : pads
++  const mid = (gapStart + gapEnd) / 2
++  const rim = (o: (typeof balls)[number], side: 1 | -1) =>
++    o.center.x + (side * Math.abs(o.width)) / 2
++  const padStart = Math.max(
++    gapStart,
++    ...balls.filter((o) => o.center.x < mid).map((o) => rim(o, 1)),
++  )
++  const padEnd = Math.min(
++    gapEnd,
++    ...balls.filter((o) => o.center.x >= mid).map((o) => rim(o, -1)),
++  )
++  const escape =
++    (input.minTraceToPadEdgeClearance ?? 0.12) +
++    2 * (ro.w ?? input.minTraceWidth) +
++    (ro.pairGap ?? 0.18) +
++    0.7 +
++    (ro.pairLead ?? 0.3)
++  const zoneStart = Math.max(gapStart + 0.3 * gap, padStart + escape),
++    zoneEnd = Math.min(gapEnd - 0.2 * gap, padEnd - escape)
++  if (zoneEnd - zoneStart < 1.5)
++    return { rejection: "Negotiated lanes need a clear band between the packages" }
++  return { transposed, working, points, zone: [zoneStart, zoneEnd] }
++}
++
+ /** Routes length-matched buses between two packages on the top and bottom layers.
+  *
+  * Unlike the single-carrier bus-lanes model, a matched signal may change layer
+@@ -79,8 +180,9 @@ const designRules = (input: SimpleRouteJson): Record<string, unknown> => {
+  * critical nets keep them to a minimum and the later stages absorb the rest. A
+  * net that a stage cannot place is promoted into the previous stage.
+  *
+- * `solved` means complete connectivity inside every bus window; callers still
+- * run copper DRC. One step routes one stage and can take minutes.
++ * `solved` means complete connectivity, with the copper as drawn checked for clearance and
++ * against every bus and pair length rule; a stage whose copper fails that check counts as a
++ * failed attempt. One step is one negotiation pass.
+  */
+ export class NegotiatedLaneSolver extends BaseSolver {
+   readonly input: SimpleRouteJson
+@@ -96,90 +198,25 @@ export class NegotiatedLaneSolver extends BaseSolver {
+   private readonly working: SimpleRouteJson
+   private readonly done: Trace[][] = []
+   private readonly routerOptions: Record<string, unknown>
++  /** The negotiation of the current stage, advanced one pass per step. */
++  private routing: ReturnType<typeof negotiatedLanePasses> | null = null
++  /** Search nodes expanded so far: a deterministic measure of the work done. */
++  work = 0
++  private finishedWork = 0
+ 
+   constructor(input: SimpleRouteJson, options: NegotiatedLaneOptions = {}) {
+     super()
+     this.input = structuredClone(input)
+     this.options = structuredClone(options)
+-    this.MAX_ITERATIONS = 64 * (options.attemptsPerStage ?? 3)
++    // one step is one negotiation pass; stages, retries and promotions multiply them
++    this.MAX_ITERATIONS = 1e6
+     if (options.stages && !options.stages.length) throw Error("No stages")
+-    if (
+-      input.connections.some(
+-        (c) =>
+-          c.pointsToConnect.length !== 2 ||
+-          c.pointsToConnect.some((p) => p.layer !== "top"),
+-      )
+-    )
+-      throw Error(
+-        "Negotiated lanes require two top-layer terminals per connection",
+-      )
+-    const ends = input.connections.map((c) => c.pointsToConnect)
+-    const spread = (axis: "x" | "y") =>
+-      Math.min(...ends.map(([a, b]) => Math.abs(a[axis] - b[axis])))
+-    // lanes run along x; a vertically stacked pair of packages is routed transposed
+-    this.transposed = spread("y") > spread("x")
+-    this.working = this.transposed ? transposeSrj(this.input) : this.input
+-    const points = this.working.connections.flatMap((c) => c.pointsToConnect)
+-    const first = this.working.connections.map((c) =>
+-      Math.min(...c.pointsToConnect.map((p) => p.x)),
+-    )
+-    const second = this.working.connections.map((c) =>
+-      Math.max(...c.pointsToConnect.map((p) => p.x)),
+-    )
+-    const gapStart = Math.max(...first)
+-    const gapEnd = Math.min(...second)
+-    if (gapEnd - gapStart < 3)
+-      throw Error("Negotiated lanes need a clear band between the packages")
+-    const gap = gapEnd - gapStart
+-    // Each end of the tuning zone keeps room past the package's nearest ball for a pair to leave
+-    // the ball field and gather: the ball, its clearance, a pair width, the gather run and the lead
+-    // into the zone. A fixed share of the gap is less than that between small, close packages.
+-    const ro = (options.router ?? {}) as {
+-      w?: number
+-      pairGap?: number
+-      pairLead?: number
+-    }
+-    // package balls bound the zone; other fixed copper (reserved escape stubs, keep-outs) does not
+-    const pads = this.working.obstacles.filter(
+-      (o) => !(o as { isCopperPour?: boolean }).isCopperPour,
+-    )
+-    const owned = pads.filter((o) => (o as { componentId?: string }).componentId)
+-    // of the parts on the board, only the ones a routed connection ends on are the two packages:
+-    // a capacitor or resistor lying in the band is an obstacle, not a rim of it
+-    const packageIds = new Set(
+-      points.flatMap((point) =>
+-        owned
+-          .filter(
+-            (o) =>
+-              Math.abs(o.center.x - point.x) <= Math.abs(o.width) / 2 + 1e-6 &&
+-              Math.abs(o.center.y - point.y) <= Math.abs(o.height) / 2 + 1e-6,
+-          )
+-          .map((o) => (o as { componentId?: string }).componentId),
+-      ),
+-    )
+-    const packages = owned.filter((o) => packageIds.has((o as { componentId?: string }).componentId))
+-    const balls = packages.length ? packages : owned.length ? owned : pads
+-    const mid = (gapStart + gapEnd) / 2
+-    const rim = (o: (typeof balls)[number], side: 1 | -1) =>
+-      o.center.x + (side * Math.abs(o.width)) / 2
+-    const padStart = Math.max(
+-      gapStart,
+-      ...balls.filter((o) => o.center.x < mid).map((o) => rim(o, 1)),
+-    )
+-    const padEnd = Math.min(
+-      gapEnd,
+-      ...balls.filter((o) => o.center.x >= mid).map((o) => rim(o, -1)),
+-    )
+-    const escape =
+-      (input.minTraceToPadEdgeClearance ?? 0.12) +
+-      2 * (ro.w ?? input.minTraceWidth) +
+-      (ro.pairGap ?? 0.18) +
+-      0.7 +
+-      (ro.pairLead ?? 0.3)
+-    const zoneStart = Math.max(gapStart + 0.3 * gap, padStart + escape),
+-      zoneEnd = Math.min(gapEnd - 0.2 * gap, padEnd - escape)
+-    if (zoneEnd - zoneStart < 1.5)
+-      throw Error("Negotiated lanes need a clear band between the packages")
++    const frame = negotiatedLaneFrame(this.input, options)
++    if ("rejection" in frame) throw Error(frame.rejection)
++    this.transposed = frame.transposed
++    this.working = frame.working
++    const points = frame.points
++    const [zoneStart, zoneEnd] = frame.zone
+     const margin = options.margin ?? 9
+     const pick = (o: unknown) =>
+       this.transposed && o ? transposeBox(o as Box) : (o as Box | undefined)
+@@ -218,10 +255,10 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       ...(this.working.traces ?? []),
+       ...(this.transposed ? earlier.map(transposeTrace) : earlier),
+     ]
+-    // one routing order per step; a stalled negotiation is retried in the next (deterministic) order
++    // one negotiation pass per step; a stalled negotiation is retried in the next (deterministic) order
+     const attempts = this.options.attemptsPerStage ?? 3
+     const seed = (this.options.firstSeed ?? 0) + this.attempt
+-    const result = routeNegotiatedLanes(this.working, {
++    this.routing ??= negotiatedLanePasses(this.working, {
+       viaCost: this.options.viaCost ?? 1.2,
+       viaCostByBus: this.viaCostByBus(),
+       ...this.routerOptions,
+@@ -231,14 +268,35 @@ export class NegotiatedLaneSolver extends BaseSolver {
+       preloadedTraces: frozen,
+       onlyNets: stage.connectionNames,
+     })
+-    this.log.push(`stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}, ${result.iterations} passes): ${result.log.at(-1)}`)
++    const pass = this.routing.next()
++    if (!pass.done) {
++      this.work = this.finishedWork + pass.value
++      return
++    }
++    this.routing = null
++    this.finishedWork = this.work
++    const result = pass.value
++    const drawn = this.transposed
++      ? result.traces.map(transposeTrace)
++      : result.traces
++    // routed is not yet solved: the copper as drawn has to clear everything and meet its length rules
++    const defects = result.solved ? this.defects([...earlier, ...drawn]) : []
++    if (defects.length) {
++      result.solved = false
++      result.stuck = [...new Set(defects.map((defect) => defect.connection))]
++    }
++    this.log.push(
++      `stage ${this.stageIndex} (${stage.connectionNames.length} nets, order ${seed}, ${result.iterations} passes): ${
++        defects.length
++          ? `REJECTED, ${defects.length} defects in the drawn copper: ${defects[0].message}`
++          : result.log.at(-1)
++      }`,
++    )
+     this.attempt++
+     if (!result.solved && this.attempt < attempts) return
+     this.attempt = 0
+     if (result.solved) {
+-      this.done[this.stageIndex++] = this.transposed
+-        ? result.traces.map(transposeTrace)
+-        : result.traces
++      this.done[this.stageIndex++] = drawn
+       return
+     }
+     const move = stage.connectionNames.filter((n) => result.stuck.includes(n))
+@@ -260,6 +318,42 @@ export class NegotiatedLaneSolver extends BaseSolver {
+     this.stageIndex--
+   }
+ 
++  /** What is wrong with the lanes drawn so far, in the input's own frame: clearance violations, and
++   * every bus or pair whose members are all drawn and that misses its length rule. */
++  private defects(drawn: Trace[]): { connection: string; message: string }[] {
++    const lengths = lengthRuleReports(
++      this.input,
++      drawn,
++      this.routerOptions as Stackup,
++    )
++    const members = new Map<string, string[]>([
++      ...(this.input.buses ?? []).map(
++        (bus) => [bus.busId, bus.connectionNames] as [string, string[]],
++      ),
++      ...(this.input.differentialPairs ?? []).map(
++        (pair) =>
++          [pair.connectionNames.join("+"), pair.connectionNames] as [
++            string,
++            string[],
++          ],
++      ),
++    ])
++    return [
++      ...drawnCopperIssues(this.input, drawn).map((issue) => ({
++        connection: issue.connectionName ?? "",
++        message: issue.message ?? issue.code ?? "clearance",
++      })),
++      ...[...lengths.buses, ...lengths.pairs]
++        .filter((rule) => !rule.ok)
++        .flatMap((rule) =>
++          (members.get(rule.name) ?? []).map((connection) => ({
++            connection,
++            message: `${rule.name} is ${rule.skewMm.toFixed(3)} mm apart`,
++          })),
++        ),
++    ]
++  }
++
+   private viaCostByBus() {
+     const buses = this.input.buses ?? []
+     const tightest = Math.min(...buses.map((b) => b.maxLengthSkew ?? Infinity))
+diff --git a/lib/negotiated-net-router.ts b/lib/negotiated-net-router.ts
+index 1b56f87..a780493 100644
+--- a/lib/negotiated-net-router.ts
++++ b/lib/negotiated-net-router.ts
+@@ -1019,6 +1019,9 @@ export function routeNegotiatedNets(
+       `iter ${it} pres=${pres.toFixed(2)} conflicts=${total} nets=${bad.length} failed=${nets.filter((n) => n.failed).length}`,
+     )
+     if (!bad.length) break
++    // Other nets only ever add cost to a search, they never close a way. A net without a path is
++    // shut in by the fixed copper, which no further pass will move.
++    if (nets.some((n) => n.failed)) break
+     dirty = bad
+     pres = Math.min(pres * (options.presGrowth ?? 1.3), options.presMax ?? 20)
+   }
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+new file mode 100644
+index 0000000..b60133c
+--- /dev/null
++++ b/lib/negotiated-route-checks.ts
+@@ -0,0 +1,184 @@
++import { validateRoutedCopperDrc } from "@tscircuit/fanout-solver"
++import { busLengthReports, pairLengthReports } from "./route-lengths"
++import type { SimpleRouteJson, Trace } from "./types"
++
++/** Measurement tolerance of the clearance check, mm (far below any fabrication tolerance): copper is
++ * drawn on a grid and bevelled, so distances are exact only to a few micrometres. */
++export const CLEARANCE_TOLERANCE = 0.005
++
++/** What a length is measured in. With per-layer delays it is delay-equivalent millimetres of an
++ * outer-layer trace, via barrels included; without, plain copper length. */
++export interface Stackup {
++  layerZ?: Record<string, number>
++  layerDelay?: Record<string, number>
++  viaDelayFactor?: number
++}
++
++export interface LengthRuleReport {
++  name: string
++  skewMm: number
++  ok: boolean
++}
++
++export interface CopperIssue {
++  code?: string
++  traceId?: string
++  otherTraceId?: string
++  connectionName?: string
++  message?: string
++}
++
++/** Delay-equivalent length of a trace on a stackup. */
++export const delayLength = (trace: Trace, stackup: Stackup): number => {
++  const slowest = Math.max(1, ...Object.values(stackup.layerDelay ?? {}))
++  let total = 0
++  trace.route.forEach((a, k) => {
++    if (a.route_type === "via") {
++      const z = stackup.layerZ
++      if (z)
++        total +=
++          Math.abs(z[a.from_layer] - z[a.to_layer]) *
++          (stackup.viaDelayFactor ?? 1.2) *
++          slowest
++      return
++    }
++    const b = trace.route[k + 1]
++    if (b && b.route_type === "wire" && b.layer === a.layer)
++      total +=
++        Math.hypot(b.x - a.x, b.y - a.y) * (stackup.layerDelay?.[a.layer] ?? 1)
++  })
++  return total
++}
++
++/** A supplied trace under the name of the requested connection one of whose terminals lies on it:
++ * a fanout is the net of the connection that ends on it, whatever name its capture gave it. */
++export const attributedTrace = (
++  input: SimpleRouteJson,
++  trace: Trace,
++): Trace => {
++  if (input.connections.some((c) => c.name === trace.connection_name))
++    return trace
++  const owner = input.connections.find((connection) =>
++    connection.pointsToConnect.some((point) =>
++      trace.route.some(
++        (r) =>
++          Math.hypot(r.x - point.x, r.y - point.y) < 1e-3 &&
++          (r.route_type === "via"
++            ? r.from_layer === point.layer || r.to_layer === point.layer
++            : r.layer === point.layer),
++      ),
++    ),
++  )
++  return owner ? { ...trace, connection_name: owner.name } : trace
++}
++
++/** Clearance violations of the copper in `drawn`, against each other, the pads and the supplied
++ * copper of `input`. Supplied copper is not judged against itself: it is the problem, not a result.
++ * A via in a pad is accepted wherever the input allows via-in-pad. */
++export const drawnCopperIssues = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++): CopperIssue[] => {
++  // an unnamed trace is a net of its own
++  const named = (trace: Trace) => ({
++    ...trace,
++    connection_name: trace.connection_name ?? trace.pcb_trace_id,
++  })
++  const supplied = (input.traces ?? []).map((trace) =>
++    named(attributedTrace(input, trace)),
++  )
++  // copper-to-copper spacing: one trace width, or the pad clearance where that is smaller
++  const clearance = Math.min(
++    input.minTraceToPadEdgeClearance ??
++      input.defaultObstacleMargin ??
++      input.minTraceWidth,
++    input.minTraceWidth,
++  )
++  // supplied copper may name nets the request does not list: they are known nets all the same
++  const requested = new Set(input.connections.map((c) => c.name))
++  const suppliedNets = [
++    ...new Set(supplied.map((t) => t.connection_name)),
++  ].filter((name) => !requested.has(name))
++  const report = validateRoutedCopperDrc({
++    inputSrj: {
++      ...input,
++      traces: supplied,
++      connections: [
++        ...input.connections,
++        ...suppliedNets.map((name) => ({ name, pointsToConnect: [] })),
++      ],
++    },
++    routedSrj: { ...input, traces: [...supplied, ...drawn.map(named)] },
++    clearance: clearance - CLEARANCE_TOLERANCE,
++    allowBlindAndBuriedVias: false,
++    // the fanout solver declares its own SimpleRouteJson; the repo passes its inputs the same way
++  } as never)
++  const ids = new Set(drawn.map((trace) => trace.pcb_trace_id))
++  return (report.issues as CopperIssue[]).filter(
++    (issue) =>
++      !(input.allowViaInPad === true && issue.code === "via-at-endpoint") &&
++      (ids.has(issue.traceId ?? "") || ids.has(issue.otherTraceId ?? "")),
++  )
++}
++
++/** Every bus and differential pair of `input` whose members are all in `drawn`, against its length
++ * rule. A bus that states no skew asks for no tuning. */
++export const lengthRuleReports = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++  stackup?: Stackup,
++): { buses: LengthRuleReport[]; pairs: LengthRuleReport[] } => {
++  const routed = new Set(drawn.map((trace) => trace.connection_name))
++  const complete = (names: string[]) => names.every((name) => routed.has(name))
++  const scoped = {
++    ...input,
++    buses: (input.buses ?? []).filter((bus) => complete(bus.connectionNames)),
++    differentialPairs: (input.differentialPairs ?? []).filter((pair) =>
++      complete(pair.connectionNames),
++    ),
++  }
++  if (!stackup?.layerDelay)
++    return {
++      buses: busLengthReports(scoped, drawn).map((bus) => ({
++        name: bus.busId,
++        skewMm: bus.skewMm ?? 0,
++        ok:
++          (bus.toleranceMm === null || bus.matched) &&
++          bus.withinLengthLimit &&
++          bus.aboveMinimumLength,
++      })),
++      pairs: pairLengthReports(scoped, drawn).map((pair, index) => ({
++        name: scoped.differentialPairs[index].connectionNames.join("+"),
++        skewMm: pair.skewMm ?? 0,
++        ok: pair.matched,
++      })),
++    }
++  const lengthOf = (name: string) =>
++    drawn
++      .filter((trace) => trace.connection_name === name)
++      .reduce((sum, trace) => sum + delayLength(trace, stackup), 0)
++  return {
++    buses: scoped.buses.map((bus) => {
++      const lengths = bus.connectionNames.map(lengthOf)
++      const skewMm = Math.max(...lengths) - Math.min(...lengths)
++      return {
++        name: bus.busId,
++        skewMm,
++        ok:
++          skewMm <= (bus.maxLengthSkew ?? Infinity) + 1e-6 &&
++          Math.max(...lengths) <= (bus.maxLength ?? Infinity) + 1e-6 &&
++          Math.min(...lengths) >= (bus.minLength ?? 0) - 1e-6,
++      }
++    }),
++    pairs: scoped.differentialPairs.map((pair) => {
++      const skewMm = Math.abs(
++        lengthOf(pair.connectionNames[0]) - lengthOf(pair.connectionNames[1]),
++      )
++      return {
++        name: pair.connectionNames.join("+"),
++        skewMm,
++        ok: skewMm <= pair.lengthTolerance + 1e-6,
++      }
++    }),
++  }
++}
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index c034fc6..7f6803e 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -5,9 +5,11 @@ import {
+   definePipelineStep,
+ } from "@tscircuit/solver-utils"
+ import type { GraphicsObject } from "graphics-debug"
++import { BusLanesPipelineSolver } from "./bus-lanes-pipeline-solver"
+ import {
+   type NegotiatedLaneOptions,
+   NegotiatedLaneSolver,
++  negotiatedLaneFrame,
+ } from "./negotiated-lane-solver"
+ import {
+   type NegotiatedNetOptions,
+@@ -263,10 +265,25 @@ const reservedEscapes = (
+   return sites
+ }
+ 
+-/** The lane solver on the matched connections only; solved at once when there are none. */
++/** Search nodes the lane negotiation expands in the time the bus-lanes pipeline takes one step:
++ * the exchange rate that lets the two engines share the stage's time evenly without a clock. */
++const LANE_WORK_PER_PIPELINE_STEP = 500
++
++/** The matched connections, routed by the engine their shape calls for.
++ *
++ * Buses that arrive already fanned out, end off the top layer or leave no band to tune in are the
++ * bus-lanes model (`BusLanesPipelineSolver`). Ball-to-ball lanes with a clear band between the two
++ * packages can be either: a pinout that untangles on one carrier layer suits the bus-lanes model,
++ * one that needs layer changes along the way suits the negotiated lanes (`NegotiatedLaneSolver`),
++ * and which it is shows only in the routing. Both engines then work on it side by side, each given
++ * the same share of work, and the stage takes the first complete result. An engine that fails
++ * leaves the stage to the other. Solved at once when nothing is matched.
++ */
+ class MatchedLaneStage extends BaseSolver {
+   traces: Trace[] = []
+-  private readonly laneSolver: NegotiatedLaneSolver | null
++  readonly negotiated: NegotiatedLaneSolver | null = null
++  readonly pipeline: BusLanesPipelineSolver | null = null
++  private pipelineSteps = 0
+ 
+   constructor(problem: StageProblem) {
+     super()
+@@ -274,48 +291,58 @@ class MatchedLaneStage extends BaseSolver {
+     const connections = problem.input.connections.filter((c) =>
+       matched.has(c.name),
+     )
+-    this.laneSolver = connections.length
+-      ? new NegotiatedLaneSolver(
+-          {
+-            ...problem.input,
+-            connections,
+-            traces: [
+-              ...(problem.input.traces ?? []),
+-              ...problem.earlierTraces,
+-              ...reservedEscapes(problem, connections),
+-            ],
+-          },
+-          laneOptions(problem),
+-        )
+-      : null
+-    this.activeSubSolver = this.laneSolver
+-    this.MAX_ITERATIONS = (this.laneSolver?.MAX_ITERATIONS ?? 0) + 1
++    if (!connections.length) return
++    const fixed = [...(problem.input.traces ?? []), ...problem.earlierTraces]
++    const options = laneOptions(problem)
++    const laneInput = { ...problem.input, connections }
++    this.pipeline = new BusLanesPipelineSolver({ ...laneInput, traces: fixed })
++    if (!("rejection" in negotiatedLaneFrame(laneInput, options)))
++      this.negotiated = new NegotiatedLaneSolver(
++        {
++          ...laneInput,
++          traces: [...fixed, ...reservedEscapes(problem, connections)],
++        },
++        options,
++      )
++    this.MAX_ITERATIONS =
++      this.pipeline.MAX_ITERATIONS + (this.negotiated?.MAX_ITERATIONS ?? 0)
++  }
++
++  /** The engine that has had the smaller share of work so far, of those still running. */
++  private nextEngine(): NegotiatedLaneSolver | BusLanesPipelineSolver | null {
++    const running = [this.negotiated, this.pipeline].filter(
++      (engine) => engine && !engine.failed,
++    )
++    if (running.length < 2) return running[0] ?? null
++    return (this.negotiated?.work ?? 0) <=
++      this.pipelineSteps * LANE_WORK_PER_PIPELINE_STEP
++      ? this.negotiated
++      : this.pipeline
+   }
+ 
+   override _step(): void {
+-    const lanes = this.laneSolver
+-    if (!lanes) {
++    if (!this.pipeline) {
+       this.solved = true
+       return
+     }
+-    lanes.step()
+-    this.stats = {
+-      ...this.stats,
+-      laneStage: lanes.stageIndex,
+-      laneStages: lanes.stages.length,
+-    }
+-    if (lanes.failed) {
+-      this.error = lanes.error
++    const engine = this.nextEngine()
++    if (!engine) {
++      this.error = [this.negotiated?.error, this.pipeline.error]
++        .filter(Boolean)
++        .join("; ")
+       this.failed = true
+       return
+     }
+-    if (!lanes.solved) return
+-    this.traces = lanes.traces
++    this.activeSubSolver = engine
++    engine.step()
++    if (engine === this.pipeline) this.pipelineSteps++
++    if (!engine.solved) return
++    this.traces = engine.traces
+     this.solved = true
+   }
+ 
+   override visualize(): GraphicsObject {
+-    return this.laneSolver?.visualize() ?? super.visualize()
++    return this.activeSubSolver?.visualize() ?? super.visualize()
+   }
+ }
+ 
+diff --git a/scripts/negotiated/benchmark.ts b/scripts/negotiated/benchmark.ts
+index b31f18d..e258f0c 100644
+--- a/scripts/negotiated/benchmark.ts
++++ b/scripts/negotiated/benchmark.ts
+@@ -59,6 +59,11 @@ const isRoutingInput = (path: string): boolean => {
+   }
+ }
+ 
++// tests/fixtures/README.md: the root-level byte/CA prefix fixtures and raw negative captures are kept
++// for regression history only and are not part of the score
++const isRetiredFixture = (path: string): boolean =>
++  /^tests\/fixtures\/ddr_[a-z_]+-(byte\d|ca|raw)\.json$/.test(path)
++
+ type Sample = { name: string; path: string; options?: string }
+ const samples: Sample[] = []
+ for (const placement of am3352SamplePlacements) {
+@@ -69,7 +74,7 @@ for (const placement of am3352SamplePlacements) {
+ }
+ for (const root of ["tests/fixtures", "examples/data"])
+   for (const path of walk(root).sort())
+-    if (isRoutingInput(path)) {
++    if (isRoutingInput(path) && !isRetiredFixture(path)) {
+       const options = join(dirname(path), "options.json")
+       samples.push({
+         name: path
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+index a29b092..aeebe33 100644
+--- a/scripts/negotiated/validate-routing.ts
++++ b/scripts/negotiated/validate-routing.ts
+@@ -5,21 +5,15 @@
+ //   - every bus inside its skew and length window, every differential pair inside its tolerance. With a
+ //     stackup (layerDelay, layerZ) lengths are delay-equivalent millimetres of an outer-layer trace, the
+ //     measure the solver matches to; otherwise plain copper length including supplied fanouts.
++import { validateOriginalEndpointConnectivity } from "@tscircuit/fanout-solver"
+ import {
+-  validateOriginalEndpointConnectivity,
+-  validateRoutedCopperDrc,
+-} from "@tscircuit/fanout-solver"
+-import { busLengthReports, pairLengthReports } from "../../lib/route-lengths"
++  type Stackup,
++  attributedTrace,
++  drawnCopperIssues,
++  lengthRuleReports,
++} from "../../lib/negotiated-route-checks"
+ import type { SimpleRouteJson, Trace } from "../../lib/types"
+ 
+-/** Measurement tolerance of the clearance check, mm (far below any fabrication tolerance). */
+-export const CLEARANCE_TOLERANCE = 0.005
+-
+-export interface Stackup {
+-  layerZ?: Record<string, number>
+-  layerDelay?: Record<string, number>
+-  viaDelayFactor?: number
+-}
+ export interface RoutingVerdict {
+   pass: boolean
+   connected: string
+@@ -33,27 +27,6 @@ export interface RoutingVerdict {
+   firstIssues: unknown[]
+ }
+ 
+-const delayLength = (trace: Trace, stackup: Stackup): number => {
+-  const delay = (layer: string) => stackup.layerDelay?.[layer] ?? 1
+-  const slowest = Math.max(1, ...Object.values(stackup.layerDelay ?? {}))
+-  let total = 0
+-  trace.route.forEach((a, k) => {
+-    if (a.route_type === "via") {
+-      const z = stackup.layerZ
+-      if (z)
+-        total +=
+-          Math.abs(z[a.from_layer] - z[a.to_layer]) *
+-          (stackup.viaDelayFactor ?? 1.2) *
+-          slowest
+-      return
+-    }
+-    const b = trace.route[k + 1]
+-    if (b && b.route_type === "wire" && b.layer === a.layer)
+-      total += Math.hypot(b.x - a.x, b.y - a.y) * delay(a.layer)
+-  })
+-  return total
+-}
+-
+ export const validateRouting = (problem: {
+   input: SimpleRouteJson
+   routed: SimpleRouteJson
+@@ -61,55 +34,30 @@ export const validateRouting = (problem: {
+   planeNets: Record<string, string>
+   stackup?: Stackup
+ }): RoutingVerdict => {
+-  const { input, routed, newTraces, planeNets, stackup } = problem
+-  // copper-to-copper spacing: one trace width, or the pad clearance where that is smaller
+-  const clearance = Math.min(
+-    input.minTraceToPadEdgeClearance ??
+-      input.defaultObstacleMargin ??
+-      input.minTraceWidth,
+-    input.minTraceWidth,
+-  )
+-  // supplied copper (power fanouts) names connections the request does not list: they are known nets
+-  const requested = new Set(input.connections.map((c) => c.name))
+-  const suppliedNets = [
+-    ...new Set(
+-      (input.traces ?? []).flatMap((t) =>
+-        t.connection_name ? [t.connection_name] : [],
+-      ),
++  const { newTraces, planeNets, stackup } = problem
++  // a supplied fanout is the net of the connection that ends on it, whatever name its capture gave it
++  const input = {
++    ...problem.input,
++    traces: problem.input.traces?.map((trace) =>
++      attributedTrace(problem.input, trace),
+     ),
+-  ].filter((name) => !requested.has(name))
+-  const drcInput = {
+-    ...input,
+-    connections: [
+-      ...input.connections,
+-      ...suppliedNets.map((name) => ({ name, pointsToConnect: [] })),
+-    ],
+   }
+-  const ordinary = {
+-    ...input,
+-    connections: input.connections.filter(
+-      (c) => planeNets[c.name] === undefined,
++  const routed = {
++    ...problem.routed,
++    traces: problem.routed.traces?.map((trace) =>
++      attributedTrace(problem.input, trace),
+     ),
+   }
+   const connectivity = validateOriginalEndpointConnectivity({
+-    inputSrj: ordinary,
+-    routedSrj: routed,
+-  })
+-  // copper is drawn on a 0.05 mm grid and bevelled: distances are checked to within CLEARANCE_TOLERANCE
+-  const copper = validateRoutedCopperDrc({
+-    inputSrj: drcInput,
++    inputSrj: {
++      ...input,
++      connections: input.connections.filter(
++        (c) => planeNets[c.name] === undefined,
++      ),
++    },
+     routedSrj: routed,
+-    clearance: clearance - CLEARANCE_TOLERANCE,
+-    allowBlindAndBuriedVias: false,
+   })
+-  // a via in a pad is accepted wherever the input allows via-in-pad, also when the via land is larger than a
+-  // small ball pad (the land then is the pad); its clearance to every other net is still checked above
+-  const drc = {
+-    issues: copper.issues.filter(
+-      (issue: { code?: string }) =>
+-        !(input.allowViaInPad === true && issue.code === "via-at-endpoint"),
+-    ),
+-  }
++  const drc = { issues: drawnCopperIssues(input, newTraces) }
+ 
+   // plane pads: a trace of the net starts on the pad and reaches one of the net's vias
+   let planePads = 0
+@@ -153,40 +101,7 @@ export const validateRouting = (problem: {
+     }
+   }
+ 
+-  let buses: { ok: boolean; skew: number }[]
+-  let pairs: { ok: boolean; skew: number }[]
+-  if (stackup?.layerDelay) {
+-    const lengthOf = (name: string) =>
+-      newTraces
+-        .filter((t) => t.connection_name === name)
+-        .reduce((sum, t) => sum + delayLength(t, stackup), 0)
+-    buses = (input.buses ?? []).map((bus) => {
+-      const lengths = bus.connectionNames.map(lengthOf)
+-      const skew = Math.max(...lengths) - Math.min(...lengths)
+-      return {
+-        skew,
+-        ok:
+-          skew <= (bus.maxLengthSkew ?? Infinity) + 1e-6 &&
+-          Math.max(...lengths) <= (bus.maxLength ?? Infinity) + 1e-6 &&
+-          Math.min(...lengths) >= (bus.minLength ?? 0) - 1e-6,
+-      }
+-    })
+-    pairs = (input.differentialPairs ?? []).map((pair) => {
+-      const skew = Math.abs(
+-        lengthOf(pair.connectionNames[0]) - lengthOf(pair.connectionNames[1]),
+-      )
+-      return { skew, ok: skew <= pair.lengthTolerance + 1e-6 }
+-    })
+-  } else {
+-    buses = busLengthReports(input, newTraces).map((b) => ({
+-      skew: b.skewMm,
+-      ok: b.matched && b.withinLengthLimit && b.aboveMinimumLength,
+-    }))
+-    pairs = pairLengthReports(input, newTraces).map((p) => ({
+-      skew: p.skewMm,
+-      ok: p.matched,
+-    }))
+-  }
++  const { buses, pairs } = lengthRuleReports(input, newTraces, stackup)
+   return {
+     pass:
+       connectivity.valid &&
+@@ -198,9 +113,9 @@ export const validateRouting = (problem: {
+     planePadsJoined: `${planeJoined}/${planePads}`,
+     drcIssues: drc.issues.length,
+     busesMatched: `${buses.filter((b) => b.ok).length}/${buses.length}`,
+-    worstBusSkewMm: +Math.max(0, ...buses.map((b) => b.skew)).toFixed(3),
++    worstBusSkewMm: +Math.max(0, ...buses.map((b) => b.skewMm)).toFixed(3),
+     pairsMatched: `${pairs.filter((p) => p.ok).length}/${pairs.length}`,
+-    worstPairSkewMm: +Math.max(0, ...pairs.map((p) => p.skew)).toFixed(3),
++    worstPairSkewMm: +Math.max(0, ...pairs.map((p) => p.skewMm)).toFixed(3),
+     lengthMeasure: stackup?.layerDelay ? "delay-equivalent" : "copper",
+     firstIssues: [...connectivity.issues, ...planeIssues, ...drc.issues].slice(
+       0,
+-- 
+2.43.0
+

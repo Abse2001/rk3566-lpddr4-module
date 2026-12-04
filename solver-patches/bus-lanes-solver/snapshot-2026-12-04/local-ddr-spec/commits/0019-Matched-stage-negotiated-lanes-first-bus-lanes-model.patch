@@ -1,0 +1,92 @@
+From b12a52d995e0e602f6347ca08fbd8b069bde8c7b Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 20:16:58 +0000
+Subject: [PATCH 19/27] Matched stage: negotiated lanes first, bus-lanes model
+ on their failure, started when its turn comes
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-solver.ts | 36 ++++++++++++++++------------------
+ 1 file changed, 17 insertions(+), 19 deletions(-)
+
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index 7cf5c27..a6bf015 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -271,17 +271,18 @@ const reservedEscapes = (
+ 
+ /** The matched connections, routed by the engine their shape calls for.
+  *
+- * The bus-lanes model (`BusLanesPipelineSolver`) goes first: it keeps every signal on one carrier
+- * layer, which is the direct way to route a pinout that untangles, and it is the only engine for
+- * buses that arrive already fanned out, end off the top layer or leave no band to tune in. A pinout
+- * that does not untangle needs layer changes along the way: when the bus-lanes model fails on
+- * ball-to-ball lanes with a clear band between the two packages, the negotiated lanes
+- * (`NegotiatedLaneSolver`) take the stage. Solved at once when nothing is matched.
++ * Ball-to-ball lanes with a clear band between the two packages go to the negotiated lanes
++ * (`NegotiatedLaneSolver`), which may change layer anywhere along a route. Buses that arrive
++ * already fanned out, end off the top layer or leave no band to tune in are the bus-lanes model
++ * (`BusLanesPipelineSolver`); it also takes the stage when the negotiated lanes fail. Solved at
++ * once when nothing is matched.
+  */
+ class MatchedLaneStage extends BaseSolver {
+   traces: Trace[] = []
+   readonly negotiated: NegotiatedLaneSolver | null = null
+-  readonly pipeline: BusLanesPipelineSolver | null = null
++  /** The bus-lanes model; made when its turn comes, since its time budget runs from then. */
++  pipeline: BusLanesPipelineSolver | null = null
++  private readonly pipelineInput: SimpleRouteJson | null = null
+ 
+   constructor(problem: StageProblem) {
+     super()
+@@ -295,10 +296,7 @@ class MatchedLaneStage extends BaseSolver {
+     const laneInput = { ...problem.input, connections }
+     const engines = problem.options.matchedEngines ?? ["negotiated", "pipeline"]
+     if (engines.includes("pipeline"))
+-      this.pipeline = new BusLanesPipelineSolver({
+-        ...laneInput,
+-        traces: fixed,
+-      })
++      this.pipelineInput = { ...laneInput, traces: fixed }
+     if (
+       engines.includes("negotiated") &&
+       !("rejection" in negotiatedLaneFrame(laneInput, options))
+@@ -310,26 +308,26 @@ class MatchedLaneStage extends BaseSolver {
+         },
+         options,
+       )
+-    this.MAX_ITERATIONS =
+-      (this.pipeline?.MAX_ITERATIONS ?? 0) +
+-      (this.negotiated?.MAX_ITERATIONS ?? 0)
++    // a step of the stage is a step of its current engine: the engines bound their own work
++    this.MAX_ITERATIONS = Number.MAX_SAFE_INTEGER
+   }
+ 
+-  /** The bus-lanes model until it fails, then the negotiated lanes. */
++  /** The negotiated lanes until they fail, then the bus-lanes model. */
+   private nextEngine(): NegotiatedLaneSolver | BusLanesPipelineSolver | null {
+-    if (this.pipeline && !this.pipeline.failed) return this.pipeline
+     if (this.negotiated && !this.negotiated.failed) return this.negotiated
+-    return null
++    if (this.pipelineInput)
++      this.pipeline ??= new BusLanesPipelineSolver(this.pipelineInput)
++    return this.pipeline && !this.pipeline.failed ? this.pipeline : null
+   }
+ 
+   override _step(): void {
+-    if (!this.pipeline && !this.negotiated) {
++    if (!this.pipelineInput && !this.negotiated) {
+       this.solved = true
+       return
+     }
+     const engine = this.nextEngine()
+     if (!engine) {
+-      this.error = [this.pipeline?.error, this.negotiated?.error]
++      this.error = [this.negotiated?.error, this.pipeline?.error]
+         .filter(Boolean)
+         .join("; ")
+       this.failed = true
+-- 
+2.43.0
+

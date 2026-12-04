@@ -1,0 +1,379 @@
+From 87a086bef1c3f5ab27b3557092a70ee32a159489 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 15:17:54 +0000
+Subject: [PATCH 14/17] Validator: return-path rules at DDR layer changes
+ (stitching via within 30 mil, decoupling capacitor per 3-4 signal vias where
+ the reference becomes a power plane); stitching vias of plane nets are joined
+ through their plane
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-checks.ts          | 122 ++++++++++++++++++++++++
+ scripts/negotiated/rescore.ts           |   1 +
+ scripts/negotiated/run-sample.ts        |   1 +
+ scripts/negotiated/validate-routing.ts  |  53 +++++++++-
+ tests/fixtures/am3354-core/options.json |  13 +++
+ tests/fixtures/am3354-ddr/options.json  |  13 +++
+ tests/fixtures/rk3566-core/options.json |  17 ++++
+ tests/fixtures/rk3566-ddr/options.json  |  17 ++++
+ 8 files changed, 236 insertions(+), 1 deletion(-)
+
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+index 8231f3a..83fe0fa 100644
+--- a/lib/negotiated-route-checks.ts
++++ b/lib/negotiated-route-checks.ts
+@@ -466,3 +466,125 @@ const pointSegmentDistance = (
+     : 0
+   return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
+ }
++
++/** Where a DDR signal changes layer its return current changes plane. Rockchip (RK356x design guide,
++ * layer changes) asks for a via of the shared reference net within 30 mil of every signal via, and
++ * where the reference becomes a power plane, a decoupling capacitor between the two planes for every
++ * three to four signal vias; TI (AM335x) asks for bypass capacitors where signals hop layers. */
++export interface ReturnPathRules {
++  /** the plane nets each signal layer references */
++  references: Record<string, string[]>
++  /** distance from a signal via to the nearest via of a reference net it keeps, mm */
++  stitchingViaMm: number
++  /** signal vias one decoupling capacitor may serve where the reference net changes */
++  signalViasPerCap: number
++  /** how near that capacitor must be to the vias it serves, mm (the vendors say "near") */
++  capReachMm: number
++}
++
++export interface ReturnPathReport {
++  signalVias: number
++  /** signal vias without a via of a kept reference net within stitchingViaMm */
++  unstitched: { net: string; at: { x: number; y: number }; reference: string }[]
++  /** signal vias whose reference changes net with no capacitor left to serve them */
++  uncapped: { net: string; at: { x: number; y: number }; between: string }[]
++}
++
++/** Every via on a matched DDR connection in `drawn`, against the board's return-path rules. */
++export const returnPathReport = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++  rules: ReturnPathRules,
++): ReturnPathReport => {
++  const matched = new Set([
++    ...(input.buses ?? []).flatMap((b) => b.connectionNames),
++    ...(input.differentialPairs ?? []).flatMap((p) => p.connectionNames),
++  ])
++  const viasOf = (net: string) => [
++    ...[...(input.traces ?? []), ...drawn]
++      .filter((t) => t.connection_name === net)
++      .flatMap((t) => t.route.filter((p) => p.route_type === "via")),
++  ]
++  const referenceVias = new Map<string, { x: number; y: number }[]>()
++  const near = (net: string, p: { x: number; y: number }, mm: number) => {
++    if (!referenceVias.has(net)) referenceVias.set(net, viasOf(net))
++    return referenceVias
++      .get(net)!
++      .some((v) => Math.hypot(v.x - p.x, v.y - p.y) <= mm + 1e-6)
++  }
++  // capacitors: two-pad components; key "netA|netB" sorted
++  const caps = new Map<string, { x: number; y: number; served: number }[]>()
++  const pads = new Map<string, typeof input.obstacles>()
++  for (const o of input.obstacles)
++    if (o.componentId)
++      pads.set(o.componentId, [...(pads.get(o.componentId) ?? []), o])
++  for (const group of pads.values()) {
++    const sites = [
++      ...new Map(group.map((o) => [`${o.center.x},${o.center.y}`, o])).values(),
++    ]
++    if (sites.length !== 2) continue
++    for (const a of sites[0].connectedTo)
++      for (const b of sites[1].connectedTo) {
++        if (a === b) continue
++        const key = [a, b].sort().join("|")
++        caps.set(key, [
++          ...(caps.get(key) ?? []),
++          {
++            x: (sites[0].center.x + sites[1].center.x) / 2,
++            y: (sites[0].center.y + sites[1].center.y) / 2,
++            served: 0,
++          },
++        ])
++      }
++  }
++  const report: ReturnPathReport = {
++    signalVias: 0,
++    unstitched: [],
++    uncapped: [],
++  }
++  for (const trace of drawn) {
++    const net = trace.connection_name
++    if (!net || !matched.has(net)) continue
++    for (const via of trace.route) {
++      if (via.route_type !== "via") continue
++      report.signalVias++
++      const from = rules.references[via.from_layer] ?? []
++      const to = rules.references[via.to_layer] ?? []
++      const kept = from.filter((n) => to.includes(n))
++      // the planes it keeps carry the return current through a stitching via
++      for (const reference of kept)
++        if (!near(reference, via, rules.stitchingViaMm))
++          report.unstitched.push({ net, at: { x: via.x, y: via.y }, reference })
++      // a plane on one side only carries the return current across through a capacitor to a plane
++      // on the other side
++      for (const [side, other] of [
++        [from, to],
++        [to, from],
++      ])
++        for (const net0 of side) {
++          if (other.includes(net0)) continue
++          const keys = other.map((n) => [net0, n].sort().join("|"))
++          const cap = keys
++            .flatMap((key) => caps.get(key) ?? [])
++            .filter(
++              (c) =>
++                c.served < rules.signalViasPerCap &&
++                Math.hypot(c.x - via.x, c.y - via.y) <= rules.capReachMm,
++            )
++            .sort(
++              (p, q) =>
++                Math.hypot(p.x - via.x, p.y - via.y) -
++                Math.hypot(q.x - via.x, q.y - via.y),
++            )[0]
++          if (cap) cap.served++
++          else
++            report.uncapped.push({
++              net,
++              at: { x: via.x, y: via.y },
++              between: `${net0}|${other.join("/")}`,
++            })
++        }
++    }
++  }
++  return report
++}
+diff --git a/scripts/negotiated/rescore.ts b/scripts/negotiated/rescore.ts
+index b81f431..4ae1e1a 100644
+--- a/scripts/negotiated/rescore.ts
++++ b/scripts/negotiated/rescore.ts
+@@ -58,6 +58,7 @@ for (const file of readdirSync(routedDir).sort()) {
+     planeNets: options.nets?.planeNets ?? {},
+     stackup: options.lanes?.router,
+     spacing: options.busLanes?.ddrSpacing,
++    returnPath: options.returnPath,
+   })
+   console.log(`ROW ${JSON.stringify({ sample: name, ...verdict })}`)
+ }
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+index c567775..899c64c 100644
+--- a/scripts/negotiated/run-sample.ts
++++ b/scripts/negotiated/run-sample.ts
+@@ -44,6 +44,7 @@ try {
+         planeNets: options.nets?.planeNets ?? {},
+         stackup: options.lanes?.router,
+         spacing: options.busLanes?.ddrSpacing,
++        returnPath: options.returnPath,
+       }),
+     )
+     if (routedPath) writeFileSync(routedPath, JSON.stringify(routed))
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+index 32448a3..af57683 100644
+--- a/scripts/negotiated/validate-routing.ts
++++ b/scripts/negotiated/validate-routing.ts
+@@ -8,6 +8,8 @@
+ import { validateOriginalEndpointConnectivity } from "@tscircuit/fanout-solver"
+ import {
+   type DdrSpacingRules,
++  type ReturnPathRules,
++  returnPathReport,
+   type Stackup,
+   ddrSpacingReports,
+   attributedTrace,
+@@ -34,6 +36,9 @@ export interface RoutingVerdict {
+   spacing: string
+   spacingEnforced: boolean
+   spacingProblems: string[]
++  /** DDR signal vias, and those missing a stitching via or a decoupling capacitor */
++  returnPath: string
++  returnPathProblems: string[]
+   firstIssues: unknown[]
+ }
+ 
+@@ -45,6 +50,8 @@ export const validateRouting = (problem: {
+   stackup?: Stackup
+   /** the board's DDR spacing classes, from its processor vendor */
+   spacing?: DdrSpacingRules
++  /** the board's return-path rules at DDR layer changes */
++  returnPath?: ReturnPathRules
+ }): RoutingVerdict => {
+   const { newTraces, planeNets, stackup } = problem
+   // a supplied fanout is the net of the connection that ends on it, whatever name its capture gave it
+@@ -69,7 +76,26 @@ export const validateRouting = (problem: {
+     },
+     routedSrj: routed,
+   })
+-  const drc = { issues: drawnCopperIssues(input, newTraces) }
++  // a via-only trace of a plane net (a stitching via) is joined through its plane
++  const stitching = new Set(
++    newTraces
++      .filter(
++        (t) =>
++          t.connection_name !== undefined &&
++          planeNets[t.connection_name] !== undefined &&
++          t.route.every((p) => p.route_type === "via"),
++      )
++      .map((t) => t.pcb_trace_id),
++  )
++  const drc = {
++    issues: drawnCopperIssues(input, newTraces).filter(
++      (issue) =>
++        !(
++          (issue as { code?: string }).code === "disconnected-trace" &&
++          stitching.has((issue as { traceId?: string }).traceId ?? "")
++        ),
++    ),
++  }
+ 
+   // plane pads: a trace of the net starts on the pad and reaches one of the net's vias
+   let planePads = 0
+@@ -127,8 +153,14 @@ export const validateRouting = (problem: {
+     },
+   )
+   const spacingOk = !problem.spacing || spacing.every((s) => s.ok)
++  const returns = problem.returnPath
++    ? returnPathReport(input, newTraces, problem.returnPath)
++    : undefined
++  const returnsOk =
++    !returns || (!returns.unstitched.length && !returns.uncapped.length)
+   return {
+     pass:
++      returnsOk &&
+       spacingOk &&
+       vias.every((v) => v.ok) &&
+       connectivity.valid &&
+@@ -155,6 +187,25 @@ export const validateRouting = (problem: {
+       .filter((s) => !s.ok)
+       .slice(0, 6)
+       .map((s) => `${s.name}: ${s.problem}`),
++    returnPath: returns
++      ? `${returns.signalVias} vias, ${returns.unstitched.length} unstitched, ${returns.uncapped.length} uncapped`
++      : "not checked",
++    returnPathProblems: returns
++      ? [
++          ...returns.unstitched
++            .slice(0, 3)
++            .map(
++              (u) =>
++                `${u.net} via at (${u.at.x.toFixed(2)}, ${u.at.y.toFixed(2)}): no ${u.reference} via within reach`,
++            ),
++          ...returns.uncapped
++            .slice(0, 3)
++            .map(
++              (u) =>
++                `${u.net} via at (${u.at.x.toFixed(2)}, ${u.at.y.toFixed(2)}): no ${u.between} capacitor left nearby`,
++            ),
++        ]
++      : [],
+     firstIssues: [...connectivity.issues, ...planeIssues, ...drc.issues].slice(
+       0,
+       4,
+diff --git a/tests/fixtures/am3354-core/options.json b/tests/fixtures/am3354-core/options.json
+index af93e94..4685987 100644
+--- a/tests/fixtures/am3354-core/options.json
++++ b/tests/fixtures/am3354-core/options.json
+@@ -24,5 +24,18 @@
+    "pairToOthers": 4,
+    "relaxedLengthMm": 31.75
+   }
++ },
++ "returnPath": {
++  "references": {
++   "top": [
++    "GND"
++   ],
++   "bottom": [
++    "GND"
++   ]
++  },
++  "stitchingViaMm": 0.762,
++  "signalViasPerCap": 4,
++  "capReachMm": 5
+  }
+ }
+diff --git a/tests/fixtures/am3354-ddr/options.json b/tests/fixtures/am3354-ddr/options.json
+index bd2aa81..46b9bb1 100644
+--- a/tests/fixtures/am3354-ddr/options.json
++++ b/tests/fixtures/am3354-ddr/options.json
+@@ -9,5 +9,18 @@
+    "pairToOthers": 4,
+    "relaxedLengthMm": 31.75
+   }
++ },
++ "returnPath": {
++  "references": {
++   "top": [
++    "GND"
++   ],
++   "bottom": [
++    "GND"
++   ]
++  },
++  "stitchingViaMm": 0.762,
++  "signalViasPerCap": 4,
++  "capReachMm": 5
+  }
+ }
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+index 2fafc65..2e5d85e 100644
+--- a/tests/fixtures/rk3566-core/options.json
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -54,5 +54,22 @@
+    "pairToOthers": 4,
+    "relaxedLengthMm": 0
+   }
++ },
++ "returnPath": {
++  "references": {
++   "top": [
++    "GND"
++   ],
++   "inner3": [
++    "VCC_DDR",
++    "GND"
++   ],
++   "bottom": [
++    "GND"
++   ]
++  },
++  "stitchingViaMm": 0.762,
++  "signalViasPerCap": 4,
++  "capReachMm": 5
+  }
+ }
+diff --git a/tests/fixtures/rk3566-ddr/options.json b/tests/fixtures/rk3566-ddr/options.json
+index 132f2df..da0079c 100644
+--- a/tests/fixtures/rk3566-ddr/options.json
++++ b/tests/fixtures/rk3566-ddr/options.json
+@@ -24,5 +24,22 @@
+    "pairToOthers": 4,
+    "relaxedLengthMm": 0
+   }
++ },
++ "returnPath": {
++  "references": {
++   "top": [
++    "GND"
++   ],
++   "inner3": [
++    "VCC_DDR",
++    "GND"
++   ],
++   "bottom": [
++    "GND"
++   ]
++  },
++  "stitchingViaMm": 0.762,
++  "signalViasPerCap": 4,
++  "capReachMm": 5
+  }
+ }
+-- 
+2.43.0
+

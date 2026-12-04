@@ -1,0 +1,440 @@
+From 434753fdc4e2a8b608b3bcba23886a226fd5bba5 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 16:46:07 +0000
+Subject: [PATCH 15/17] Hypergraph DDR experiments: one layer per signal
+ through the hypergraph autorouter, layer filling by routing, single-signal
+ diagnosis
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ package.json                           |   1 +
+ scripts/hypergraph/corridors.ts        | 137 +++++++++++++++
+ scripts/hypergraph/diagnose-singles.ts |  22 +++
+ scripts/hypergraph/route.ts            | 229 +++++++++++++++++++++++++
+ 4 files changed, 389 insertions(+)
+ create mode 100644 scripts/hypergraph/corridors.ts
+ create mode 100644 scripts/hypergraph/diagnose-singles.ts
+ create mode 100644 scripts/hypergraph/route.ts
+
+diff --git a/package.json b/package.json
+index be43ef5..35adb33 100644
+--- a/package.json
++++ b/package.json
+@@ -24,6 +24,7 @@
+     "@flatten-js/core": "1.6.2",
+     "@tscircuit/alphabet": "0.0.25",
+     "@tscircuit/am3352-fanout-generator": "github:tscircuit/fanout-solver#e202cef0a97f59bb9a72357e8eeb5e9f1349529e",
++    "@tscircuit/capacity-autorouter": "0.0.1169",
+     "@tscircuit/checks": "0.0.264",
+     "@tscircuit/circuit-json-util": "0.0.119",
+     "@tscircuit/fanout-solver": "github:tscircuit/fanout-solver#1c726cc7cfdd2ce0c93b928a133b918d301dcdf4",
+diff --git a/scripts/hypergraph/corridors.ts b/scripts/hypergraph/corridors.ts
+new file mode 100644
+index 0000000..4c145ba
+--- /dev/null
++++ b/scripts/hypergraph/corridors.ts
+@@ -0,0 +1,137 @@
++// Stage 2 of the hypergraph DDR router: every signal routed on its one layer between its breakout ends
++// by tscircuit's hypergraph autorouter. Each layer is routed on its own, as a one-layer board whose
++// obstacles are that layer's copper plus every through via, so the router cannot add a via: a signal
++// keeps exactly the vias of its breakout.
++import { AutoroutingPipelineSolver } from "@tscircuit/capacity-autorouter"
++import type { SimpleRouteJson, Trace } from "../../lib/types"
++
++type Obstacle = SimpleRouteJson["obstacles"][number]
++
++const viaObstacles = (
++  traces: Trace[],
++  layers: string[],
++  d: number,
++): Obstacle[] =>
++  traces.flatMap((t) =>
++    t.route
++      .filter((p) => p.route_type === "via")
++      .map((p) => ({
++        type: "rect",
++        layers,
++        center: { x: p.x, y: p.y },
++        width: (p as { via_diameter?: number }).via_diameter ?? d,
++        height: (p as { via_diameter?: number }).via_diameter ?? d,
++        connectedTo: t.connection_name ? [t.connection_name] : [],
++      })),
++  )
++
++/** Wires of `traces` on `layer` as obstacles: straight runs as one rectangle, diagonal ones as a
++ * chain of squares one width apart (obstacle rotation is metadata only). */
++const wireObstacles = (traces: Trace[], layer: string): Obstacle[] =>
++  traces.flatMap((t) => {
++    const net = t.connection_name ? [t.connection_name] : []
++    const out: Obstacle[] = []
++    for (let i = 1; i < t.route.length; i++) {
++      const a = t.route[i - 1]
++      const b = t.route[i]
++      if (
++        a.route_type !== "wire" ||
++        b.route_type !== "wire" ||
++        a.layer !== layer ||
++        b.layer !== layer
++      )
++        continue
++      const w = a.width
++      const dx = b.x - a.x
++      const dy = b.y - a.y
++      if (Math.abs(dx) < 1e-9 || Math.abs(dy) < 1e-9) {
++        out.push({
++          type: "rect",
++          layers: ["top"],
++          center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
++          width: Math.abs(dx) + w,
++          height: Math.abs(dy) + w,
++          connectedTo: net,
++        })
++        continue
++      }
++      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / w))
++      for (let k = 0; k <= n; k++)
++        out.push({
++          type: "rect",
++          layers: ["top"],
++          center: { x: a.x + (dx * k) / n, y: a.y + (dy * k) / n },
++          width: w,
++          height: w,
++          connectedTo: net,
++        })
++    }
++    return out
++  })
++
++/** Routes `connections` (ends on `layer`) on that layer alone, around `fixed` copper. Returns the
++ * wires, or null with the reason. The board handed to the hypergraph router has one layer, so it cannot
++ * add a via: a signal keeps exactly the vias of its breakout. */
++export const routeOnLayer = (
++  input: SimpleRouteJson,
++  layer: string,
++  connections: SimpleRouteJson["connections"],
++  fixed: Trace[],
++  timeLimitSeconds = 240,
++): { traces: Trace[] } | { error: string } => {
++  if (!connections.length) return { traces: [] }
++  const started = performance.now()
++  const viaD = input.minViaPadDiameter ?? 0.3
++  const obstacles: Obstacle[] = [
++    ...input.obstacles
++      .filter((o) => o.layers.includes(layer))
++      .map((o) => ({ ...o, layers: ["top"] })),
++    ...viaObstacles(fixed, ["top"], viaD),
++    ...wireObstacles(fixed, layer),
++  ]
++  const srj = {
++    ...input,
++    layerCount: 1,
++    allowedLayers: undefined,
++    traces: undefined,
++    buses: undefined,
++    differentialPairs: undefined,
++    obstacles,
++    connections: connections.map((c) => ({
++      ...c,
++      pointsToConnect: c.pointsToConnect.map((p) => ({ ...p, layer: "top" })),
++    })),
++  }
++  let solver: AutoroutingPipelineSolver
++  try {
++    solver = new AutoroutingPipelineSolver(srj as never)
++    while (
++      !solver.solved &&
++      !solver.failed &&
++      performance.now() - started < timeLimitSeconds * 1000
++    )
++      solver.step()
++  } catch (error) {
++    return { error: String(error instanceof Error ? error.message : error) }
++  }
++  if (!solver.solved) return { error: String(solver.error ?? "time limit") }
++  const width = input.minTraceWidth
++  return {
++    traces: ((solver.getOutputSimpleRouteJson().traces ?? []) as any[]).map(
++      (t): Trace => ({
++        type: "pcb_trace",
++        pcb_trace_id: `${layer}_${t.pcb_trace_id}`,
++        connection_name: t.connection_name,
++        route: t.route
++          .filter((p: any) => p.route_type === "wire")
++          .map((p: any) => ({
++            route_type: "wire",
++            x: p.x,
++            y: p.y,
++            layer,
++            width,
++          })),
++      }),
++    ),
++  }
++}
+diff --git a/scripts/hypergraph/diagnose-singles.ts b/scripts/hypergraph/diagnose-singles.ts
+new file mode 100644
+index 0000000..1d3ee07
+--- /dev/null
++++ b/scripts/hypergraph/diagnose-singles.ts
+@@ -0,0 +1,22 @@
++// Each signal routed alone on one layer between its escape vias, every other escape in place:
++// tells signals shut in by the breakout itself from signals that only lose to their neighbours.
++import { initialSignalDogbones } from "../../lib/initial-signal-dogbones"
++import { signalDogboneOptions } from "../../lib/repair-bus-dogbones"
++import type { SimpleRouteJson, Trace } from "../../lib/types"
++import { readSample } from "../negotiated/read-sample"
++import { routeOnLayer } from "./corridors"
++const [inputPath, layer] = process.argv.slice(2)
++const input: SimpleRouteJson = readSample(inputPath)
++const breakout = initialSignalDogbones(
++  input,
++  signalDogboneOptions(input, new Map(input.connections.map((c) => [c.name, layer]))),
++  1,
++)
++const escapes = breakout.traces as Trace[]
++const reasons: Record<string, string[]> = {}
++for (const c of breakout.connections as SimpleRouteJson["connections"]) {
++  const r = routeOnLayer(input, layer, [{ ...c, pointsToConnect: c.pointsToConnect.map((p) => ({ ...p, layer })) }], escapes, 60)
++  const key = "error" in r ? r.error.replace(/new-cmn_[\d-]+|topology_merge_\d+|cmn_\d+/g, "N").slice(0, 110) : "ok"
++  ;(reasons[key] ??= []).push(c.name)
++}
++for (const [k, v] of Object.entries(reasons)) console.log(v.length, k, k === "ok" ? "" : v.slice(0, 8).join(","))
+diff --git a/scripts/hypergraph/route.ts b/scripts/hypergraph/route.ts
+new file mode 100644
+index 0000000..f683ab5
+--- /dev/null
++++ b/scripts/hypergraph/route.ts
+@@ -0,0 +1,229 @@
++// Hypergraph DDR router, stages 1 and 2: layer assignment by routing, then one layer per signal.
++//
++// A DDR signal may carry at most two vias (TI AM335x, Rockchip RK356x), so it runs on one layer between
++// its two ends: on its pad layer with no via when its balls can leave their packages on the surface,
++// otherwise through one escape via at each end. Signals that share a layer must not need to cross. That
++// is decided by routing, not estimated: each layer in turn takes the largest set of signals that
++// tscircuit's hypergraph autorouter routes there with clean clearance; the rest move to the next layer.
++//
++// Usage: bun scripts/hypergraph/route.ts <input.srj.json[.gz]> <out.routed.json>
++import { writeFileSync } from "node:fs"
++import { initialSignalDogbones } from "../../lib/initial-signal-dogbones"
++import { joinSignalEscapes } from "../../lib/join-signal-escapes"
++import { drawnCopperIssues } from "../../lib/negotiated-route-checks"
++import {
++  signalDogboneOptions,
++  signalWidth,
++} from "../../lib/repair-bus-dogbones"
++import { retargetGeneratedEscape } from "../../lib/retarget-generated-escape"
++import { canEscapeOnSurface } from "../../lib/surface-escapes"
++import type { SimpleRouteJson, Trace } from "../../lib/types"
++import { readSample } from "../negotiated/read-sample"
++import { routeOnLayer } from "./corridors"
++
++type Conn = SimpleRouteJson["connections"][number]
++/** a signal, or the two members of a differential pair, which share a layer */
++type Unit = string[]
++
++const [inputPath, outPath] = process.argv.slice(2)
++const input: SimpleRouteJson = readSample(inputPath)
++const started = performance.now()
++const say = (...a: unknown[]) =>
++  console.log(`[${Math.round((performance.now() - started) / 1000)}s]`, ...a)
++
++const byName = new Map(input.connections.map((c) => [c.name, c]))
++const padLayer = input.connections[0].pointsToConnect[0].layer
++const layers = [
++  padLayer,
++  ...(input.allowedLayers ?? ["top", "bottom"]).filter((l) => l !== padLayer),
++]
++const pairs = (input.differentialPairs ?? []).map((p) => p.connectionNames)
++const busOrder = [
++  ...(input.buses ?? []).flatMap((b) => b.connectionNames),
++  ...input.connections.map((c) => c.name),
++].filter((n, i, all) => all.indexOf(n) === i)
++const units: Unit[] = []
++for (const name of busOrder) {
++  if (units.some((u) => u.includes(name))) continue
++  units.push(pairs.find((p) => p.includes(name)) ?? [name])
++}
++const busOf = (unit: Unit) =>
++  (input.buses ?? []).find((b) => b.connectionNames.includes(unit[0]))?.busId ??
++  unit[0]
++
++/** Clearance defects among `drawn` and against the board. */
++const clearanceDefects = (drawn: Trace[]) =>
++  drawnCopperIssues(input, drawn).filter((issue) =>
++    String((issue as { code?: string }).code).includes("clearance"),
++  ).length
++
++let tries = 0
++const rejections: Record<string, number> = {}
++const reject = (reason: string) => {
++  rejections[reason] = (rejections[reason] ?? 0) + 1
++}
++/** The largest subset of `candidates` (whole bus groups first, halved where a group does not fit)
++ * that routes on `layer` together with what the layer already holds. */
++const fill = (
++  layer: string,
++  candidates: Unit[],
++  connectionOf: (name: string) => Conn,
++  fixed: Trace[],
++): { accepted: Unit[]; traces: Trace[] } => {
++  let accepted: Unit[] = []
++  let traces: Trace[] = []
++  const attempt = (extra: Unit[]): boolean => {
++    const set = [...accepted, ...extra]
++    tries++
++    const result = routeOnLayer(
++      input,
++      layer,
++      set.flat().map(connectionOf),
++      fixed,
++    )
++    if ("error" in result) {
++      reject(
++        /crossing/.test(result.error)
++          ? "crossing"
++          : /time limit/.test(result.error)
++            ? "time"
++            : result.error.slice(0, 60),
++      )
++      return false
++    }
++    if (
++      clearanceDefects([
++        ...fixed.filter((t) => !(input.traces ?? []).includes(t)),
++        ...result.traces,
++      ])
++    ) {
++      reject("clearance")
++      return false
++    }
++    accepted = set
++    traces = result.traces
++    return true
++  }
++  const insert = (chunk: Unit[]) => {
++    if (!chunk.length || attempt(chunk) || chunk.length === 1) return
++    const half = Math.ceil(chunk.length / 2)
++    insert(chunk.slice(0, half))
++    insert(chunk.slice(half))
++  }
++  const groups = new Map<string, Unit[]>()
++  for (const unit of candidates)
++    groups.set(busOf(unit), [...(groups.get(busOf(unit)) ?? []), unit])
++  for (const [bus, group] of groups) {
++    insert(group)
++    say(
++      `  ${layer}: after ${bus} holds ${accepted.flat().length} signals (${tries} routings)`,
++    )
++  }
++  return { accepted, traces }
++}
++
++// 1. the pad layer takes signals whose balls leave their packages on the surface: no vias
++const surface = units.filter((unit) =>
++  unit.every((name) =>
++    byName
++      .get(name)!
++      .pointsToConnect.every((p) =>
++        canEscapeOnSurface(
++          input,
++          byName.get(name)!,
++          p,
++          signalWidth(input, byName.get(name)!),
++        ),
++      ),
++  ),
++)
++say(
++  `${units.flat().length} signals, ${surface.flat().length} can leave on ${padLayer}; layers ${layers.join(", ")}`,
++)
++const layerOf = new Map<string, string>()
++const lanes: Trace[] = []
++const onPad = fill(
++  padLayer,
++  surface,
++  (name) => byName.get(name)!,
++  input.traces ?? [],
++)
++for (const name of onPad.accepted.flat()) layerOf.set(name, padLayer)
++lanes.push(...onPad.traces)
++
++// 2. every other signal escapes through a via at each end, placed around the surface copper
++let remaining = units.filter((unit) => !layerOf.has(unit[0]))
++const names = new Set(remaining.flat())
++const escaping: SimpleRouteJson = {
++  ...input,
++  connections: input.connections.filter((c) => names.has(c.name)),
++  buses: (input.buses ?? [])
++    .map((b) => ({
++      ...b,
++      connectionNames: b.connectionNames.filter((n) => names.has(n)),
++    }))
++    .filter((b) => b.connectionNames.length),
++  differentialPairs: (input.differentialPairs ?? []).filter((p) =>
++    p.connectionNames.every((n) => names.has(n)),
++  ),
++  traces: [...(input.traces ?? []), ...onPad.traces],
++}
++let escapes: Trace[] = []
++let viaEnds = new Map<string, Conn>()
++if (remaining.length) {
++  const breakout = initialSignalDogbones(
++    escaping,
++    signalDogboneOptions(
++      escaping,
++      new Map([...names].map((n) => [n, layers[1]])),
++    ),
++    1,
++  )
++  escapes = breakout.traces as Trace[]
++  viaEnds = new Map((breakout.connections as Conn[]).map((c) => [c.name, c]))
++  say(`${names.size} signals escape through ${escapes.length} vias`)
++}
++
++// 3. each further layer takes the largest set that routes there between those vias
++for (const layer of layers.slice(1)) {
++  if (!remaining.length) break
++  const onLayer = fill(
++    layer,
++    remaining,
++    (name) => {
++      const c = viaEnds.get(name)!
++      return {
++        ...c,
++        pointsToConnect: c.pointsToConnect.map((p) => ({ ...p, layer })),
++      }
++    },
++    [...(input.traces ?? []), ...onPad.traces, ...escapes],
++  )
++  for (const name of onLayer.accepted.flat()) layerOf.set(name, layer)
++  lanes.push(...onLayer.traces)
++  remaining = remaining.filter((unit) => !layerOf.has(unit[0]))
++}
++
++// 4. each signal's copper as one trace: escape, lane, escape
++const drawn: Trace[] = []
++for (const lane of lanes) {
++  const name = lane.connection_name!
++  const own = escapes
++    .filter((t) => t.connection_name === name)
++    .map((t) => retargetGeneratedEscape(t, layerOf.get(name)!))
++  const whole: Trace = { ...lane, pcb_trace_id: `ddr_${name}` }
++  try {
++    drawn.push(own.length ? joinSignalEscapes(whole, own) : whole)
++  } catch {
++    drawn.push(whole, ...own)
++  }
++}
++const count: Record<string, number> = {}
++for (const layer of layerOf.values()) count[layer] = (count[layer] ?? 0) + 1
++say(
++  `RESULT routed ${layerOf.size}/${input.connections.length} ${JSON.stringify(count)} unrouted ${JSON.stringify(remaining.flat())} routings ${tries} rejected ${JSON.stringify(rejections)}`,
++)
++writeFileSync(
++  outPath,
++  JSON.stringify({ ...input, traces: [...(input.traces ?? []), ...drawn] }),
++)
+-- 
+2.43.0
+

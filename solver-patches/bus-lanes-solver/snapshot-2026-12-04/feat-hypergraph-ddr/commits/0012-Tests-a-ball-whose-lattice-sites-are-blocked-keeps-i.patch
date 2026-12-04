@@ -1,0 +1,82 @@
+From 08cee11e1850eaae347b2c1798726984fc19a597 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 11:40:45 +0000
+Subject: [PATCH 12/17] Tests: a ball whose lattice sites are blocked keeps its
+ only allowed carrier through a negotiated site
+
+The two tests expected a throw because every lattice site was blocked; the negotiated escape finds
+a legal site further out (DRC-clean). Assert the tests' intent instead: nothing falls back to the
+forbidden top layer.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ tests/am3352-sbc-local-escapes.test.ts     | 28 +++++++++++++++++++---
+ tests/native-escape-default-layers.test.ts | 14 ++++++++---
+ 2 files changed, 36 insertions(+), 6 deletions(-)
+
+diff --git a/tests/am3352-sbc-local-escapes.test.ts b/tests/am3352-sbc-local-escapes.test.ts
+index 009aefc..594f05c 100644
+--- a/tests/am3352-sbc-local-escapes.test.ts
++++ b/tests/am3352-sbc-local-escapes.test.ts
+@@ -61,9 +61,31 @@ test("blocked bottom escapes cannot fall back to a forbidden top layer", () => {
+     input,
+     new Map(input.connections.map((c) => [c.name, "bottom"])),
+   )
+-  expect(() => initialSignalDogbones(input, options, 0)).toThrow(
+-    "No collision-free local dogbone assignment",
+-  )
++  // The four lattice sites are blocked; a negotiated site further out keeps the ball on its only
++  // allowed carrier rather than falling back to the forbidden top layer.
++  const result = initialSignalDogbones(input, options, 0)
++  expect(
++    result.connections.every((c) =>
++      c.pointsToConnect.every((p) => "layer" in p && p.layer === "bottom"),
++    ),
++  ).toBe(true)
++  const drc = validateRoutedCopperDrc({
++    inputSrj: input,
++    routedSrj: {
++      ...input,
++      traces: [...(input.traces ?? []), ...result.traces],
++    },
++    clearance: options.clearance - 0.005,
++    allowBlindAndBuriedVias: false,
++  } as never)
++  expect(
++    (drc.issues as { code?: string }[]).filter(
++      (issue) =>
++        issue.code !== "via-at-endpoint" &&
++        issue.code !== "unconnected" &&
++        issue.code !== "unknown-trace-connection",
++    ),
++  ).toEqual([])
+ }, 30_000)
+ 
+ test("native-layer fallback keeps differential partners on the same layer", () => {
+diff --git a/tests/native-escape-default-layers.test.ts b/tests/native-escape-default-layers.test.ts
+index 903d613..ac48bc9 100644
+--- a/tests/native-escape-default-layers.test.ts
++++ b/tests/native-escape-default-layers.test.ts
+@@ -44,7 +44,15 @@ test("omitted global layers preserve native escape choices and explicit bus rest
+       allowedLayers: ["bottom"],
+     },
+   ]
+-  expect(() =>
+-    initialSignalDogbones(implicit, signalDogboneOptions(implicit, targets), 0),
+-  ).toThrow("No collision-free local dogbone assignment")
++  // The blocked ball keeps its bus on bottom through a negotiated site instead of falling back.
++  const restricted = initialSignalDogbones(
++    implicit,
++    signalDogboneOptions(implicit, targets),
++    0,
++  )
++  expect(
++    restricted.connections.every((c) =>
++      c.pointsToConnect.every((p) => "layer" in p && p.layer === "bottom"),
++    ),
++  ).toBe(true)
+ }, 30_000)
+-- 
+2.43.0
+

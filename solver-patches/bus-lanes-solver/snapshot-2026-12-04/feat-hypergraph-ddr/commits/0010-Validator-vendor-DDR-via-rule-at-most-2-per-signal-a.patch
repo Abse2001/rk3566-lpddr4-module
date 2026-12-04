@@ -1,0 +1,582 @@
+From 3a9c85eae4604898a8817aa845fae4fbc4747083 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Mon, 30 Nov 2026 05:38:54 +0000
+Subject: [PATCH 10/17] Validator: vendor DDR via rule (at most 2 per signal)
+ and spacing classes
+
+TI AM335x and Rockchip RK356x allow up to two layer-change vias anywhere on a DDR
+signal, so the via rule now counts vias per signal (pairs still match). Each board
+may give its processor vendor's spacing classes (ddrSpacing in options.json); the
+validator measures the routed length of every matched signal below its class
+outside package ball fields and enforces it when the board gives rules. A rescore
+script re-validates kept routed outputs without routing again.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-checks.ts           | 216 +++++++++++++++++++++--
+ scripts/negotiated/build-ddr-examples.ts |   6 +-
+ scripts/negotiated/rescore.ts            |  63 +++++++
+ scripts/negotiated/run-sample.ts         |   1 +
+ scripts/negotiated/validate-routing.ts   |  27 +++
+ tests/ddr-spacing-reports.test.ts        |  63 +++++++
+ tests/fixtures/am3354-core/options.json  |   6 +
+ tests/fixtures/am3354-ddr/options.json   |   6 +
+ tests/fixtures/rk3566-core/options.json  |   6 +
+ tests/fixtures/rk3566-ddr/options.json   |   6 +
+ 10 files changed, 387 insertions(+), 13 deletions(-)
+ create mode 100644 scripts/negotiated/rescore.ts
+ create mode 100644 tests/ddr-spacing-reports.test.ts
+
+diff --git a/lib/negotiated-route-checks.ts b/lib/negotiated-route-checks.ts
+index bcc79db..70e0395 100644
+--- a/lib/negotiated-route-checks.ts
++++ b/lib/negotiated-route-checks.ts
+@@ -183,11 +183,19 @@ export const lengthRuleReports = (
+   }
+ }
+ 
+-/** Common DDR layout practice for vias on matched signals (TI SPRABI1D, SPRAD06C, AM4372 tables):
+- * at most `maxViasPerNet` vias on a net, only at its ends (the escape from each package), the same
+- * count on every member of a bus, and the same count on both members of a differential pair. */
++/** Via rules for matched DDR signals.
++ *
++ * The default is what the AM335x and RK356x vendors ask for: at most two vias on each DDR signal
++ * (TI: "2 vias maximum on each DDR3 signal trace ... must not be routed on more than 2 layers";
++ * Rockchip RK356x Hardware Design Guide: "the number of signal layer-changing via must be controlled
++ * within two"), with both members of a differential pair changing layer together, as their P/N
++ * skew limits (5 mil, 12 mil) require. Newer TI parts (KeyStone, AM6x) add stricter rules:
++ * vias only at the package escapes and one via count across a data group (`endsOnly`,
++ * `equalCountsPerBus`). */
+ export interface ViaPractice {
+   maxViasPerNet: number
++  endsOnly?: boolean
++  equalCountsPerBus?: boolean
+ }
+ export const DEFAULT_VIA_PRACTICE: ViaPractice = { maxViasPerNet: 2 }
+ 
+@@ -263,13 +271,18 @@ export const viaRuleReports = (
+     const fanoutVias = viasOf(supplied.filter(own))
+     const total = drawnVias.length + fanoutVias.length
+     viaCount.set(name, total)
+-    const midRoute = drawnVias.filter(
+-      (v) =>
+-        !ends.some(
+-          (b) =>
+-            v.x >= b.minX && v.x <= b.maxX && v.y >= b.minY && v.y <= b.maxY,
+-        ),
+-    ).length
++    const midRoute = !practice.endsOnly
++      ? 0
++      : drawnVias.filter(
++          (v) =>
++            !ends.some(
++              (b) =>
++                v.x >= b.minX &&
++                v.x <= b.maxX &&
++                v.y >= b.minY &&
++                v.y <= b.maxY,
++            ),
++        ).length
+     const problem =
+       total > practice.maxViasPerNet
+         ? `${total} vias (at most ${practice.maxViasPerNet})`
+@@ -279,7 +292,7 @@ export const viaRuleReports = (
+     reports.push({ name, ok: !problem, problem })
+   }
+   const groups: [string, string[]][] = [
+-    ...(input.buses ?? []).map(
++    ...(practice.equalCountsPerBus ? (input.buses ?? []) : []).map(
+       (b) => [b.busId, b.connectionNames] as [string, string[]],
+     ),
+     ...(input.differentialPairs ?? []).map(
+@@ -300,3 +313,184 @@ export const viaRuleReports = (
+   }
+   return reports
+ }
++
++/** A board's DDR spacing classes, centre to centre, in multiples of the trace width. Defaults come
++ * from the processor vendor: TI AM335x (SPRS717 tables 7-68 and 7-69) asks 3w within a net class,
++ * 4w to other DDR nets and around CK and DQS, and allows the minimum spacing for up to 1250 mil of
++ * a route; Rockchip RK356x (Hardware Design Guide table 3-18) asks gaps of 2w (3w centre to
++ * centre) between DQ, DM and CA signals and 3w (4w) around DQS and CLK. Escapes inside a package's
++ * ball field cannot keep these spacings and are exempt. */
++export interface DdrSpacingRules {
++  /** between two signals of one bus */
++  withinBus: number
++  /** between a signal and the signals of another bus */
++  toOtherDdr: number
++  /** between a differential pair (clock, strobe) and any other DDR signal */
++  pairToOthers: number
++  /** routed length of a signal that may run below its spacing, mm */
++  relaxedLengthMm: number
++}
++
++export interface SpacingReport {
++  /** a matched connection */
++  name: string
++  ok: boolean
++  /** mm of the signal, outside package ball fields, closer than its spacing class allows */
++  tightMm: number
++  problem?: string
++}
++
++/** Every matched connection of `input` drawn in `drawn`, against the board's spacing classes. */
++export const ddrSpacingReports = (
++  input: SimpleRouteJson,
++  drawn: Trace[],
++  rules: DdrSpacingRules,
++): SpacingReport[] => {
++  const busOf = new Map<string, string>()
++  for (const bus of input.buses ?? [])
++    for (const name of bus.connectionNames) busOf.set(name, bus.busId)
++  const pairOf = new Map<string, string>()
++  for (const pair of input.differentialPairs ?? [])
++    for (const name of pair.connectionNames)
++      pairOf.set(name, pair.connectionNames.join("+"))
++  const matched = new Set([...busOf.keys(), ...pairOf.keys()])
++  // ball fields: each package's pads, where escapes run between balls
++  const fields = new Map<string, Box>()
++  for (const o of input.obstacles) {
++    if (!o.componentId) continue
++    const b = fields.get(o.componentId) ?? {
++      minX: Infinity,
++      maxX: -Infinity,
++      minY: Infinity,
++      maxY: -Infinity,
++    }
++    b.minX = Math.min(b.minX, o.center.x - o.width / 2)
++    b.maxX = Math.max(b.maxX, o.center.x + o.width / 2)
++    b.minY = Math.min(b.minY, o.center.y - o.height / 2)
++    b.maxY = Math.max(b.maxY, o.center.y + o.height / 2)
++    fields.set(o.componentId, b)
++  }
++  const inField = (p: { x: number; y: number }) =>
++    [...fields.values()].some(
++      (b) => p.x >= b.minX && p.x <= b.maxX && p.y >= b.minY && p.y <= b.maxY,
++    )
++  interface Segment {
++    net: string
++    layer: string
++    a: { x: number; y: number }
++    b: { x: number; y: number }
++    width: number
++  }
++  const segments: Segment[] = []
++  for (const t of drawn) {
++    const net = t.connection_name
++    if (!net || !matched.has(net)) continue
++    for (let i = 1; i < t.route.length; i++) {
++      const a = t.route[i - 1]
++      const b = t.route[i]
++      if (
++        a.route_type === "wire" &&
++        b.route_type === "wire" &&
++        a.layer === b.layer
++      )
++        segments.push({ net, layer: a.layer, a, b, width: a.width })
++    }
++  }
++  const required = (s: Segment, o: Segment) => {
++    const factor =
++      pairOf.has(s.net) || pairOf.has(o.net)
++        ? rules.pairToOthers
++        : busOf.get(s.net) === busOf.get(o.net)
++          ? rules.withinBus
++          : rules.toOtherDdr
++    return factor * Math.max(s.width, o.width)
++  }
++  // segments bucketed per layer on a grid as coarse as the widest spacing asked
++  const reach = Math.max(
++    0,
++    ...segments.map(
++      (s) =>
++        Math.max(rules.withinBus, rules.toOtherDdr, rules.pairToOthers) *
++        s.width,
++    ),
++  )
++  const cell = Math.max(reach, 0.1)
++  const grid = new Map<string, Segment[]>()
++  const keysOf = (s: Segment) => {
++    const keys: string[] = []
++    const [x0, x1] = [Math.min(s.a.x, s.b.x), Math.max(s.a.x, s.b.x)]
++    const [y0, y1] = [Math.min(s.a.y, s.b.y), Math.max(s.a.y, s.b.y)]
++    for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++)
++      for (let j = Math.floor(y0 / cell); j <= Math.floor(y1 / cell); j++)
++        keys.push(`${s.layer}:${i}:${j}`)
++    return keys
++  }
++  for (const s of segments)
++    for (const key of keysOf(s)) {
++      const bucket = grid.get(key)
++      if (bucket) bucket.push(s)
++      else grid.set(key, [s])
++    }
++  const near = (layer: string, p: { x: number; y: number }) => {
++    const found = new Set<Segment>()
++    const i = Math.floor(p.x / cell)
++    const j = Math.floor(p.y / cell)
++    for (let di = -1; di <= 1; di++)
++      for (let dj = -1; dj <= 1; dj++)
++        for (const s of grid.get(`${layer}:${i + di}:${j + dj}`) ?? [])
++          found.add(s)
++    return found
++  }
++  const reports: SpacingReport[] = []
++  for (const name of matched) {
++    const own = segments.filter((s) => s.net === name)
++    if (!own.length) continue
++    let tight = 0
++    for (const s of own) {
++      const length = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y)
++      const step = s.width / 2
++      const n = Math.max(1, Math.ceil(length / step))
++      for (let k = 0; k < n; k++) {
++        const t = (k + 0.5) / n
++        const p = {
++          x: s.a.x + (s.b.x - s.a.x) * t,
++          y: s.a.y + (s.b.y - s.a.y) * t,
++        }
++        if (inField(p)) continue
++        for (const o of near(s.layer, p)) {
++          if (o.net === s.net) continue
++          // the two members of a pair are spaced by the pair's own gap
++          if (pairOf.has(s.net) && pairOf.get(s.net) === pairOf.get(o.net))
++            continue
++          if (pointSegmentDistance(p, [o.a, o.b]) < required(s, o) - 1e-6) {
++            tight += length / n
++            break
++          }
++        }
++      }
++    }
++    const ok = tight <= rules.relaxedLengthMm + 1e-6
++    reports.push({
++      name,
++      ok,
++      tightMm: +tight.toFixed(3),
++      problem: ok
++        ? undefined
++        : `${tight.toFixed(2)} mm below its spacing class (allowed ${rules.relaxedLengthMm} mm)`,
++    })
++  }
++  return reports
++}
++
++const pointSegmentDistance = (
++  p: { x: number; y: number },
++  [a, b]: [{ x: number; y: number }, { x: number; y: number }],
++): number => {
++  const dx = b.x - a.x
++  const dy = b.y - a.y
++  const lengthSq = dx * dx + dy * dy
++  const t = lengthSq
++    ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq))
++    : 0
++  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t))
++}
+diff --git a/scripts/negotiated/build-ddr-examples.ts b/scripts/negotiated/build-ddr-examples.ts
+index cf0b33a..b62e44b 100644
+--- a/scripts/negotiated/build-ddr-examples.ts
++++ b/scripts/negotiated/build-ddr-examples.ts
+@@ -23,10 +23,12 @@ for (const [core, example] of [
+   mkdirSync(dir, { recursive: true })
+   writeFileSync(`${dir}/input.srj.json.gz`, gzipSync(JSON.stringify(ddr)))
+   // the validator measures lengths on the core's stack-up (per-layer delay, via barrels)
+-  const options = JSON.parse(readFileSync(`tests/fixtures/${core}/options.json`, "utf8"))
++  const options = JSON.parse(
++    readFileSync(`tests/fixtures/${core}/options.json`, "utf8"),
++  )
+   writeFileSync(
+     `${dir}/options.json`,
+-    `${JSON.stringify({ lanes: { router: options.lanes?.router ?? {} } }, null, 1)}\n`,
++    `${JSON.stringify({ lanes: { router: options.lanes?.router ?? {} }, ddrSpacing: options.ddrSpacing }, null, 1)}\n`,
+   )
+   writeFileSync(
+     `${dir}/provenance.json`,
+diff --git a/scripts/negotiated/rescore.ts b/scripts/negotiated/rescore.ts
+new file mode 100644
+index 0000000..2925cb4
+--- /dev/null
++++ b/scripts/negotiated/rescore.ts
+@@ -0,0 +1,63 @@
++// Re-validates routed outputs kept by benchmark.ts under the current rules, without routing again.
++// Usage: bun scripts/negotiated/rescore.ts <benchmark output dir> <label>
++import { existsSync, readFileSync, readdirSync } from "node:fs"
++import { join } from "node:path"
++import type { SimpleRouteJson } from "../../lib/types"
++import { readSample } from "./read-sample"
++import { validateRouting } from "./validate-routing"
++
++const [workDir, label] = process.argv.slice(2)
++const routedDir = join(workDir, "routed", label)
++const inputFor = (
++  name: string,
++): { path: string; options?: string } | undefined => {
++  if (name.startsWith("am3352/")) {
++    const base = join(workDir, "inputs", name.replace("/", "-"))
++    return { path: `${base}.json`, options: `${base}.options.json` }
++  }
++  for (const root of ["tests/fixtures/", ""])
++    for (const ext of [
++      ".srj.json.gz",
++      ".simple-route.json.gz",
++      ".json.gz",
++      ".srj.json",
++      ".simple-route.json",
++      ".json",
++    ]) {
++      const path = `${root}${name}${ext}`
++      if (existsSync(path)) {
++        const options = join(path, "..", "options.json")
++        return { path, options: existsSync(options) ? options : undefined }
++      }
++    }
++}
++for (const file of readdirSync(routedDir).sort()) {
++  const name = file.replace(/\.order\d+\.json$/, "").replaceAll("__", "/")
++  const found = inputFor(name)
++  if (!found) {
++    console.log(
++      `ROW ${JSON.stringify({ sample: name, error: "input not found" })}`,
++    )
++    continue
++  }
++  const input: SimpleRouteJson = readSample(found.path)
++  const options = found.options
++    ? JSON.parse(readFileSync(found.options, "utf8"))
++    : {}
++  const routed: SimpleRouteJson = JSON.parse(
++    readFileSync(join(routedDir, file), "utf8"),
++  )
++  const supplied = new Set((input.traces ?? []).map((t) => JSON.stringify(t)))
++  const newTraces = (routed.traces ?? []).filter(
++    (t) => !supplied.has(JSON.stringify(t)),
++  )
++  const verdict = validateRouting({
++    input,
++    routed,
++    newTraces,
++    planeNets: options.nets?.planeNets ?? {},
++    stackup: options.lanes?.router,
++    spacing: options.ddrSpacing,
++  })
++  console.log(`ROW ${JSON.stringify({ sample: name, ...verdict })}`)
++}
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+index f75d7f9..4305021 100644
+--- a/scripts/negotiated/run-sample.ts
++++ b/scripts/negotiated/run-sample.ts
+@@ -43,6 +43,7 @@ try {
+         newTraces: solver.traces,
+         planeNets: options.nets?.planeNets ?? {},
+         stackup: options.lanes?.router,
++        spacing: options.ddrSpacing,
+       }),
+     )
+     if (routedPath) writeFileSync(routedPath, JSON.stringify(routed))
+diff --git a/scripts/negotiated/validate-routing.ts b/scripts/negotiated/validate-routing.ts
+index 61031fb..32448a3 100644
+--- a/scripts/negotiated/validate-routing.ts
++++ b/scripts/negotiated/validate-routing.ts
+@@ -7,7 +7,9 @@
+ //     measure the solver matches to; otherwise plain copper length including supplied fanouts.
+ import { validateOriginalEndpointConnectivity } from "@tscircuit/fanout-solver"
+ import {
++  type DdrSpacingRules,
+   type Stackup,
++  ddrSpacingReports,
+   attributedTrace,
+   drawnCopperIssues,
+   lengthRuleReports,
+@@ -28,6 +30,10 @@ export interface RoutingVerdict {
+   /** matched nets, buses and pairs that follow the via practice */
+   viaPractice: string
+   viaProblems: string[]
++  /** matched nets inside their spacing class; enforced only when the board gives its rules */
++  spacing: string
++  spacingEnforced: boolean
++  spacingProblems: string[]
+   firstIssues: unknown[]
+ }
+ 
+@@ -37,6 +43,8 @@ export const validateRouting = (problem: {
+   newTraces: Trace[]
+   planeNets: Record<string, string>
+   stackup?: Stackup
++  /** the board's DDR spacing classes, from its processor vendor */
++  spacing?: DdrSpacingRules
+ }): RoutingVerdict => {
+   const { newTraces, planeNets, stackup } = problem
+   // a supplied fanout is the net of the connection that ends on it, whatever name its capture gave it
+@@ -107,8 +115,21 @@ export const validateRouting = (problem: {
+ 
+   const { buses, pairs } = lengthRuleReports(input, newTraces, stackup)
+   const vias = viaRuleReports(input, newTraces)
++  // without board rules, measured against the stricter (TI) classes for information only
++  const spacing = ddrSpacingReports(
++    input,
++    newTraces,
++    problem.spacing ?? {
++      withinBus: 3,
++      toOtherDdr: 4,
++      pairToOthers: 4,
++      relaxedLengthMm: 31.75,
++    },
++  )
++  const spacingOk = !problem.spacing || spacing.every((s) => s.ok)
+   return {
+     pass:
++      spacingOk &&
+       vias.every((v) => v.ok) &&
+       connectivity.valid &&
+       planeJoined === planePads &&
+@@ -128,6 +149,12 @@ export const validateRouting = (problem: {
+       .filter((v) => !v.ok)
+       .slice(0, 6)
+       .map((v) => `${v.name}: ${v.problem}`),
++    spacing: `${spacing.filter((s) => s.ok).length}/${spacing.length}`,
++    spacingEnforced: Boolean(problem.spacing),
++    spacingProblems: spacing
++      .filter((s) => !s.ok)
++      .slice(0, 6)
++      .map((s) => `${s.name}: ${s.problem}`),
+     firstIssues: [...connectivity.issues, ...planeIssues, ...drc.issues].slice(
+       0,
+       4,
+diff --git a/tests/ddr-spacing-reports.test.ts b/tests/ddr-spacing-reports.test.ts
+new file mode 100644
+index 0000000..513ab57
+--- /dev/null
++++ b/tests/ddr-spacing-reports.test.ts
+@@ -0,0 +1,63 @@
++import { expect, test } from "bun:test"
++import { ddrSpacingReports } from "../lib/negotiated-route-checks"
++import type { SimpleRouteJson, Trace } from "../lib/types"
++
++const wire = (x: number, y: number) => ({
++  route_type: "wire" as const,
++  x,
++  y,
++  width: 0.1,
++  layer: "top",
++})
++const trace = (name: string, y: number, length: number): Trace =>
++  ({
++    type: "pcb_trace",
++    pcb_trace_id: name,
++    connection_name: name,
++    route: [wire(0, y), wire(length, y)],
++  }) as Trace
++
++const input = {
++  layerCount: 2,
++  minTraceWidth: 0.1,
++  bounds: { minX: -1, maxX: 50, minY: -1, maxY: 1 },
++  obstacles: [],
++  connections: [],
++  buses: [{ busId: "byte0", connectionNames: ["DQ0", "DQ1"] }],
++} as unknown as SimpleRouteJson
++
++const rules = {
++  withinBus: 3,
++  toOtherDdr: 4,
++  pairToOthers: 4,
++  relaxedLengthMm: 5,
++}
++
++test("measures the length a signal runs below its spacing class", () => {
++  // 0.2 mm centre to centre is 2w, below the 3w asked within a bus, for 10 mm
++  const tight = ddrSpacingReports(
++    input,
++    [trace("DQ0", 0, 10), trace("DQ1", 0.2, 10)],
++    rules,
++  )
++  expect(tight.map((r) => [r.name, r.ok, Math.round(r.tightMm)])).toEqual([
++    ["DQ0", false, 10],
++    ["DQ1", false, 10],
++  ])
++  // within the relaxed length the same spacing passes
++  expect(
++    ddrSpacingReports(
++      input,
++      [trace("DQ0", 0, 4), trace("DQ1", 0.2, 4)],
++      rules,
++    ).every((r) => r.ok),
++  ).toBe(true)
++  // at 3w it passes whatever the length
++  expect(
++    ddrSpacingReports(
++      input,
++      [trace("DQ0", 0, 10), trace("DQ1", 0.3, 10)],
++      rules,
++    ).every((r) => r.ok && r.tightMm === 0),
++  ).toBe(true)
++})
+diff --git a/tests/fixtures/am3354-core/options.json b/tests/fixtures/am3354-core/options.json
+index b42ce4b..324eaba 100644
+--- a/tests/fixtures/am3354-core/options.json
++++ b/tests/fixtures/am3354-core/options.json
+@@ -16,5 +16,11 @@
+    "inner3",
+    "inner4"
+   ]
++ },
++ "ddrSpacing": {
++  "withinBus": 3,
++  "toOtherDdr": 4,
++  "pairToOthers": 4,
++  "relaxedLengthMm": 31.75
+  }
+ }
+diff --git a/tests/fixtures/am3354-ddr/options.json b/tests/fixtures/am3354-ddr/options.json
+index b84e3c4..6fae78b 100644
+--- a/tests/fixtures/am3354-ddr/options.json
++++ b/tests/fixtures/am3354-ddr/options.json
+@@ -1,5 +1,11 @@
+ {
+  "lanes": {
+   "router": {}
++ },
++ "ddrSpacing": {
++  "withinBus": 3,
++  "toOtherDdr": 4,
++  "pairToOthers": 4,
++  "relaxedLengthMm": 31.75
+  }
+ }
+diff --git a/tests/fixtures/rk3566-core/options.json b/tests/fixtures/rk3566-core/options.json
+index 80b6934..741ec7c 100644
+--- a/tests/fixtures/rk3566-core/options.json
++++ b/tests/fixtures/rk3566-core/options.json
+@@ -46,5 +46,11 @@
+    "VCCA1V8_IMAGE": 0.1
+   },
+   "viaAmps": 0.6
++ },
++ "ddrSpacing": {
++  "withinBus": 3,
++  "toOtherDdr": 3,
++  "pairToOthers": 4,
++  "relaxedLengthMm": 0
+  }
+ }
+diff --git a/tests/fixtures/rk3566-ddr/options.json b/tests/fixtures/rk3566-ddr/options.json
+index c0b2a45..cff2462 100644
+--- a/tests/fixtures/rk3566-ddr/options.json
++++ b/tests/fixtures/rk3566-ddr/options.json
+@@ -16,5 +16,11 @@
+    },
+    "viaDelayFactor": 1.2
+   }
++ },
++ "ddrSpacing": {
++  "withinBus": 3,
++  "toOtherDdr": 3,
++  "pairToOthers": 4,
++  "relaxedLengthMm": 0
+  }
+ }
+-- 
+2.43.0
+

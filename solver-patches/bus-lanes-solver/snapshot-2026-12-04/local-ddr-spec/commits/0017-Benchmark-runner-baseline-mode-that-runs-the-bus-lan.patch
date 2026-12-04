@@ -1,0 +1,45 @@
+From be71adcb190d15f9e07935a42e2a7dade06fb203 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 18:01:34 +0000
+Subject: [PATCH 17/27] Benchmark runner: baseline mode that runs the bus-lanes
+ pipeline alone
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ scripts/negotiated/run-sample.ts | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/negotiated/run-sample.ts b/scripts/negotiated/run-sample.ts
+index cca499b..be36f64 100644
+--- a/scripts/negotiated/run-sample.ts
++++ b/scripts/negotiated/run-sample.ts
+@@ -2,6 +2,7 @@
+ // solver: every requested connection joined, copper clearance, bus length windows and skews, pair skews.
+ // Prints one JSON row. Usage: bun scripts/negotiated/run-sample.ts <sample.json[.gz]> [options.json] [routed-out.json]
+ import { readFileSync, writeFileSync } from "node:fs"
++import { BusLanesPipelineSolver } from "../../lib/bus-lanes-pipeline-solver"
+ import { NegotiatedRouteSolver } from "../../lib/negotiated-route-solver"
+ import { readSample } from "./read-sample"
+ import { validateRouting } from "./validate-routing"
+@@ -27,11 +28,16 @@ const row: Record<string, unknown> = {
+ }
+ const started = performance.now()
+ try {
+-  const solver = new NegotiatedRouteSolver(input, options)
++  // ENGINE=pipeline: the bus-lanes pipeline alone on the same sample, as the baseline of a comparison
++  const solver =
++    process.env.ENGINE === "pipeline"
++      ? new BusLanesPipelineSolver(input)
++      : new NegotiatedRouteSolver(input, options)
+   // one line per pipeline step on stderr: the stage, and the newest line of that stage's log
+   let lastLine = ""
+   while (!solver.solved && !solver.failed) {
+     solver.step()
++    if (!(solver instanceof NegotiatedRouteSolver)) continue
+     const stage = solver.activeSubSolver as
+       | { log?: string[]; activeSubSolver?: { log?: string[] } }
+       | null
+-- 
+2.43.0
+

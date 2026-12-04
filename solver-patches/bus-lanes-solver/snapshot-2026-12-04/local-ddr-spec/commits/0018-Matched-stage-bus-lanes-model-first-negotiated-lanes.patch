@@ -1,0 +1,125 @@
+From c06785cdf5637369c5fd0cd03e8c0dcc9540981d Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 19:38:22 +0000
+Subject: [PATCH 18/27] Matched stage: bus-lanes model first, negotiated lanes
+ when it fails (not yet verified on RK3566 and AM3352)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/negotiated-route-solver.ts | 53 +++++++++++++++++-----------------
+ 1 file changed, 26 insertions(+), 27 deletions(-)
+
+diff --git a/lib/negotiated-route-solver.ts b/lib/negotiated-route-solver.ts
+index fad4a98..7cf5c27 100644
+--- a/lib/negotiated-route-solver.ts
++++ b/lib/negotiated-route-solver.ts
+@@ -22,6 +22,8 @@ export interface NegotiatedRouteOptions {
+   lanes?: NegotiatedLaneOptions
+   /** Options of the ordinary-net stage (supply rails, capacitors, slow signals). */
+   nets?: NegotiatedNetOptions
++  /** Engines the matched stage may use; both by default. One alone is for measuring that engine. */
++  matchedEngines?: ("negotiated" | "pipeline")[]
+ }
+ 
+ export interface NegotiatedRouteProblem {
+@@ -267,25 +269,19 @@ const reservedEscapes = (
+   return sites
+ }
+ 
+-/** Search nodes the lane negotiation expands in the time the bus-lanes pipeline takes one step:
+- * the exchange rate that lets the two engines share the stage's time evenly without a clock. */
+-const LANE_WORK_PER_PIPELINE_STEP = 500
+-
+ /** The matched connections, routed by the engine their shape calls for.
+  *
+- * Buses that arrive already fanned out, end off the top layer or leave no band to tune in are the
+- * bus-lanes model (`BusLanesPipelineSolver`). Ball-to-ball lanes with a clear band between the two
+- * packages can be either: a pinout that untangles on one carrier layer suits the bus-lanes model,
+- * one that needs layer changes along the way suits the negotiated lanes (`NegotiatedLaneSolver`),
+- * and which it is shows only in the routing. Both engines then work on it side by side, each given
+- * the same share of work, and the stage takes the first complete result. An engine that fails
+- * leaves the stage to the other. Solved at once when nothing is matched.
++ * The bus-lanes model (`BusLanesPipelineSolver`) goes first: it keeps every signal on one carrier
++ * layer, which is the direct way to route a pinout that untangles, and it is the only engine for
++ * buses that arrive already fanned out, end off the top layer or leave no band to tune in. A pinout
++ * that does not untangle needs layer changes along the way: when the bus-lanes model fails on
++ * ball-to-ball lanes with a clear band between the two packages, the negotiated lanes
++ * (`NegotiatedLaneSolver`) take the stage. Solved at once when nothing is matched.
+  */
+ class MatchedLaneStage extends BaseSolver {
+   traces: Trace[] = []
+   readonly negotiated: NegotiatedLaneSolver | null = null
+   readonly pipeline: BusLanesPipelineSolver | null = null
+-  private pipelineSteps = 0
+ 
+   constructor(problem: StageProblem) {
+     super()
+@@ -297,8 +293,16 @@ class MatchedLaneStage extends BaseSolver {
+     const fixed = [...(problem.input.traces ?? []), ...problem.earlierTraces]
+     const options = laneOptions(problem)
+     const laneInput = { ...problem.input, connections }
+-    this.pipeline = new BusLanesPipelineSolver({ ...laneInput, traces: fixed })
+-    if (!("rejection" in negotiatedLaneFrame(laneInput, options)))
++    const engines = problem.options.matchedEngines ?? ["negotiated", "pipeline"]
++    if (engines.includes("pipeline"))
++      this.pipeline = new BusLanesPipelineSolver({
++        ...laneInput,
++        traces: fixed,
++      })
++    if (
++      engines.includes("negotiated") &&
++      !("rejection" in negotiatedLaneFrame(laneInput, options))
++    )
+       this.negotiated = new NegotiatedLaneSolver(
+         {
+           ...laneInput,
+@@ -307,29 +311,25 @@ class MatchedLaneStage extends BaseSolver {
+         options,
+       )
+     this.MAX_ITERATIONS =
+-      this.pipeline.MAX_ITERATIONS + (this.negotiated?.MAX_ITERATIONS ?? 0)
++      (this.pipeline?.MAX_ITERATIONS ?? 0) +
++      (this.negotiated?.MAX_ITERATIONS ?? 0)
+   }
+ 
+-  /** The engine that has had the smaller share of work so far, of those still running. */
++  /** The bus-lanes model until it fails, then the negotiated lanes. */
+   private nextEngine(): NegotiatedLaneSolver | BusLanesPipelineSolver | null {
+-    const running = [this.negotiated, this.pipeline].filter(
+-      (engine) => engine && !engine.failed,
+-    )
+-    if (running.length < 2) return running[0] ?? null
+-    return (this.negotiated?.work ?? 0) <=
+-      this.pipelineSteps * LANE_WORK_PER_PIPELINE_STEP
+-      ? this.negotiated
+-      : this.pipeline
++    if (this.pipeline && !this.pipeline.failed) return this.pipeline
++    if (this.negotiated && !this.negotiated.failed) return this.negotiated
++    return null
+   }
+ 
+   override _step(): void {
+-    if (!this.pipeline) {
++    if (!this.pipeline && !this.negotiated) {
+       this.solved = true
+       return
+     }
+     const engine = this.nextEngine()
+     if (!engine) {
+-      this.error = [this.negotiated?.error, this.pipeline.error]
++      this.error = [this.pipeline?.error, this.negotiated?.error]
+         .filter(Boolean)
+         .join("; ")
+       this.failed = true
+@@ -337,7 +337,6 @@ class MatchedLaneStage extends BaseSolver {
+     }
+     this.activeSubSolver = engine
+     engine.step()
+-    if (engine === this.pipeline) this.pipelineSteps++
+     if (!engine.solved) return
+     this.traces = engine.traces
+     this.solved = true
+-- 
+2.43.0
+

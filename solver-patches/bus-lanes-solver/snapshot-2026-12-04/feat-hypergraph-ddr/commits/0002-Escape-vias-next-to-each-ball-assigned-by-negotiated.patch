@@ -1,0 +1,406 @@
+From 819f45fa6ddb1b83270c926f4967e638284c57c3 Mon Sep 17 00:00:00 2001
+From: Abse2001 <absesoftwaredev@gmail.com>
+Date: Sun, 29 Nov 2026 22:14:09 +0000
+Subject: [PATCH 02/17] Escape vias next to each ball assigned by negotiated
+ congestion over discrete via positions
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiJ1d1hbMSzT6ivoyP7Xap
+---
+ lib/alternate-signal-dogbones.ts |   7 +-
+ lib/negotiate-signal-dogbones.ts | 360 +++++++++++++++++++++++++++++++
+ 2 files changed, 364 insertions(+), 3 deletions(-)
+ create mode 100644 lib/negotiate-signal-dogbones.ts
+
+diff --git a/lib/alternate-signal-dogbones.ts b/lib/alternate-signal-dogbones.ts
+index 64be894..c484172 100644
+--- a/lib/alternate-signal-dogbones.ts
++++ b/lib/alternate-signal-dogbones.ts
+@@ -1,5 +1,6 @@
+ import { backwardFacingPackageTerminals } from "./backward-facing-package-terminals"
+-import { routeLocalSignalDogbones } from "@tscircuit/fanout-solver"
++import type { routeLocalSignalDogbones } from "@tscircuit/fanout-solver"
++import { negotiateLocalSignalDogbones } from "./negotiate-signal-dogbones"
+ import type { SimpleRouteJson, Point } from "./types"
+ 
+ /** The site matcher's preferred quadrant is expressed in a routing frame.
+@@ -69,8 +70,8 @@ export function routeAlternateSignalDogbones(
+       route: t.route.map((p) => rotate(p, turns)),
+     })),
+   }
+-  const result = routeLocalSignalDogbones(
+-    rotated as Parameters<typeof routeLocalSignalDogbones>[0],
++  const result = negotiateLocalSignalDogbones(
++    rotated as SimpleRouteJson,
+     options,
+   )
+   return {
+diff --git a/lib/negotiate-signal-dogbones.ts b/lib/negotiate-signal-dogbones.ts
+new file mode 100644
+index 0000000..c9b8308
+--- /dev/null
++++ b/lib/negotiate-signal-dogbones.ts
+@@ -0,0 +1,360 @@
++import {
++  type FanoutSimplifiedPcbTrace,
++  getCopperLayerNames,
++  getRouteViaSpanLayers,
++  type routeLocalSignalDogbones,
++} from "@tscircuit/fanout-solver"
++import { CopperIndex } from "./copper-index"
++import { pointSegmentDistance, segmentDistance } from "./geometry"
++import type { Connection, Point, SimpleRouteJson } from "./types"
++import { type Copper, copperTooClose, fixedCopper } from "./vector-scene"
++
++type Options = Parameters<typeof routeLocalSignalDogbones>[1]
++type Result = ReturnType<typeof routeLocalSignalDogbones>
++
++/** One pad terminal that needs an escape via to reach its carrier layer. */
++interface Endpoint {
++  connection: number
++  point: number
++  name: string
++  source: Point
++  sourceLayer: string
++  targetLayer: string
++  /** layers the via's barrel occupies */
++  span: string[]
++  owners: Set<string>
++  /** legal via positions, best first */
++  sites: Point[]
++}
++
++/** Negotiation rounds before the assignment gives up. */
++const MAX_ROUNDS = 200
++
++const OCTANTS = [
++  [1, 0],
++  [1, 1],
++  [0, 1],
++  [-1, 1],
++  [-1, 0],
++  [-1, -1],
++  [0, -1],
++  [1, -1],
++] as const
++
++/** Escape vias ("dogbones") for every pad terminal whose carrier is another layer, assigned by
++ * negotiated congestion over discrete via positions.
++ *
++ * Each terminal gets the positions where a via of the board's size fits next to its pad: in the
++ * gap between its pad and each nearby pad (in a ball grid, the diagonal site between four balls),
++ * straight out from the pad in each of eight directions, and in the pad itself where the input
++ * allows via-in-pad. Every terminal first takes its preferred position (the same preference as the
++ * fanout solver's matcher); positions two terminals cannot both use get dearer each round and
++ * remember it, until no two escapes collide. Throws "No collision-free local dogbone assignment"
++ * when a terminal has no legal position or the negotiation does not settle, as the matcher did.
++ * Same input and output as routeLocalSignalDogbones; supplied copper is never moved. */
++export function negotiateLocalSignalDogbones(
++  input: SimpleRouteJson,
++  options: Options,
++): Result {
++  const layers = getCopperLayerNames(input.layerCount)
++  const blind =
++    (input as { allowBlindAndBuriedVias?: boolean }).allowBlindAndBuriedVias ??
++    false
++  const viaRadius = options.viaDiameter / 2
++  const holeGap = options.holeToHoleClearance ?? options.clearance
++  const viaSeparation = Math.max(
++    options.viaDiameter + options.clearance,
++    options.viaHoleDiameter + holeGap,
++  )
++  const viaToTrace = viaRadius + options.traceWidth / 2 + options.clearance
++  const connections: Connection[] = structuredClone(input.connections)
++  const copper = fixedCopper(input)
++  const byLayer = new Map(
++    layers.map((layer) => {
++      const items = copper.filter((c) => c.layer === layer)
++      return [layer, new CopperIndex(items)] as const
++    }),
++  )
++  const foreign = (c: Copper, owners: Set<string>) =>
++    !c.owners.some((o) => owners.has(o))
++  const clearOn = (
++    layer: string,
++    a: Point,
++    b: Point,
++    margin: number,
++    owners: Set<string>,
++  ) =>
++    !byLayer.get(layer)?.some(
++      {
++        minX: Math.min(a.x, b.x) - margin,
++        maxX: Math.max(a.x, b.x) + margin,
++        minY: Math.min(a.y, b.y) - margin,
++        maxY: Math.max(a.y, b.y) + margin,
++      },
++      (c) => foreign(c, owners) && copperTooClose(a, b, c, margin - 1e-9),
++    )
++  const fixedVias = (input.traces ?? []).flatMap((t) =>
++    t.route.flatMap((r) => (r.route_type === "via" ? [r] : [])),
++  )
++  const edge = viaRadius + (options.boardEdgeClearance ?? 0)
++  const onBoard = (p: Point) =>
++    p.x >= input.bounds.minX + edge &&
++    p.x <= input.bounds.maxX - edge &&
++    p.y >= input.bounds.minY + edge &&
++    p.y <= input.bounds.maxY - edge
++
++  const endpoints: Endpoint[] = []
++  connections.forEach((connection, ci) => {
++    const target = options.targetLayers.get(connection.name)
++    if (!target || !layers.includes(target))
++      throw Error(`Missing or invalid target layer for ${connection.name}`)
++    if (connection.pointsToConnect.length !== 2)
++      throw Error(`${connection.name}: two terminals required`)
++    connection.pointsToConnect.forEach((point, pi) => {
++      const available = point.layers ?? [point.layer]
++      if (available.includes(target)) {
++        const { layers: _flexible, ...fixed } = point
++        connection.pointsToConnect[pi] = { ...fixed, layer: target }
++        return
++      }
++      const pad = input.obstacles.find(
++        (o) =>
++          o.componentId &&
++          Math.abs(o.center.x - point.x) <= o.width / 2 + 1e-8 &&
++          Math.abs(o.center.y - point.y) <= o.height / 2 + 1e-8 &&
++          o.connectedTo.some(
++            (id) =>
++              id === point.pcb_port_id ||
++              id === point.pointId ||
++              id === connection.name,
++          ),
++      )
++      if (!pad)
++        throw Error(
++          `${connection.name}: local dogbone requires a component pad terminal`,
++        )
++      const sourceLayer = point.layer ?? pad.layers[0]
++      const owners = new Set(
++        [
++          connection.name,
++          connection.source_trace_id,
++          point.pointId,
++          point.pcb_port_id,
++          ...pad.connectedTo,
++        ].filter((s): s is string => !!s),
++      )
++      const span = getRouteViaSpanLayers({
++        fromLayer: sourceLayer,
++        toLayer: target,
++        layerNames: layers,
++        allowBlindAndBuriedVias: blind,
++      })
++      const padReach = Math.max(pad.width, pad.height) / 2
++      const reach = padReach + 2 * (options.viaDiameter + 2 * options.clearance)
++      const candidates: Point[] = []
++      for (const other of input.obstacles) {
++        const d = Math.hypot(
++          other.center.x - pad.center.x,
++          other.center.y - pad.center.y,
++        )
++        // the same pad on another layer shares the centre: no gap between them
++        if (d > options.traceWidth * 1e-3 && d <= 2 * reach)
++          candidates.push({
++            x: (pad.center.x + other.center.x) / 2,
++            y: (pad.center.y + other.center.y) / 2,
++          })
++      }
++      const out = padReach + options.clearance + viaRadius
++      for (const [dx, dy] of OCTANTS) {
++        const len = Math.hypot(dx, dy)
++        candidates.push({
++          x: point.x + (dx / len) * out,
++          y: point.y + (dy / len) * out,
++        })
++      }
++      if (input.allowViaInPad) candidates.push({ x: point.x, y: point.y })
++      const inPad = (p: Point) =>
++        Math.abs(p.x - pad.center.x) < pad.width / 2 + viaRadius &&
++        Math.abs(p.y - pad.center.y) < pad.height / 2 + viaRadius
++      const fits = (p: Point) =>
++        onBoard(p) &&
++        (input.allowViaInPad || !inPad(p)) &&
++        span.every((layer) =>
++          clearOn(layer, p, p, viaRadius + options.clearance, owners),
++        ) &&
++        fixedVias.every(
++          (v) =>
++            Math.hypot(v.x - p.x, v.y - p.y) >=
++            Math.max(
++              ((v.via_diameter ?? options.viaDiameter) + options.viaDiameter) /
++                2 +
++                options.clearance,
++              options.viaHoleDiameter + holeGap,
++            ) -
++              1e-9,
++        ) &&
++        clearOn(
++          sourceLayer,
++          point,
++          p,
++          options.traceWidth / 2 + options.clearance,
++          owners,
++        )
++      // the fanout solver's preference: one interstitial quadrant for every terminal, so
++      // neighbouring stubs do not oppose each other, then the shortest stub
++      const rank = (p: Point) =>
++        Number(p.x < point.x) * 2 +
++        Number(p.y > point.y) * 2 +
++        Math.hypot(p.x - point.x, p.y - point.y)
++      const seen = new Set<string>()
++      const sites = candidates
++        .filter((p) => {
++          const key = `${p.x.toFixed(6)},${p.y.toFixed(6)}`
++          if (seen.has(key)) return false
++          seen.add(key)
++          return Math.hypot(p.x - point.x, p.y - point.y) <= reach && fits(p)
++        })
++        .sort((a, b) => rank(a) - rank(b))
++      if (!sites.length)
++        throw Error("No collision-free local dogbone assignment")
++      endpoints.push({
++        connection: ci,
++        point: pi,
++        name: connection.name,
++        source: { x: point.x, y: point.y },
++        sourceLayer,
++        targetLayer: target,
++        span,
++        owners,
++        sites,
++      })
++    })
++  })
++  if (!endpoints.length) return { connections, traces: [] }
++
++  // two escapes collide: vias too close on a shared layer, a via against the other stub, or two
++  // stubs on one layer closer than the clearance
++  const collide = (a: Endpoint, p: Point, b: Endpoint, q: Point) => {
++    if (a.connection === b.connection) return false
++    if (
++      a.span.some((l) => b.span.includes(l)) &&
++      Math.hypot(p.x - q.x, p.y - q.y) < viaSeparation - 1e-9
++    )
++      return true
++    if (
++      a.span.includes(b.sourceLayer) &&
++      pointSegmentDistance(p, [b.source, q]) < viaToTrace - 1e-9
++    )
++      return true
++    if (
++      b.span.includes(a.sourceLayer) &&
++      pointSegmentDistance(q, [a.source, p]) < viaToTrace - 1e-9
++    )
++      return true
++    return (
++      a.sourceLayer === b.sourceLayer &&
++      segmentDistance([a.source, p], [b.source, q]) <
++        options.traceWidth + options.clearance - 1e-9
++    )
++  }
++  // only escapes whose positions can come within reach of each other can collide
++  const reachOf = (e: Endpoint) =>
++    Math.max(
++      ...e.sites.map((s) => Math.hypot(s.x - e.source.x, s.y - e.source.y)),
++    )
++  const near = endpoints.map((a) =>
++    endpoints.filter(
++      (b) =>
++        b !== a &&
++        Math.hypot(a.source.x - b.source.x, a.source.y - b.source.y) <=
++          reachOf(a) + reachOf(b) + viaSeparation + viaToTrace,
++    ),
++  )
++  const choice = endpoints.map(() => 0)
++  const history = endpoints.map((e) => e.sites.map(() => 0))
++  // a preference step is worth one rank unit; a collision costs `present` of them
++  let present = 0.5
++  let dirty = endpoints.map((_, i) => i)
++  for (let round = 0; round < MAX_ROUNDS; round++) {
++    for (const i of dirty) {
++      const a = endpoints[i]
++      let best = Number.POSITIVE_INFINITY
++      a.sites.forEach((p, s) => {
++        let clashes = 0
++        for (const b of near[i]) {
++          const j = endpoints.indexOf(b)
++          if (collide(a, p, b, b.sites[choice[j]])) clashes++
++        }
++        const cost = s + present * clashes + history[i][s]
++        if (cost < best - 1e-9) {
++          best = cost
++          choice[i] = s
++        }
++      })
++    }
++    const clashing = new Set<number>()
++    endpoints.forEach((a, i) => {
++      for (const b of near[i]) {
++        const j = endpoints.indexOf(b)
++        if (collide(a, a.sites[choice[i]], b, b.sites[choice[j]])) {
++          clashing.add(i)
++          clashing.add(j)
++        }
++      }
++    })
++    if (!clashing.size) return emit(options, connections, endpoints, choice)
++    for (const i of clashing) history[i][choice[i]] += 1
++    present *= 1.5
++    dirty = [...clashing]
++  }
++  throw Error("No collision-free local dogbone assignment")
++}
++
++function emit(
++  options: Options,
++  connections: Connection[],
++  endpoints: Endpoint[],
++  choice: number[],
++): Result {
++  const traces: FanoutSimplifiedPcbTrace[] = endpoints.map((e, i) => {
++    const site = e.sites[choice[i]]
++    const connection = connections[e.connection]
++    connection.pointsToConnect[e.point] = { ...site, layer: e.targetLayer }
++    return {
++      type: "pcb_trace",
++      pcb_trace_id: `local_dogbone_${e.name}_${e.point}`,
++      connection_name: e.name,
++      route: [
++        {
++          route_type: "wire",
++          x: e.source.x,
++          y: e.source.y,
++          layer: e.sourceLayer,
++          width: options.traceWidth,
++        },
++        {
++          route_type: "wire",
++          ...site,
++          layer: e.sourceLayer,
++          width: options.traceWidth,
++        },
++        {
++          route_type: "via",
++          ...site,
++          from_layer: e.sourceLayer,
++          to_layer: e.targetLayer,
++          layers: e.span,
++          via_diameter: options.viaDiameter,
++          via_hole_diameter: options.viaHoleDiameter,
++        },
++        {
++          route_type: "wire",
++          ...site,
++          layer: e.targetLayer,
++          width: options.traceWidth,
++        },
++      ],
++    }
++  })
++  return { connections, traces }
++}
+-- 
+2.43.0
+
