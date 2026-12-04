@@ -1,6 +1,6 @@
 Reference planes: 0 slow traces under fast traces []
 DRC: 0 clearance violations (< 0.1 mm), 0 copper too close to edge/holes, 0 pours near edge, 0 via-hole spacing issues, 0 pad pairs < 0.15 mm
-Via hole to other-net copper (>= 0.2 mm, JLCPCB DFM 'Danger' below 0.18; fails the check only with HOLE_RULE=1): 8211 issues (+306 inside the frozen DDR block) [('top', 0.155, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.189, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.169, 'DDR_ODT_a', 'via', 'GND', 8.6, -13.96), ('top', 0.196, 'DDR_ODT_a', 'via', 'GND', 7.5, -10.71), ('top', 0.172, 'DDR_DQ2_b', 'via', 'GND', 13.6, -13.46)]
+Via hole to other-net copper (>= 0.2 mm, JLCPCB DFM 'Danger' below 0.18; fails the check only with HOLE_RULE=1): 4588 issues (+306 inside the frozen DDR block) [('top', 0.155, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.169, 'DDR_ODT_a', 'via', 'GND', 8.6, -13.96), ('top', 0.196, 'DDR_ODT_a', 'via', 'GND', 7.5, -10.71), ('top', 0.172, 'DDR_DQ2_b', 'via', 'GND', 13.6, -13.46), ('top', 0.158, 'DDR_DQ4_b', 'via', 'GND', 13.0, -13.06)]
 Via hole to other-net copper: smallest 0.15 mm; below the 0.15 mm floor: 0 []
 Connectivity: 236/236 nets complete
 Differential pairs: 0 over the P/N skew limit (ps, calibrated via delay), 8 with unequal P/N via counts -- WARNING: prefer the same number of vias on P and N
@@ -12,3 +12,4 @@ Differential pairs: 0 over the P/N skew limit (ps, calibrated via delay), 8 with
    WARNING pair vias ('MIPI_DSI_TX1_D1P', 3, 'MIPI_DSI_TX1_D1N', 4)
    WARNING pair vias ('MIPI_DSI_TX1_D3P', 4, 'MIPI_DSI_TX1_D3N', 6)
    WARNING pair vias ('PCIE20_REFCLKP', 4, 'PCIE20_REFCLKN', 5)
+exit 0

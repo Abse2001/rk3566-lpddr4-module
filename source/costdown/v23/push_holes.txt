@@ -1,0 +1,28 @@
+start: 1080 vias below 0.2 mm, 2811 pairs, min 0.150
+round 1: 1332 moves, 915 vias below 0.2 mm, 2360 pairs, min 0.150
+round 2: 831 moves, 857 vias below 0.2 mm, 2205 pairs, min 0.150
+round 3: 593 moves, 815 vias below 0.2 mm, 2118 pairs, min 0.150
+round 4: 452 moves, 785 vias below 0.2 mm, 2031 pairs, min 0.150
+round 5: 339 moves, 751 vias below 0.2 mm, 1951 pairs, min 0.150
+round 6: 216 moves, 730 vias below 0.2 mm, 1878 pairs, min 0.150
+round 7: 123 moves, 723 vias below 0.2 mm, 1852 pairs, min 0.150
+round 8: 87 moves, 716 vias below 0.2 mm, 1842 pairs, min 0.150
+round 9: 61 moves, 707 vias below 0.2 mm, 1813 pairs, min 0.150
+round 10: 31 moves, 705 vias below 0.2 mm, 1808 pairs, min 0.150
+round 11: 29 moves, 702 vias below 0.2 mm, 1799 pairs, min 0.150
+round 12: 18 moves, 698 vias below 0.2 mm, 1794 pairs, min 0.150
+round 13: 12 moves, 696 vias below 0.2 mm, 1791 pairs, min 0.150
+round 14: 11 moves, 697 vias below 0.2 mm, 1790 pairs, min 0.150
+round 15: 11 moves, 695 vias below 0.2 mm, 1786 pairs, min 0.150
+round 16: 8 moves, 696 vias below 0.2 mm, 1787 pairs, min 0.150
+round 17: 10 moves, 696 vias below 0.2 mm, 1785 pairs, min 0.150
+round 18: 7 moves, 694 vias below 0.2 mm, 1784 pairs, min 0.150
+round 19: 6 moves, 694 vias below 0.2 mm, 1784 pairs, min 0.150
+round 20: 6 moves, 693 vias below 0.2 mm, 1782 pairs, min 0.150
+round 21: 2 moves, 693 vias below 0.2 mm, 1781 pairs, min 0.150
+round 22: 0 moves, 693 vias below 0.2 mm, 1781 pairs, min 0.150
+done: 693 vias below 0.2 mm (583 pairs between fixed copper only)
+
+real	9m18.115s
+user	9m13.225s
+sys	0m0.061s

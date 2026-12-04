@@ -1,11 +1,11 @@
-inner1 dropped 5 unconnected ground pieces 0.07 mm2
-inner4 dropped 6 unconnected ground pieces 0.09 mm2
-pre-claimed corridor cells 79319
-inner2 ground fill: 4 pieces, 5.8 mm2
-VDD_CPU {'vias': 24, 'covered': 24, 'pieces': 1, 'area': 267.0, 'unjoined': 0}
-VDD_LOGIC {'vias': 21, 'covered': 21, 'pieces': 1, 'area': 61.3, 'unjoined': 0}
-VDD_GPU {'vias': 18, 'covered': 18, 'pieces': 1, 'area': 53.1, 'unjoined': 0}
-VDD_NPU {'vias': 16, 'covered': 16, 'pieces': 1, 'area': 474.0, 'unjoined': 0}
-VCC_DDR {'vias': 53, 'covered': 53, 'pieces': 1, 'area': 721.0, 'unjoined': 0}
-VCC0V6_DDR {'vias': 34, 'covered': 29, 'pieces': 1, 'area': 99.4, 'unjoined': 0}
-pours 12
+inner1 dropped 6 unconnected ground pieces 0.07 mm2
+inner4 dropped 8 unconnected ground pieces 0.09 mm2
+pre-claimed corridor cells 79176
+inner2 ground fill: 3 pieces, 5.4 mm2
+VDD_CPU {'vias': 24, 'covered': 24, 'pieces': 1, 'area': 265.4, 'unjoined': 0}
+VDD_LOGIC {'vias': 21, 'covered': 21, 'pieces': 1, 'area': 61.5, 'unjoined': 0}
+VDD_GPU {'vias': 18, 'covered': 18, 'pieces': 1, 'area': 52.8, 'unjoined': 0}
+VDD_NPU {'vias': 16, 'covered': 16, 'pieces': 1, 'area': 474.3, 'unjoined': 0}
+VCC_DDR {'vias': 53, 'covered': 53, 'pieces': 1, 'area': 722.5, 'unjoined': 0}
+VCC0V6_DDR {'vias': 34, 'covered': 29, 'pieces': 1, 'area': 99.5, 'unjoined': 0}
+pours 11

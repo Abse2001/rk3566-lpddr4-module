@@ -1,0 +1,14 @@
+costdown/v23/copper.json
+  EMMC_CLK     140.7 ps  d=   +0.0  vias 4  inner3:12.08 bottom:0.98
+  EMMC_CMD     141.2 ps  d=   +0.5  vias 4  top:0.52 inner3:9.95 bottom:3.02
+  EMMC_D0      108.9 ps  d=  -31.8  vias 1  top:15.39
+  EMMC_D1      141.8 ps  d=   +1.1  vias 3  top:1.82 bottom:4.95 inner3:8.38
+  EMMC_D2      141.4 ps  d=   +0.7  vias 3  top:2.20 bottom:11.49 inner3:2.37
+  EMMC_D3      156.4 ps  d=  +15.8  vias 4  top:1.25 inner3:10.67 bottom:4.06
+  EMMC_D4      174.6 ps  d=  +33.9  vias 5  bottom:6.64 top:4.05 inner3:4.34
+  EMMC_D5      141.6 ps  d=   +0.9  vias 3  top:0.60 inner3:9.76 bottom:4.54
+  EMMC_D6      153.7 ps  d=  +13.1  vias 5  top:1.93 bottom:4.98 inner3:6.30
+  EMMC_D7      173.2 ps  d=  +32.5  vias 4  top:2.10 inner3:14.99 bottom:1.05
+  EMMC_DS      119.1 ps  d=  -21.6  vias 2  top:0.39 inner3:13.14
+  EMMC_RSTN    178.7 ps  d=  +38.1  vias 5  top:4.33 bottom:3.60 inner3:8.95
+  EMMC_VDDI     28.8 ps  d= -111.9  vias 1  bottom:1.72
