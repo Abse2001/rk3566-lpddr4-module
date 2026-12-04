@@ -18,11 +18,13 @@ while (!(ls = find())) solver.step()
 const T = ls.transposed
 const tp = (t: any) => (T ? { ...t, route: t.route.map((p: any) => ({ ...p, x: p.y, y: p.x })) } : t)
 const routed = JSON.parse(readFileSync(routedPath, "utf8"))
-const keep = routed.traces.filter((t: any) => !nets.includes(t.connection_name))
-const esrj = { ...ls.working, traces: [] }
+const extra = process.env.EXTRA ? JSON.parse(readFileSync(process.env.EXTRA, 'utf8')) : []
+const keep = [...routed.traces.filter((t: any) => !nets.includes(t.connection_name)), ...extra]
+const addc = process.env.CONN ? JSON.parse(readFileSync(process.env.CONN, 'utf8')).map((c: any) => (T ? { ...c, pointsToConnect: c.pointsToConnect.map((p: any) => ({ ...p, x: p.y, y: p.x })) } : c)) : []
+const esrj = { ...ls.working, connections: [...ls.working.connections, ...addc], traces: [] }
 console.log("ddrSpacing", JSON.stringify(ls.routerOptions.ddrSpacing))
-const gen = negotiatedLanePasses(esrj, { ...ls.routerOptions, territories: [], seed: 0, maxIters: 200, maxViasPerSignal: 2, preloadedTraces: keep.map(tp), onlyNets: nets } as any)
+const gen = negotiatedLanePasses(esrj, { ...ls.routerOptions, territories: [], seed: 0, maxIters: +(process.env.ITERS ?? 200), maxViasPerSignal: 2, preloadedTraces: keep.map(tp), onlyNets: [...nets, ...addc.map((c: any) => c.name)] } as any)
 let r = gen.next(); while (!r.done) r = gen.next()
 const res: any = r.value
 console.log("solved", res.solved, "stuck", (res.stuck ?? []).join(","), "traces", res.traces?.length)
-if (res.solved) writeFileSync(out, JSON.stringify({ ...routed, traces: [...keep, ...res.traces.filter((t: any) => nets.includes(t.connection_name)).map(tp)] }))
+if (res.solved) writeFileSync(out, JSON.stringify({ ...routed, traces: [...keep, ...res.traces.filter((t: any) => nets.includes(t.connection_name) || addc.some((c: any) => c.name === t.connection_name)).map(tp)] }))

@@ -64,13 +64,34 @@ for r, pl in place.items():
     role = comps[r]["role"]; o = outline(role, pl)
     if r in ("J1", "J2"): o = box(pl["x"] - 2.0, pl["y"] - 11.1, pl["x"] + 2.0, pl["y"] + 11.1)
     occ[pl["layer"]].append(o); ext[pl["layer"]].append((KIND.get(role, "chip"), extent(role, pl)))
+# a pad must be able to take a via of its net: a site whose centre is on the pad and that clears all other-net fixed
+# copper and pads by VIA_CLR on every layer (the plane drop the router will make)
+VIA_CLR = 0.13
+from shapely.strtree import STRtree
+_L = ["top", "inner1", "inner2", "inner3", "inner4", "bottom"]
+_cu = {l: [] for l in _L}
+for p in pads:
+    if p["ref"] in ret: continue
+    _cu[p["layer"]].append((Point(p["x"], p["y"]).buffer(p["w"] / 2, 12) if p["shape"] == "circle" else box(p["x"] - p["w"] / 2, p["y"] - p["h"] / 2, p["x"] + p["w"] / 2, p["y"] + p["h"] / 2), p["net"]))
+for t in fx["traces"]: _cu[t["layer"]].append((LineString([(q["x"], q["y"]) for q in t["pts"]]).buffer(t["w"] / 2), t["net"]))
+for v in fx["vias"] + bv + [dict(v, net="GND") for v in fvias]:
+    for l in _L: _cu[l].append((Point(v["x"], v["y"]).buffer(v["d"] / 2, 12), v["net"]))
+_tr = {l: STRtree([g for g, _ in _cu[l]]) for l in _L}
+def via_site(padg, netname):
+    x0, y0, x1, y1 = padg.bounds
+    for i in range(int((x1 - x0) / 0.05) + 1):
+        for j in range(int((y1 - y0) / 0.05) + 1):
+            g = Point(x0 + i * 0.05, y0 + j * 0.05).buffer(0.125, 12)
+            if all(_cu[l][k][1] == netname or _cu[l][k][0].distance(g) >= VIA_CLR for l in _L for k in _tr[l].query(g.buffer(VIA_CLR))): return True
+    return False
 def legal(pl):
     o = outline(ROLE, pl); lay = pl["layer"]
     if not BOARD.contains(o) or o.intersects(HOLES): return False
     if any(o.intersects(o2) for o2 in occ[lay]): return False
     e = extent(ROLE, pl)
     if any(e.distance(e2) < jlc("chip", k2) - 1e-6 for k2, e2 in ext[lay]): return False
-    return all(cop[lay].distance(g) >= CLR for g in padgeoms(ROLE, pl))
+    pg = padgeoms(ROLE, pl)  # pin 1 = VCC_DDR, pin 2 = GND
+    return all(cop[lay].distance(g) >= CLR for g in pg) and via_site(pg[0], "VCC_DDR") and via_site(pg[1], "GND")
 def take(pl):
     occ[pl["layer"]].append(outline(ROLE, pl)); ext[pl["layer"]].append(("chip", extent(ROLE, pl)))
     cop[pl["layer"]] = cop[pl["layer"]].union(unary_union(padgeoms(ROLE, pl)))

@@ -1821,7 +1821,14 @@ export function* negotiatedLanePasses(
       lanes?: Uint8Array,
     ) => {
       hit.fill(0)
+      // cut into short pieces: a piece is judged inside or outside the breakouts by its own nearest point
+      const pieces: number[][] = []
       for (const [ax, ay, bx, by, spacing] of segs) {
+        const k = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / P))
+        for (let q = 0; q < k; q++)
+          pieces.push([ax + ((bx - ax) * q) / k, ay + ((by - ay) * q) / k, ax + ((bx - ax) * (q + 1)) / k, ay + ((by - ay) * (q + 1)) / k, spacing])
+      }
+      for (const [ax, ay, bx, by, spacing] of pieces) {
         // a straight step between two clear nodes (up to a diagonal) cuts into the disk by its sagitta
         const r0 = reach(spacing),
           half = (P * Math.SQRT2) / 2,
@@ -1843,9 +1850,16 @@ export function* negotiatedLanePasses(
             if (Math.hypot(x - ax - t * dx, y - ay - t * dy) < r) {
               // copper that has left the breakouts keeps its class from every node, also from one
               // still inside a breakout: the spacing is the frozen signal's as much as the other's
-              const pi = Math.max(0, Math.min(NX - 1, Math.round((ax + t * dx - X0) / P))),
-                pj = Math.max(0, Math.min(NY - 1, Math.round((ay + t * dy - Y0) / P)))
-              if (!inBreakout[pj * NX + pi]) hit[j * NX + i] = 2
+              const fx = (ax + t * dx - X0) / P,
+                fy = (ay + t * dy - Y0) / P
+              const cl = (v: number, n: number) => Math.max(0, Math.min(n - 1, v))
+              // outside as soon as any node around the point is (the box edge falls between nodes)
+              const out =
+                !inBreakout[cl(Math.floor(fy), NY) * NX + cl(Math.floor(fx), NX)] ||
+                !inBreakout[cl(Math.floor(fy), NY) * NX + cl(Math.ceil(fx), NX)] ||
+                !inBreakout[cl(Math.ceil(fy), NY) * NX + cl(Math.floor(fx), NX)] ||
+                !inBreakout[cl(Math.ceil(fy), NY) * NX + cl(Math.ceil(fx), NX)]
+              if (out) hit[j * NX + i] = 2
               else if (!hit[j * NX + i]) hit[j * NX + i] = 1
             }
           }
