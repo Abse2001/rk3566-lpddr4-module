@@ -16,3 +16,4 @@ source/route/ddr_timing.json
 source/route/run_*.log
 source/route/__pycache__/
 checks/
+source/tsx/out.circuit.json

@@ -1,5 +1,5 @@
 {
-  "mainEntrypoint": "index.circuit.json",
+  "mainEntrypoint": "index.tsx",
   "alwaysUseLatestTscircuitOnCloud": false,
   "ignoredFiles": [
     "fab/**",
@@ -14,6 +14,7 @@
     "checks/**",
     "source/si/out/**",
     "source/costdown/**",
-    "source/route/candidates/**"
+    "source/route/candidates/**",
+    "source/tsx/*.circuit.json"
   ]
 }

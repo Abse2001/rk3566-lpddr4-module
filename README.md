@@ -79,7 +79,17 @@ JLCPCB fills via-in-pad free of charge on 6-layer boards.
 
 ## Files
 
-- `index.circuit.json`: the board as tscircuit circuit JSON (rendered by `source/build.tsx`).
+- `index.tsx`: the board as a tscircuit project (the package entry point). It places every part from
+  `source/design/` and adds the routed copper, vias and planes from `board-data.json` as `<pcbtrace>`, `<via>` and
+  `<copperpour>` elements. Nothing is autorouted, and the schematic is turned off (drawing 1,324 schematic wires took
+  tscircuit over 25 minutes).
+- `board-data.json`: the routed board as data, written by `bun source/tsx/gen.ts` from
+  `source/tsx/published-0.1.25.circuit.json` (the 0.1.25 board as published). Each plane's holes are joined to its
+  outline by zero-width cuts, since `<copperpour>` takes one outline.
+- `source/tsx/compare.py`: compares a render (`bun source/tsx/render.ts`) with the 0.1.25 board. For 0.1.26 every
+  trace segment (18,015), via (1,411), pad (within 0.5 um rounding) and trace net (1,733) matches. The planes match
+  except two unconnected copper slivers of the 0.1.25 planes (0.11 mm2 each, inner2 VCC_DDR and inner4 GND, touching
+  no via or trace), which tscircuit removes as floating copper.
 - `imports/`: the RK3566 and LPDDR4 footprints.
 - `source/route/ddr.lane.routed.json`: the routed DDR traces, as produced by the negotiated-lane solver.
 - `source/route/ddr.input.json`: the routing problem (pads, power fanout, buses and length rules).
@@ -89,4 +99,5 @@ JLCPCB fills via-in-pad free of charge on 6-layer boards.
 - `source/route/rk-check.ts`: the independent check (connectivity, DRC, Rockchip timing).
 - `source/route/route.png`: the DDR block by layer (red top, green inner3, blue bottom, grey power fanout).
 
-Rebuild the board JSON with `bun source/build.tsx`.
+Rebuild the circuit JSON with `tsci build index.tsx` (about a minute). `bun source/build.tsx` still renders the
+board straight from the routing files.

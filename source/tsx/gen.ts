@@ -1,0 +1,52 @@
+// Writes board-data.json (repo root): the published board (index.circuit.json) as data for index.tsx, so tscircuit
+// builds the same board from TSX. Nothing is rerouted: every trace point, via and plane outline is copied as is.
+//   ports:  each pad's net (one <trace> to net.X per pad)
+//   traces: routed copper, one <pcbtrace> per run, with its net
+//   vias:   routed vias with their nets
+//   pours:  planes; holes joined to the outline by zero-width cuts (keyholes), since <copperpour> takes one outline
+// Usage: bun source/tsx/gen.ts
+const R = import.meta.dir + "/../.."
+const cj: any[] = await Bun.file(R + "/source/tsx/published-0.1.25.circuit.json").json()
+type Pt = { x: number; y: number }
+const by = (t: string) => cj.filter((e) => e.type === t)
+const netName = new Map(by("source_net").map((e) => [e.source_net_id, e.name]))
+const traceNet = new Map(by("source_trace").map((e) => [e.source_trace_id, netName.get(e.connected_source_net_ids[0])]))
+const compName = new Map(by("source_component").map((e) => [e.source_component_id, e.name]))
+const ports: { sel: string; net: string }[] = []
+const portNet = new Map<string, string>()
+for (const t of by("source_trace")) for (const p of t.connected_source_port_ids) portNet.set(p, traceNet.get(t.source_trace_id)!)
+for (const sp of by("source_port")) { const net = portNet.get(sp.source_port_id); if (net) ports.push({ sel: `.${compName.get(sp.source_component_id)} > .${sp.name}`, net }) }
+// tscircuit numbers the source traces of the <trace> elements in order (source_trace_0 = ports[0]): a routed trace
+// points at the first one of its net, so it carries its net (source/tsx/compare.py checks the rendered nets)
+const firstPort = new Map<string, number>(); ports.forEach((p, i) => { if (!firstPort.has(p.net)) firstPort.set(p.net, i) })
+const traces = by("pcb_trace").map((t) => { const net = traceNet.get(t.source_trace_id)!; return { net, st: firstPort.has(net) ? `source_trace_${firstPort.get(net)}` : undefined, route: t.route } })
+const noPort = [...new Set(traces.filter((t) => !t.st).map((t) => t.net))]; if (noPort.length) console.log("nets with copper but no pad:", noPort)
+const vias = by("pcb_via").filter((v) => String(v.pcb_via_id).startsWith("r_via_")).map((v) => ({ x: v.x, y: v.y, d: v.outer_diameter, hole: v.hole_diameter, net: traceNet.get(v.source_trace_id) ?? netName.get(v.source_net_id), layers: v.layers }))
+// ---- keyholes (same method as the AM3354 module's gen.ts) ----
+const near = (a: Pt, b: Pt, t = 1e-9) => Math.hypot(a.x - b.x, a.y - b.y) <= t
+const signedArea = (r: Pt[]) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p.x * q.y - q.x * p.y } return a / 2 }
+const orient = (r: Pt[], ccw: boolean) => (signedArea(r) > 0) === ccw ? [...r] : [...r].reverse()
+const cross = (o: Pt, a: Pt, b: Pt) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+const crosses = (a: Pt, b: Pt, c: Pt, d: Pt) => { if (near(a, c) || near(a, d) || near(b, c) || near(b, d)) return false
+  const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d)
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 !== 0 && d2 !== 0 && d3 !== 0 && d4 !== 0 }
+const segDist = (p: Pt, a: Pt, b: Pt) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L)) : 0; return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) }
+const cutVias: Pt[] = by("pcb_via").map((v) => ({ x: v.x, y: v.y }))
+function keyhole(outer: Pt[], holes: Pt[][]): Pt[] {
+  let ring = orient(outer, true)
+  const rest = holes.map((h) => orient(h, false)).sort((a, b) => Math.max(...b.map((p) => p.x)) - Math.max(...a.map((p) => p.x)))
+  while (rest.length) { const hole = rest.shift()!
+    const m = hole.reduce((best, p, i) => (p.x > hole[best].x ? i : best), 0), M = hole[m]
+    const edges: [Pt, Pt][] = []
+    for (const r of [ring, hole, ...rest]) for (let i = 0; i < r.length; i++) edges.push([r[i], r[(i + 1) % r.length]])
+    const order = ring.map((p, i) => ({ i, d: Math.hypot(p.x - M.x, p.y - M.y) })).sort((a, b) => a.d - b.d)
+    const pick = order.find(({ i }) => !edges.some(([a, b]) => crosses(M, ring[i], a, b)) && !cutVias.some((v) => segDist(v, M, ring[i]) < 0.1))
+      ?? order.find(({ i }) => !edges.some(([a, b]) => crosses(M, ring[i], a, b)))
+    if (!pick) throw new Error("keyhole: no visible vertex for a hole")
+    const P = ring[pick.i], loop = [...hole.slice(m), ...hole.slice(0, m), M]
+    ring = [...ring.slice(0, pick.i + 1), ...loop, P, ...ring.slice(pick.i + 1)] }
+  return ring }
+const pours = by("pcb_copper_pour").map((p) => ({ layer: p.layer, net: netName.get(p.source_net_id), outline: keyhole(p.brep_shape.outer_ring.vertices, (p.brep_shape.inner_rings ?? []).map((r: any) => r.vertices)) }))
+const missing = [...traces, ...vias, ...pours].filter((e: any) => !e.net).length
+await Bun.write(R + "/board-data.json", JSON.stringify({ ports, traces, vias, pours }))
+console.log(`ports ${ports.length}, traces ${traces.length}, vias ${vias.length}, pours ${pours.length}; copper without a net: ${missing}`)
