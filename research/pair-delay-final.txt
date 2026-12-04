@@ -15,5 +15,5 @@ PASS  PCIE20_RXP              14.32/ 14.27 mm  vias 2/2  skew  0.00 ps (limit 0.
 PASS  PCIE20_TXP               3.67/  3.43 mm  vias 2/2  skew  0.18 ps (limit 0.76 ps)
 PASS  PCIE20_TXP_C            11.33/ 11.33 mm  vias 2/2  skew  0.00 ps (limit 0.76 ps)
 PASS  USB_OTG0_DP             10.45/ 10.45 mm  vias 1/1  skew  0.00 ps (limit 1.47 ps)
-LPDDR4 block: 122 solver traces, 0 missing/changed on the board, 0 extra DDR traces
+LPDDR4 block: 141 solver traces, 0 missing/changed on the board, 0 extra DDR traces
 RESULT: PASS

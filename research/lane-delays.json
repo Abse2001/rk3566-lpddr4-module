@@ -36,30 +36,30 @@
  "eMMC data/cmd to clock": {
   "ref": "EMMC_CLK",
   "delta_ps": {
-   "EMMC_CMD": 21.6,
-   "EMMC_D0": -21.5,
-   "EMMC_D1": -15.8,
-   "EMMC_D2": -8.0,
-   "EMMC_D3": 23.6,
-   "EMMC_D4": -10.4,
-   "EMMC_D5": -21.4,
-   "EMMC_D6": -13.4,
-   "EMMC_D7": 14.2
+   "EMMC_CMD": 0.5,
+   "EMMC_D0": -31.8,
+   "EMMC_D1": 1.1,
+   "EMMC_D2": 0.7,
+   "EMMC_D3": 15.8,
+   "EMMC_D4": 33.9,
+   "EMMC_D5": 0.9,
+   "EMMC_D6": 13.1,
+   "EMMC_D7": 32.5
   },
-  "worst_ps": 23.6,
+  "worst_ps": 33.9,
   "warn_ps": 25,
   "limit_ps": 100
  },
  "SD data/cmd to clock": {
   "ref": "CM4_SD_CLK",
   "delta_ps": {
-   "CM4_SD_CMD": -1.9,
-   "CM4_SD_DAT0": -0.0,
-   "CM4_SD_DAT1": -0.0,
-   "CM4_SD_DAT2": -0.0,
+   "CM4_SD_CMD": -1.2,
+   "CM4_SD_DAT0": 1.2,
+   "CM4_SD_DAT1": -1.6,
+   "CM4_SD_DAT2": 0.0,
    "CM4_SD_DAT3": -0.0
   },
-  "worst_ps": 1.9,
+  "worst_ps": 1.6,
   "warn_ps": 25,
   "limit_ps": 100
  }

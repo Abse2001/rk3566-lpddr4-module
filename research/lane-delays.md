@@ -35,29 +35,29 @@ Reference: longest pair. Worst 80.1 ps (module warn 86 ps, limit 172 ps).
 
 ## eMMC data/cmd to clock
 
-Reference: EMMC_CLK. Worst 23.6 ps (module warn 25 ps, limit 100 ps).
+Reference: EMMC_CLK. Worst 33.9 ps (module warn 25 ps, limit 100 ps).
 
 | Signal | Delay vs reference (ps) | Equivalent length (mm) |
 |---|---|---|
-| EMMC_CMD | +21.6 | +3.68 |
-| EMMC_D0 | -21.5 | -3.67 |
-| EMMC_D1 | -15.8 | -2.69 |
-| EMMC_D2 | -8.0 | -1.36 |
-| EMMC_D3 | +23.6 | +4.02 |
-| EMMC_D4 | -10.4 | -1.77 |
-| EMMC_D5 | -21.4 | -3.65 |
-| EMMC_D6 | -13.4 | -2.28 |
-| EMMC_D7 | +14.2 | +2.42 |
+| EMMC_CMD | +0.5 | +0.09 |
+| EMMC_D0 | -31.8 | -5.42 |
+| EMMC_D1 | +1.1 | +0.19 |
+| EMMC_D2 | +0.7 | +0.12 |
+| EMMC_D3 | +15.8 | +2.69 |
+| EMMC_D4 | +33.9 | +5.78 |
+| EMMC_D5 | +0.9 | +0.15 |
+| EMMC_D6 | +13.1 | +2.23 |
+| EMMC_D7 | +32.5 | +5.54 |
 
 ## SD data/cmd to clock
 
-Reference: CM4_SD_CLK. Worst 1.9 ps (module warn 25 ps, limit 100 ps).
+Reference: CM4_SD_CLK. Worst 1.6 ps (module warn 25 ps, limit 100 ps).
 
 | Signal | Delay vs reference (ps) | Equivalent length (mm) |
 |---|---|---|
-| CM4_SD_CMD | -1.9 | -0.32 |
-| CM4_SD_DAT0 | -0.0 | -0.00 |
-| CM4_SD_DAT1 | -0.0 | -0.00 |
-| CM4_SD_DAT2 | -0.0 | -0.00 |
+| CM4_SD_CMD | -1.2 | -0.20 |
+| CM4_SD_DAT0 | +1.2 | +0.20 |
+| CM4_SD_DAT1 | -1.6 | -0.27 |
+| CM4_SD_DAT2 | +0.0 | +0.00 |
 | CM4_SD_DAT3 | -0.0 | -0.00 |
 
