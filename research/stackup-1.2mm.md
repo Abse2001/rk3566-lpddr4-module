@@ -51,3 +51,8 @@ build of 0.1.26 uploaded fine), and each retry made a new version. So these rele
 prebuilt circuit. The local tscircuit build of `index.tsx` matches `source/tsx/board-0.1.30.circuit.json` (trace
 segments, vias, pads and nets exact; two floating 0.11 mm² pour slivers dropped, as in 0.1.26). The fab files in
 `fab/` come from that board.
+
+Fixed in 0.1.31: tscircuit.com now builds the board in the cloud instead of taking an uploaded prebuilt circuit.
+`tscircuit.config.json` sets a `buildCommand` (circuit and preview images only), and the board data is split into
+small string-backed `.ts` modules (`board-data/`). The cloud-built `dist/index/circuit.json` of the test release
+matched `source/tsx/board-0.1.30.circuit.json` exactly (same two pour slivers as before) at 1.2 mm.
