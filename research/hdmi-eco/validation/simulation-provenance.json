@@ -1,0 +1,23 @@
+{
+  "versions": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "scipy": "1.17.0",
+    "shapely": "2.1.2"
+  },
+  "simulation_source_sha256": {
+    "research/hdmi-eco/hdmi_network.py": "3105d6a8775e672473a14cd6b9efe51616fd52d44485e4162cdfc4813de0c05f",
+    "research/hdmi-eco/board_validation_checks.py": "fa7aed50797842f700ebe5323b1ca496881042aa650c5343f88776ea34055a3f",
+    "research/hdmi-eco/verify_validation_inputs.py": "e4824c16c8a1cc155a392aabd001f748d25619c98463991742a94bfd3d12a7b6",
+    "research/hdmi-eco/hdmi_frequency_sweep.py": "efde8785e00d044def678fac5565be0cb0ac965c0b526d4d45a1d4e65706923f",
+    "research/hdmi-eco/validation_summary.py": "2e057fc07c301303d90048c6d2e8b7fe1c2e50404885d02211b8e2a4119e8f6f",
+    "research/hdmi-eco/validate_board.py": "fe3c90ddc2057a2a6b23fad5cc3bb52073eaf270c20b32c550549cfd05a30614",
+    "research/hdmi-eco/validate_simulator.py": "28ac0d6ff0b43925e848234d0565d487ffea6ef306a857bd9fb7ff4a558b622c",
+    "research/hdmi-eco/ddr_all_nets.py": "a3bf2710e742c1141121206a94644f7c7b8ecada7fa4dd31bf588977efee9e5e",
+    "research/hdmi-eco/topology_channel.py": "8bf49a2aaed02bd1dab0180fb21a218ec235e8bbe9c1f9e9de7fc462da2aab1c",
+    "research/hdmi-eco/carrier_extract.py": "b35d145a640504ddf49c491605dc9ea6c3ea646c40d35898d7ec7e8e8106c54d",
+    "research/hdmi-eco/network_frequency.py": "bc6320aaaf67424cc8abfc8ad9eabf96569d7bf1d03a2915ca9c06304c79d059",
+    "research/hdmi-eco/operating_clock_sim.py": "9968200789f4a593d2d8efc600ba5aa250491260e546202d5f5f4925912e2959"
+  },
+  "board_source": "Frozen hardware revision 9c7460a, validated by input-verification.json"
+}

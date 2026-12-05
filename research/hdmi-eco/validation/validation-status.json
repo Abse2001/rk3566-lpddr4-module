@@ -1,0 +1,146 @@
+{
+  "overall": "BLOCKED: full-board hardware validation incomplete",
+  "board_geometry_changed": false,
+  "hdmi_cases": 48,
+  "periodic_clock_cases": 9,
+  "ddr_signal_nets": 67,
+  "ddr_pairs": 6,
+  "ddr_cases": 146,
+  "simulator_checks": 7,
+  "hdmi_stress_findings": [
+    {
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 6000,
+      "eye_height_mV": -2.548494078924879,
+      "corner": {
+        "name": "high_loading",
+        "C": [
+          0.32,
+          0.32
+        ],
+        "Lg": 2,
+        "receiver_C": 1,
+        "via_cap": 0.45,
+        "pad_C": 0.08,
+        "connector_L": 1,
+        "connector_C": 0.4,
+        "delay_scale": 1.05,
+        "loss_scale": 1.5,
+        "tan_delta": 0.025
+      }
+    }
+  ],
+  "material_sensitivity_findings": [
+    {
+      "assumed_inner_Er": 4.6,
+      "channel": "a",
+      "worst_net": "CA4_a",
+      "CA_to_CK_ps": 75.40534442832714,
+      "limit_ps": 74.49210219840904,
+      "result": "FAIL sensitivity corner"
+    }
+  ],
+  "missing_inputs_or_measurements": [
+    "RK3566 HDMI analog transmitter model",
+    "Actual receiver/display and cable",
+    "ESD5311N-2/TR-ES measured package/device S-parameters",
+    "CM4 mating connector and HDMI connector electrical models",
+    "Coupled module/carrier full-wave extraction",
+    "Guaranteed fabrication material tolerances",
+    "RK3566/Samsung memory I/O/package/PVT models",
+    "Regulator startup, control-loop and dynamic load/PDN models",
+    "Prototype hardware access"
+  ],
+  "coverage": [
+    {
+      "area": "Source/model correspondence",
+      "screen": "PASS: 38 frozen board/build source hashes and actual board-data match",
+      "signoff": "Static input verification only"
+    },
+    {
+      "area": "DRC/connectivity",
+      "screen": "PASS: 0 clearance/edge/hole-spacing/pad-spacing violations; 237/237 nets connected",
+      "signoff": "65 existing courtyard diagnostics and via-hole-to-copper DFM warnings still need review"
+    },
+    {
+      "area": "HDMI0 TMDS",
+      "screen": "48 topology/PCB-loading cases completed; one aggressive clock PRBS stress corner closes",
+      "signoff": "BLOCKED: vendor I/O, coupled extraction, measured connector/device/cable models and applicable mask"
+    },
+    {
+      "area": "HDMI clock operation",
+      "screen": "9 periodic 150/340/600 MHz waveform cases have positive model eye openings",
+      "signoff": "Generic source; 600 MHz is extra stress; real clock mode depends on firmware"
+    },
+    {
+      "area": "HDMI DDC/CEC/HPD and ESD",
+      "screen": "Native connectivity preserved; selected protection/isolation present",
+      "signoff": "BLOCKED: hardware hot-plug, EDID/CEC behavior, power-state/backfeed and clamp measurements"
+    },
+    {
+      "area": "DDR signal routing",
+      "screen": "67 signals and 6 differential pairs, 146 generic PRBS cases, all finite/open in model",
+      "signoff": "BLOCKED: actual I/O/package/PVT models and DDR training/stress on hardware"
+    },
+    {
+      "area": "DDR material margin",
+      "screen": "Nominal timing passes; assumed Er=4.6 corner fails CA_a-to-CK",
+      "signoff": "Confirm actual stackup/material bounds; do not treat the assumed corner as a guaranteed fab range"
+    },
+    {
+      "area": "DDR calibration references",
+      "screen": "PASS static values/connections: R2 120R to VCC_DDR; R1 240R to VCC0V6_DDR",
+      "signoff": "Physical resistor values and calibrated PHY behavior not measured"
+    },
+    {
+      "area": "MIPI CSI1/DSI1",
+      "screen": "Original D-PHY simulation PASS at 1.5 Gb/s",
+      "signoff": "BLOCKED: actual sensor/panel, carrier/FFC channel and link operation"
+    },
+    {
+      "area": "PCIe x1 and USB2",
+      "screen": "Original generic differential-pair simulations rerun",
+      "signoff": "BLOCKED: actual PHY/receiver/carrier channel, eye/jitter limits and link/enumeration tests"
+    },
+    {
+      "area": "eMMC and SD",
+      "screen": "Original calibrated group-timing audit; eMMC WARN above 25 ps guideline but below 100 ps limit",
+      "signoff": "BLOCKED: device timing/PVT and read/write/boot tests"
+    },
+    {
+      "area": "GPIO/I2C/UART/SPI/I2S",
+      "screen": "Native routed net connectivity checked",
+      "signoff": "BLOCKED: voltage/pinmux/firmware and peripheral functional tests"
+    },
+    {
+      "area": "Power",
+      "screen": "Native DC audit: zero FAIL nets; 11 WARN remain",
+      "signoff": "BLOCKED: startup/sequencing, regulator stability, dynamic PDN/load and thermal measurements"
+    },
+    {
+      "area": "24 MHz/32 kHz clocks",
+      "screen": "Connectivity only",
+      "signoff": "BLOCKED: oscillator startup/frequency/jitter over operating conditions"
+    },
+    {
+      "area": "Carrier mechanics",
+      "screen": "PASS connector axes and 200-pin longitudinal grid comparison",
+      "signoff": "Mating housing/height/tolerances and assembly fit not established by solder-pad comparison"
+    },
+    {
+      "area": "Generic via/stackup FDTD",
+      "screen": "Prior via/ms/sl openEMS runs completed to 1e-4 energy; unchanged source/model retained",
+      "signoff": "Generic coupon only; not whole-board EM or new-device S-parameters"
+    },
+    {
+      "area": "Firmware/boot",
+      "screen": "No firmware or board-source changes in this simulation update",
+      "signoff": "BLOCKED: CPU regulator/reset GPIO adaptation, boot and memory training"
+    },
+    {
+      "area": "Unimplemented carrier interfaces",
+      "screen": "Ethernet/CAM0/DSI0 are not populated by this module design",
+      "signoff": "Not covered as supported features"
+    }
+  ]
+}

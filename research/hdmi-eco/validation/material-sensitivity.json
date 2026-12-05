@@ -1,0 +1,69 @@
+{
+  "classification": "Dk sensitivity, not guaranteed manufacturing tolerance. Outer model held fixed; inner/barrel delay scaled with sqrt(Er).",
+  "results": [
+    {
+      "assumed_inner_Er": 4.2,
+      "channel": "a",
+      "worst_net": "CA4_a",
+      "CA_to_CK_ps": 68.55567561332697,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.2,
+      "channel": "b",
+      "worst_net": "ODT_b",
+      "CA_to_CK_ps": 55.745339039102184,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.36,
+      "channel": "a",
+      "worst_net": "CA4_a",
+      "CA_to_CK_ps": 71.33309036497897,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.36,
+      "channel": "b",
+      "worst_net": "ODT_b",
+      "CA_to_CK_ps": 56.11090663783137,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.5,
+      "channel": "a",
+      "worst_net": "CA4_a",
+      "CA_to_CK_ps": 73.72180020749349,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.5,
+      "channel": "b",
+      "worst_net": "ODT_b",
+      "CA_to_CK_ps": 56.42531229894821,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    },
+    {
+      "assumed_inner_Er": 4.6,
+      "channel": "a",
+      "worst_net": "CA4_a",
+      "CA_to_CK_ps": 75.40534442832714,
+      "limit_ps": 74.49210219840904,
+      "result": "FAIL sensitivity corner"
+    },
+    {
+      "assumed_inner_Er": 4.6,
+      "channel": "b",
+      "worst_net": "ODT_b",
+      "CA_to_CK_ps": 56.646902977041385,
+      "limit_ps": 74.49210219840904,
+      "result": "PASS"
+    }
+  ]
+}

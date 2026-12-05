@@ -1,7 +1,7 @@
 {
   "name": "baseline-pair-delay",
   "exit_code": 0,
-  "seconds": 1.47,
+  "seconds": 1.51,
   "command": [
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
     "/tmp/cm4-si-cases/baseline/source/route/pair_delay.py"

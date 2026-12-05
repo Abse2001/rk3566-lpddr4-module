@@ -2,7 +2,7 @@
   {
     "name": "baseline-pair-delay",
     "exit_code": 0,
-    "seconds": 1.47,
+    "seconds": 1.51,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/baseline/source/route/pair_delay.py"
@@ -15,7 +15,7 @@
   {
     "name": "baseline-pair-ngspice",
     "exit_code": 0,
-    "seconds": 54.49,
+    "seconds": 66.44,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/baseline/source/route/pair_sim.py"
@@ -28,7 +28,7 @@
   {
     "name": "updated-pair-delay",
     "exit_code": 0,
-    "seconds": 1.57,
+    "seconds": 1.97,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/updated/source/route/pair_delay.py"
@@ -41,7 +41,7 @@
   {
     "name": "updated-pair-ngspice",
     "exit_code": 0,
-    "seconds": 63.94,
+    "seconds": 67.51,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/updated/source/route/pair_sim.py"
@@ -54,7 +54,7 @@
   {
     "name": "ddr-ngspice-2112",
     "exit_code": 0,
-    "seconds": 51.05,
+    "seconds": 51.23,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "source/route/ddr_sim.py",
@@ -82,7 +82,7 @@
   {
     "name": "baseline-dphy",
     "exit_code": 0,
-    "seconds": 22.92,
+    "seconds": 23.14,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/baseline/source/si/dphy_check.py"
@@ -95,7 +95,7 @@
   {
     "name": "baseline-rules",
     "exit_code": 0,
-    "seconds": 24.07,
+    "seconds": 23.61,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/baseline/source/si/rules_check.py"
@@ -108,7 +108,7 @@
   {
     "name": "updated-dphy",
     "exit_code": 0,
-    "seconds": 24.05,
+    "seconds": 22.1,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/updated/source/si/dphy_check.py"
@@ -121,7 +121,7 @@
   {
     "name": "updated-rules",
     "exit_code": 0,
-    "seconds": 25.71,
+    "seconds": 23.33,
     "command": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
       "/tmp/cm4-si-cases/updated/source/si/rules_check.py"

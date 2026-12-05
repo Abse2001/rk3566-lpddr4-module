@@ -1,0 +1,47 @@
+{
+  "scope": "Numerical implementation checks only, not hardware validation",
+  "checks": [
+    {
+      "test": "tee_branch_not_series_length",
+      "result": "PASS",
+      "main_mm": 10.0,
+      "branch_mm": 3
+    },
+    {
+      "test": "matched_line_analytic_transfer",
+      "result": "PASS",
+      "max_complex_error": 1.3922125900994124e-15
+    },
+    {
+      "test": "all_channels_passive_two_port_energy",
+      "result": "PASS",
+      "max_S11_squared_plus_S21_squared": 0.9899303199594403
+    },
+    {
+      "test": "independent_ngspice_AC_reference",
+      "result": "PASS",
+      "max_complex_S21_error": 5.128368768548835e-07,
+      "frequency_points_compared": 44
+    },
+    {
+      "test": "periodic_waveform_sampling_convergence",
+      "pair": "HDMI_TX_CLK",
+      "result": "PASS",
+      "eye_height_difference_mV": 0.06944798089756432,
+      "eye_width_difference_ps": 1.3020833333333428
+    },
+    {
+      "test": "periodic_waveform_sampling_convergence",
+      "pair": "HDMI_TX_D1",
+      "result": "PASS",
+      "eye_height_difference_mV": 0.033265206702083105,
+      "eye_width_difference_ps": 0.0
+    },
+    {
+      "test": "closed_stress_corner_sampling_convergence",
+      "result": "PASS",
+      "eye_height_difference_mV": 0.004553609345148146,
+      "eye_height_at_128_samples_mV": -2.553047688270027
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "board_dependency_hashes_verified": 38,
+  "copper_fixture_matches_actual_board_data": {
+    "ports": 1353,
+    "traces": 1759,
+    "vias": 1404,
+    "pours": 13
+  },
+  "scope": "This guard freezes the board/build sources represented by these models. It is not an electrical signoff."
+}

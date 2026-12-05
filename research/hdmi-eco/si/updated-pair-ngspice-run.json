@@ -1,7 +1,7 @@
 {
   "name": "updated-pair-ngspice",
   "exit_code": 0,
-  "seconds": 63.94,
+  "seconds": 67.51,
   "command": [
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
     "/tmp/cm4-si-cases/updated/source/route/pair_sim.py"

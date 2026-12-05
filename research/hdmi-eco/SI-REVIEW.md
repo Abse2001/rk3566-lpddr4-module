@@ -1,5 +1,7 @@
 # HDMI ECO signal-integrity review
 
+**New simulation update:** [Computational validation report](validation/REPORT.md) adds a circuit network at the actual diode/via/pad locations, the official CM4IO HDMI0 copper, wideband linear-channel screening, 48 HDMI cases, nine periodic clock cases and 146 all-signal DDR cases. It identifies loading/material sensitivities and explicitly keeps full-board hardware signoff blocked. The earlier generic chain and lumped-loading results below are retained for comparison.
+
 **Status: not approved for ordering.** This review uses the original tests from `Abse2001/rk3566-lpddr4-module`, commit `769ebf594f74d9d05707754cb278d30a4ccfa093` (version 0.1.31), on the actual published board and local HDMI/power ECO. No protected copper has been rerouted. Original test scripts and their limits are retained unchanged.
 
 ## Local fixes completed

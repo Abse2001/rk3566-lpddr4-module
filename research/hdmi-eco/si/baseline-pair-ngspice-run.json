@@ -1,7 +1,7 @@
 {
   "name": "baseline-pair-ngspice",
   "exit_code": 0,
-  "seconds": 54.49,
+  "seconds": 66.44,
   "command": [
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
     "/tmp/cm4-si-cases/baseline/source/route/pair_sim.py"

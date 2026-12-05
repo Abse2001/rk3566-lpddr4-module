@@ -1,7 +1,7 @@
 {
   "name": "baseline-rules",
   "exit_code": 0,
-  "seconds": 24.07,
+  "seconds": 23.61,
   "command": [
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
     "/tmp/cm4-si-cases/baseline/source/si/rules_check.py"

@@ -1,7 +1,7 @@
 {
   "name": "ddr-ngspice-2112",
   "exit_code": 0,
-  "seconds": 51.05,
+  "seconds": 51.23,
   "command": [
     "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
     "source/route/ddr_sim.py",
