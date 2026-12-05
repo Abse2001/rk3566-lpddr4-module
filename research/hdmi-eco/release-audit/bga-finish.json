@@ -1,0 +1,26 @@
+{
+  "U1": {
+    "diameter_mm_counts": {
+      "0.219989": 565
+    },
+    "pads_in_ENIG_required_range": 565
+  },
+  "U2": {
+    "diameter_mm_counts": {
+      "0.299999": 200
+    },
+    "pads_in_ENIG_required_range": 0
+  },
+  "U4": {
+    "diameter_mm_counts": {
+      "0.208": 20
+    },
+    "pads_in_ENIG_required_range": 20
+  },
+  "U6": {
+    "diameter_mm_counts": {
+      "0.24": 153
+    },
+    "pads_in_ENIG_required_range": 153
+  }
+}

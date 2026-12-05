@@ -14,7 +14,7 @@
 1. **HDMI stress sensitivity:** 1 case has a non-positive model eye opening. The high-loading 6 Gb/s PRBS clock-pair case is -2.55 mV. It is an over-rate edge-stress pattern, not a normal clock waveform. All periodic clock cases stay open in this generic model. The data lanes stay open across the tested assumptions, but there is no verified receiver mask, jitter budget, cable or full coupled/device model.
 2. **DDR material sensitivity:** the nominal inner Er=4.36 case passes CA_a-to-CK at 71.33 ps / 74.49 ps. At assumed Er=4.6 it becomes 75.41 ps, about 0.91 ps over the limit. These Er values are a sensitivity sweep, not guaranteed manufacturing tolerances. Confirm the actual fabrication material envelope before release; do not modify protected DDR based on an unverified material assumption.
 3. **Unresolved signoff inputs:** RK3566 HDMI analog transmitter model; Actual receiver/display and cable; ESD5311N-2/TR-ES measured package/device S-parameters; CM4 mating connector and HDMI connector electrical models; Coupled module/carrier full-wave extraction; Guaranteed fabrication material tolerances; RK3566/Samsung memory I/O/package/PVT models; Regulator startup, control-loop and dynamic load/PDN models; Prototype hardware access.
-4. **Existing flags remain visible:** original chain-based HDMI skew flags are retained, not relaxed. That chain model serializes branches and differs from the new network model. 65 courtyard diagnostics, short-neck power warnings and recommended via-hole-to-copper DFM spacing warnings remain. None is silently converted into manufacturing approval.
+4. **Existing flags remain visible:** original chain-based HDMI skew flags are retained, not relaxed. That chain model serializes branches and differs from the new network model. All 65 courtyard pairs pass the reviewed JLC component-spacing table. Short-neck power warnings remain. A separate manufacturing audit found 694 vias below published hole-to-copper/track rules and an OSP/fine-BGA finish conflict; see [manufacturing audit](../release-audit/REPORT.md). None is silently converted into manufacturing approval.
 
 ## 6 Gb/s PRBS model results
 
@@ -36,7 +36,7 @@ The clock row uses PRBS at data-lane bit rates as an edge-stress case. See `oper
 | Area | Computational evidence | Remaining validation |
 |---|---|---|
 | Source/model correspondence | PASS: 38 frozen board/build source hashes and actual board-data match | Static input verification only |
-| DRC/connectivity | PASS: 0 clearance/edge/hole-spacing/pad-spacing violations; 237/237 nets connected | 65 existing courtyard diagnostics and via-hole-to-copper DFM warnings still need review |
+| DRC/connectivity | PASS: 0 clearance/edge/hole-spacing/pad-spacing violations; 237/237 nets connected | Manufacturing audit: all 65 courtyard pairs pass reviewed spacing; 694 vias violate published hole-to-copper/track clearance rules; OSP conflicts with fine BGA finish rule. See ../release-audit/REPORT.md |
 | HDMI0 TMDS | 48 topology/PCB-loading cases completed; one aggressive clock PRBS stress corner closes | BLOCKED: vendor I/O, coupled extraction, measured connector/device/cable models and applicable mask |
 | HDMI clock operation | 9 periodic 150/340/600 MHz waveform cases have positive model eye openings | Generic source; 600 MHz is extra stress; real clock mode depends on firmware |
 | HDMI DDC/CEC/HPD and ESD | Native connectivity preserved; selected protection/isolation present | BLOCKED: hardware hot-plug, EDID/CEC behavior, power-state/backfeed and clamp measurements |

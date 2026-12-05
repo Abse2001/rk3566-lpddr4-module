@@ -60,7 +60,7 @@
     {
       "area": "DRC/connectivity",
       "screen": "PASS: 0 clearance/edge/hole-spacing/pad-spacing violations; 237/237 nets connected",
-      "signoff": "65 existing courtyard diagnostics and via-hole-to-copper DFM warnings still need review"
+      "signoff": "Manufacturing audit: all 65 courtyard pairs pass reviewed spacing; 694 vias violate published hole-to-copper/track clearance rules; OSP conflicts with fine BGA finish rule. See ../release-audit/REPORT.md"
     },
     {
       "area": "HDMI0 TMDS",

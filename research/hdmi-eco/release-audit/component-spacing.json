@@ -1,0 +1,5 @@
+{
+  "violations": [],
+  "checked_components": 236,
+  "method": "Nominal body union pad extents, same side. Official size-specific chip table; SOT/SOT 0.4 and QFN/QFN 1.0. Unlisted package classes retain native heuristic, not manufacturer approval."
+}

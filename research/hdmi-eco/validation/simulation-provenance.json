@@ -10,7 +10,7 @@
     "research/hdmi-eco/board_validation_checks.py": "fa7aed50797842f700ebe5323b1ca496881042aa650c5343f88776ea34055a3f",
     "research/hdmi-eco/verify_validation_inputs.py": "e4824c16c8a1cc155a392aabd001f748d25619c98463991742a94bfd3d12a7b6",
     "research/hdmi-eco/hdmi_frequency_sweep.py": "efde8785e00d044def678fac5565be0cb0ac965c0b526d4d45a1d4e65706923f",
-    "research/hdmi-eco/validation_summary.py": "2e057fc07c301303d90048c6d2e8b7fe1c2e50404885d02211b8e2a4119e8f6f",
+    "research/hdmi-eco/validation_summary.py": "9e56d07903ddfa5aefef02d9e50b2b2f838b54a2fd11a18989d599eae416a90d",
     "research/hdmi-eco/validate_board.py": "fe3c90ddc2057a2a6b23fad5cc3bb52073eaf270c20b32c550549cfd05a30614",
     "research/hdmi-eco/validate_simulator.py": "28ac0d6ff0b43925e848234d0565d487ffea6ef306a857bd9fb7ff4a558b622c",
     "research/hdmi-eco/ddr_all_nets.py": "a3bf2710e742c1141121206a94644f7c7b8ecada7fa4dd31bf588977efee9e5e",
