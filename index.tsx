@@ -1,10 +1,10 @@
 // RK3566 + LPDDR4 compute module (CM4 form factor) as a tscircuit board.
-// Parts and placement come from source/design; the routed copper, vias and planes come from board-data.json
+// Parts and placement come from source/design; the routed copper, vias and planes come from board-data/
 // (written by source/tsx/gen.ts from the checked board). Nothing is autorouted: the copper is placed as saved.
 import { makePart } from "./source/parts"
 import netlist from "./source/design/netlist.json"
 import placement from "./source/design/placement.json"
-import data from "./board-data.json"
+import data from "./board-data"
 
 const BOARD = { x0: -3.5, x1: 36.5, y0: -51.5, y1: 3.5 }
 const CX = (BOARD.x0 + BOARD.x1) / 2

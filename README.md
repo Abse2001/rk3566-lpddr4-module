@@ -83,11 +83,12 @@ JLCPCB fills via-in-pad free of charge on 6-layer boards.
 ## Files
 
 - `index.tsx`: the board as a tscircuit project (the package entry point). It places every part from
-  `source/design/` and adds the routed copper, vias and planes from `board-data.json` as `<pcbtrace>`, `<via>` and
+  `source/design/` and adds the routed copper, vias and planes from `board-data/` as `<pcbtrace>`, `<via>` and
   `<copperpour>` elements. Nothing is autorouted, and the schematic is turned off (drawing 1,324 schematic wires took
   tscircuit over 25 minutes).
-- `board-data.json`: the routed board as data, written by `bun source/tsx/gen.ts` from
-  `source/tsx/published-0.1.25.circuit.json` (the 0.1.25 board as published). Each plane's holes are joined to its
+- `board-data/`: the routed board as data, written by `bun source/tsx/gen.ts` from
+  `source/tsx/board-0.1.30.circuit.json` (the checked 1.2 mm board), split into JSON files of at most 400 kB
+  (the tscircuit registry refuses large single files) that `board-data/index.ts` joins back in order. Each plane's holes are joined to its
   outline by zero-width cuts, since `<copperpour>` takes one outline.
 - `source/tsx/compare.py`: compares a render (`bun source/tsx/render.ts`) with the 0.1.25 board. For 0.1.26 every
   trace segment (18,015), via (1,411), pad (within 0.5 um rounding) and trace net (1,733) matches. The planes match
