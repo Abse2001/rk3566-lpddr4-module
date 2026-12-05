@@ -54,7 +54,7 @@ placement, not the DDR routing.
 | Copper to board edge / holes | 0.25 mm (router uses 0.3) | |
 | Via hole to hole | 0.2 mm edge to edge | |
 | Finish | ENIG | BGA/WLCSP pads of 0.2–0.25 mm |
-| Stackup | JLC06161H-1080A | L1 sig, L2 GND, L3 PWR, L4 sig, L5 GND, L6 sig (Rockchip HDG §3.1) |
+| Stackup | JLC06121H-1080A (1.2 mm; JLC06161H-1080A 1.6 mm up to 0.1.26) | L1 sig, L2 GND, L3 PWR, L4 sig, L5 GND, L6 sig (Rockchip HDG §3.1) |
 
 The router uses GAP = 0.1 + 0.012 mm. The 0.012 mm is grid slack, so the exact checker always sees at least 0.1 mm.
 

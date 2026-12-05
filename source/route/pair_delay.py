@@ -8,7 +8,7 @@ D = os.path.dirname(os.path.abspath(__file__))
 cu = json.load(open(os.environ.get("COPPER", D + "/final/copper.json")))
 tm = json.load(open(D + "/ddr_timing.json"))["ps_per_mm"]
 PS = {"outer": tm["outer_0.11"], "inner": tm["inner3_0.11"]}
-VIA_PS = 1.548 * PS["inner"] * 1.2
+VIA_PS = 1.181 * PS["inner"] * 1.2
 VCAL = json.load(open(D + "/via_cal.json")) if os.path.exists(D + "/via_cal.json") else None  # ngspice via delay (via_cal.py)
 L = collections.defaultdict(float); T = collections.defaultdict(float); V = collections.Counter()
 for t in cu["traces"]:
@@ -16,7 +16,7 @@ for t in cu["traces"]:
     L[t["net"]] += s; T[t["net"]] += s * PS["outer" if t["layer"] in ("top", "bottom") else "inner"]
 # a via's delay is its barrel between the layers the net actually uses there (traces ending on it, or a top /
 # bottom pad it sits in), as in ddr_timing.py: |dz| x stripline ps/mm x 1.2
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 P_ = json.load(open(D + "/../design/pads.json"))["pads"]
 ends = collections.defaultdict(set)
 for t in cu["traces"]:

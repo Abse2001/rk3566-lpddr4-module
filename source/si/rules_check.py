@@ -21,7 +21,7 @@ pl = json.load(open(os.environ.get("PLANES", S + "/route/final/planes.json")))
 pads = json.load(open(S + "/design/pads.json"))["pads"]
 tm = json.load(open(S + "/route/ddr_timing.json"))["ps_per_mm"]; vcal = json.load(open(S + "/route/via_cal.json"))
 FAST = re.compile(r"^(HDMI_TX_[CD]|MIPI_|PCIE20_|USB_OTG0_D|EMMC_|CM4_SD_)")
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 out = {}; status = {}
 def tline(t): return LineString([(q["x"], q["y"]) for q in t["pts"]])
 def report(rule, level, msg, data=None):

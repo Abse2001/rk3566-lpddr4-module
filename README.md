@@ -25,7 +25,7 @@ Full-board checks (`source/check.py`, `source/pairs.py` on `source/route/final/`
 | Silkscreen | lines >= 0.15 mm; text under 1.0 mm dropped (designators on the fab layer) |
 | Pick-and-place rotations vs JLCPCB footprints (`source/fix-pnp.ts`) | 226 / 226 verified |
 
-**Ordering (JLCPCB):** 6 layers, 1.6 mm, stackup JLC06161H-1080A, ENIG, via-in-pad filled and capped,
+**Ordering (JLCPCB):** 6 layers, **1.2 mm**, stackup **JLC06121H-1080A**, ENIG, via-in-pad filled and capped,
 0.15 mm hole / 0.25 mm via, assembly on both sides. Before paying, check part rotations in JLCPCB's
 placement preview (especially bottom side, U1, U2, U3, U4 and J1/J2) and stock of the BOM.
 
@@ -59,19 +59,22 @@ The limits are the LPDDR4 rules of Rockchip's RK356x high-speed PCB design guide
 
 ## Stackup
 
-JLCPCB template **JLC06161H-1080A**, 1.6 mm, FR-4 TG155:
+JLCPCB template **JLC06121H-1080A**, 1.2 mm, FR-4 TG155 (from version 0.1.30; up to 0.1.26 the board was
+1.6 mm JLC06161H-1080A, and its pair matching only holds on that stackup):
 
 | Layer | Use | Dielectric to the next layer |
 |---|---|---|
 | L1 top | DDR signals, both BGAs | 1080 prepreg, 0.0764 mm, Er 3.91 |
-| L2 (inner1) | ground | core 0.6 mm |
-| L3 (inner2) | power | 3313 prepreg, 0.0994 mm, Er 4.1 |
-| L4 (inner3) | DDR signals | core 0.6 mm |
+| L2 (inner1) | ground | core 0.1 mm, Er 4.36 |
+| L3 (inner2) | power | 2116 0.116 mm + 0.5 mm + 2116 0.116 mm |
+| L4 (inner3) | DDR signals | core 0.1 mm, Er 4.36 |
 | L5 (inner4) | ground | 1080 prepreg, 0.0764 mm |
 | L6 bottom | DDR signals | |
 
-All traces are 0.11 mm wide. A 2-D field solve gives about 53 ohm on the outer layers (a few ohms lower
-under solder mask) and 52.5 ohm on inner3. CK and DQS pairs have a 0.18 mm gap, about 100 ohm
+All traces are 0.11 mm wide. About 55 ohm on the outer layers (unchanged from 1.6 mm: same 1080 prepreg) and
+51 ohm on inner3, which now references inner4 ground through the 0.1 mm core. inner3 is 6.96 ps/mm (6.81 at
+1.6 mm) and vias are shorter (1.18 mm barrel), so the differential pairs were re-matched in time for this
+stackup (14 tuning bumps on 11 pair members; no other copper changed). CK and DQS pairs have a 0.18 mm gap, about 100 ohm
 differential. Rockchip asks for 50 ohm single-ended and 100 ohm differential.
 
 Vias are through vias, 0.15 mm hole and 0.25 mm pad. Many sit in pads, so order them epoxy-filled and capped;

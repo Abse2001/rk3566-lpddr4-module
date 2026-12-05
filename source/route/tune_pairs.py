@@ -18,7 +18,7 @@ DELAY = bool(os.environ.get("DELAY"))
 if DELAY:
     _tm = json.load(open(D + "/ddr_timing.json"))["ps_per_mm"]
     K = {l: (1.0 if l in ("top", "bottom") else _tm["inner3_0.11"] / _tm["outer_0.11"]) for l in ("top", "inner1", "inner2", "inner3", "inner4", "bottom")}
-    ZL = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+    ZL = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
     VK = _tm["inner3_0.11"] * 1.2 / _tm["outer_0.11"]
     # via delay calibrated with ngspice (via_cal.py: barrel over its span + pad capacitance), if present
     VCAL = json.load(open(D + "/via_cal.json")) if os.path.exists(D + "/via_cal.json") else None

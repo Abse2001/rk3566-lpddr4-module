@@ -1,7 +1,7 @@
-# openEMS (3D FDTD) model of the module's signal via on the JLC06161H-1080A stackup, to check the via model used in
+# openEMS (3D FDTD) model of the module's signal via on the JLC06121H-1080A (1.2 mm) stackup, to check the via model used in
 # ngspice (pair_sim.py / via_cal.py). Units mm, z = depth below the top copper (layer Z of ddr_timing.py).
 #   CASE=via  : 1 mm top microstrip (0.11 mm) -> via (0.15 hole / 0.25 pad, antipads 0.55 mm on the planes it
-#               passes) -> 1 mm inner3 stripline; the via continues to the bottom (0.7 mm stub, bottom pad)
+#               passes) -> 1 mm inner3 stripline; the via continues to the bottom (0.21 mm stub, bottom pad)
 #   CASE=ms   : 2 mm top microstrip        CASE=sl : 2 mm inner3 stripline   (references for the trace delays)
 # Planes: inner1 GND, inner2 power (AC ground), inner4 GND, all PEC; FR-4 Er 4.2, tan d 0.02 at 5 GHz.
 # Lumped 50 ohm ports at both ends between trace and its reference plane. Writes S-params (Touchstone) and the
@@ -11,7 +11,7 @@ from CSXCAD import ContinuousStructure
 from openEMS import openEMS
 from openEMS.physical_constants import EPS0
 CASE = os.environ.get("CASE", "via"); OUT = os.path.dirname(os.path.abspath(__file__)) + "/out"; os.makedirs(OUT, exist_ok=True)
-Z = {"top": 0.0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 W, ER, TAND, F0 = 0.11, 4.2, 0.02, 5e9
 fmax = 20e9
 FDTD = openEMS(NrTS=200000, EndCriteria=1e-4)

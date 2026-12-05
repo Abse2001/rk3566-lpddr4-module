@@ -12,7 +12,7 @@ VDDQ = float(os.environ.get("VDDQ", 1.1))  # 0.6 for LPDDR4X
 RATE = float(sys.argv[2]) if len(sys.argv) > 2 else 1560.0  # MT/s
 T = json.load(open(D + "/ddr_timing.json"))
 UI = 1e6 / RATE  # ps
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 def lay(l): return "outer" if l in ("top", "bottom") else "inner3"
 def pieces(name):
     """(Z0 ohm, delay ps, kind) along the net in route order"""

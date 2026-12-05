@@ -59,7 +59,7 @@ for l in os.popen("COPPER=" + os.environ.get("COPPER", R + "/final/copper.json")
 cu = json.load(open(os.environ.get("COPPER", R + "/final/copper.json")))
 import collections
 tm = json.load(open(R + "/ddr_timing.json"))["ps_per_mm"]; vcal = json.load(open(R + "/via_cal.json"))
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 pads = json.load(open(R + "/../design/pads.json"))["pads"]; dl = collections.defaultdict(float); ends = collections.defaultdict(set)
 for t_ in cu["traces"]:
     dl[t_["net"]] += sum(math.hypot(b["x"] - a["x"], b["y"] - a["y"]) for a, b in zip(t_["pts"], t_["pts"][1:])) * (tm["outer_0.11"] if t_["layer"] in ("top", "bottom") else tm["inner3_0.11"])

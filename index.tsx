@@ -16,7 +16,7 @@ export default () => (
     width={BOARD.x1 - BOARD.x0}
     height={BOARD.y1 - BOARD.y0}
     layers={6}
-    thickness={1.6}
+    thickness={1.2}
     routingDisabled
     schematicDisabled
     schAutoLayoutEnabled={false}

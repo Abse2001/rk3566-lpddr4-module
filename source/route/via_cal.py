@@ -6,7 +6,7 @@
 import json, os, subprocess, tempfile
 D = os.path.dirname(os.path.abspath(__file__))
 tm = json.load(open(D + "/ddr_timing.json"))["ps_per_mm"]; PSI = tm["inner3_0.11"]
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 def cross_time(via_span):
     net = ["* via cal", "V0 s 0 PWL(0p 0 100p 0 180p 1.1 3000p 1.1)", "Rs s d 40", "T1 d 0 a 0 Z0=52 TD=60p"]
     if via_span is None: net += ["Rv a b 0.001"]

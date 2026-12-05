@@ -17,7 +17,7 @@ from shapely.geometry import Point, Polygon, box, LineString
 S = os.path.dirname(os.path.abspath(__file__)) + "/.."
 RHO = 1.72e-5  # ohm mm
 T = {"top": 0.035, "bottom": 0.035, "inner1": 0.017, "inner2": 0.017, "inner3": 0.017, "inner4": 0.017}
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 VIA_WARN, VIA_FAIL, NECK = 0.6, 1.0, 1.0  # NECK: a piece this short between wider copper / pads dissipates milliwatts into them
 _C = json.load(open(S + "/design/currents.json")); CUR, SHARE = _C["amps"], _C.get("share", {})  # one table for the router and this audit
 def i_max(w, outer):
@@ -64,7 +64,7 @@ def run(cu, planes, pads):
         # trace points that land on a via, on a pad or on another trace's point join them
         pts_by_layer = collections.defaultdict(list)
         for k in list(nodes): pts_by_layer[k[2]].append(k)
-        Rvia = RHO * 1.6 / (math.pi * 0.15 * 0.018)
+        Rvia = RHO * 1.216 / (math.pi * 0.15 * 0.018)
         # a via is one node per layer it is attached on (trace point, pad or island); the barrel between two attached
         # layers is a resistor, and the via's current is the largest barrel current -- current passing along a
         # trace over the via stays on its layer and is not counted

@@ -25,9 +25,9 @@ The pages give no prices. "Costs more" below is JLCPCB's own wording. Check the 
 | Solder mask bridge | 0.10 mm (green, 1 oz); 0.13 mm for black/white | free (green) | green | — |
 | Silkscreen | line ≥0.15 mm, text ≥1.0 mm high, 0.15 mm from pads | free | reference designators | — |
 | Surface finish | HASL is **not available** on 6+ layers: ENIG or OSP | ENIG price not stated | **ENIG** (needed for the 0.2 mm BGA pads) | — |
-| Thickness | 0.4–4.5 mm; 6-layer stackups at 1.2 / 1.6 / 2.0 mm | — | 1.6 mm | — |
-| Copper | outer 1 / 2 oz; inner 0.5 (default) / 1 / 2 oz | default | outer 1 oz, inner 0.5 oz (JLC06161H-1080A) | — |
-| Stackup | JLC06161H-1080A: 1080 prepreg 0.0764 mm under the outer layers, 3313 0.0994 mm in the middle, 0.6 mm cores | — | JLC06161H-1080A | — |
+| Thickness | 0.4–4.5 mm; 6-layer stackups at 1.2 / 1.6 / 2.0 mm | — | 1.2 mm (0.1.30; 1.6 mm up to 0.1.26) | — |
+| Copper | outer 1 / 2 oz; inner 0.5 (default) / 1 / 2 oz | default | outer 1 oz, inner 0.5 oz (JLC06121H-1080A) | — |
+| Stackup | JLC06121H-1080A: 1080 prepreg 0.0764 mm under the outer layers, 0.1 mm cores L2-L3 and L4-L5, 2116 + 0.5 mm + 2116 in the middle | — | JLC06121H-1080A | — |
 | Impedance control | supported on 6 layers, ±10 % (±5 % on request) | price not stated | traces sized for 50 Ω / 100 Ω on this stackup; order with impedance control | — |
 
 ## Assembly (SMD spacing table, same side, edge to edge)
@@ -51,4 +51,4 @@ keep 1.0 mm from the RK809.
 4. **Assembly on both sides** (the 0201 caps under the BGA are on the bottom).
 
 Everything else uses JLCPCB's default or free options: via-in-pad filling, 1 oz / 0.5 oz copper, a standard
-stackup, 1.6 mm thickness and green mask.
+stackup, 1.2 mm thickness and green mask.

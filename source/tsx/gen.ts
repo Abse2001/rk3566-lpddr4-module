@@ -6,7 +6,7 @@
 //   pours:  planes; holes joined to the outline by zero-width cuts (keyholes), since <copperpour> takes one outline
 // Usage: bun source/tsx/gen.ts
 const R = import.meta.dir + "/../.."
-const cj: any[] = await Bun.file(R + "/source/tsx/published-0.1.25.circuit.json").json()
+const cj: any[] = await Bun.file(R + "/source/tsx/board-0.1.30.circuit.json").json()
 type Pt = { x: number; y: number }
 const by = (t: string) => cj.filter((e) => e.type === t)
 const netName = new Map(by("source_net").map((e) => [e.source_net_id, e.name]))

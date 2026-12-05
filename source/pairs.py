@@ -8,7 +8,7 @@ rt = json.load(open(sys.argv[1] if len(sys.argv) > 1 else D + "/route/routes.jso
 # Matching P and N in these units matches them in time. OLD_VIA=1 gives the old count (0.6 mm per via).
 _tm = json.load(open(D + "/route/ddr_timing.json"))["ps_per_mm"]
 K = lambda l: 1.0 if l in ("top", "bottom") else _tm["inner3_0.11"] / _tm["outer_0.11"]
-ZL = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+ZL = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 _pads = json.load(open(D + "/design/pads.json"))["pads"]
 _vc = json.load(open(D + "/route/via_cal.json")) if os.path.exists(D + "/route/via_cal.json") else None  # ngspice via delay
 def via_len(n, r, v):

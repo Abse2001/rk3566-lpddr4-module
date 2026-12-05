@@ -2,7 +2,7 @@
 # trace segments, vias, pour copper area per layer/net, pads. Prints MATCH or the differences.
 import json, sys, collections, os
 R = os.path.dirname(os.path.abspath(__file__)) + "/../.."
-A = json.load(open(R + "/source/tsx/published-0.1.25.circuit.json")); B = json.load(open(R + "/source/tsx/out.circuit.json"))
+A = json.load(open(R + "/source/tsx/board-0.1.30.circuit.json")); B = json.load(open(R + "/source/tsx/out.circuit.json"))
 def rd(v): return round(v, 4)
 def segs(cj):
     s = collections.Counter()

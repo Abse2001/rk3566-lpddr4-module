@@ -14,7 +14,7 @@ const comps = netlist.components as any[]
 const place = placement as any
 const circuit = new Circuit()
 circuit.add(
-  <board width={BOARD.x1 - BOARD.x0} height={BOARD.y1 - BOARD.y0} layers={6} thickness={1.6} routingDisabled schAutoLayoutEnabled={false}
+  <board width={BOARD.x1 - BOARD.x0} height={BOARD.y1 - BOARD.y0} layers={6} thickness={1.2} routingDisabled schAutoLayoutEnabled={false}
     minTraceWidth={0.1} minTraceToPadEdgeClearance={0.1} minViaHoleDiameter={0.15} minViaPadDiameter={0.25} isViaInPadAllowed={true}
     title="RK3566 + LPDDR4 compute module (CM4 form factor)">
     <group pcbX={-CX} pcbY={-CY}>

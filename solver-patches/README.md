@@ -20,8 +20,8 @@ What they change in the negotiated-lane DDR router:
 4. **Tuning zone.** Only package pads (`componentId`) bound the tuning zone, so reserved escape stubs of other
    CPU balls can be passed in as obstacles.
 
-The RK3566 runner (`source/route/run-lane.ts`) passes the JLC06161H-1080A stackup:
-`layerZ`, `layerDelay` (inner3 1.16) and `viaDelayFactor` 1.2.
+The RK3566 runner (`source/route/run-lane.ts`) passes the JLC06121H-1080A (1.2 mm) stackup:
+`layerZ`, `layerDelay` (inner3 1.19; 1.16 on the 1.6 mm stackup the DDR block was routed on) and `viaDelayFactor` 1.2.
 
 ## Solver state behind the in-spec LPDDR4 block
 

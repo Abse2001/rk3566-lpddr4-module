@@ -1,10 +1,11 @@
 # LPDDR4 timing as propagation delay instead of length. A signal is faster on the outer layers (microstrip, field
 # partly in air) than on inner3 (stripline, field fully in FR-4), so two equal lengths on different layers arrive
-# at different times. Per-layer delay comes from the JLC06161H-1080A stackup:
+# at different times. Per-layer delay comes from the JLC06121H-1080A stackup (1.2 mm; the board was 1.6 mm
+# JLC06161H-1080A up to 0.1.26):
 #   outer (top/bottom): 0.11 mm trace on 0.0764 mm 1080 prepreg (Er 3.91), 1 oz, under solder mask
 #     -> Hammerstad-Jensen effective Er, +4 % for the mask
-#   inner3: between inner2 (0.0994 mm 3313, Er 4.1) and inner4 (0.6 mm core, Er 4.6) -> stripline; the field sits
-#     mostly in the thin prepreg towards inner2, effective Er weighted by the plane coupling
+#   inner3: between inner4 (0.1 mm core, Er 4.36) and inner2 (2116 + 0.5 mm + 2116 = 0.733 mm, Er ~4.35) ->
+#     stripline; the field sits mostly in the thin core towards inner4 (GND), effective Er weighted by the plane coupling
 #   via: the barrel between the two layers it joins at the stripline velocity, x1.2 for the pad capacitance
 # Groups and limits: Rockchip RK356x LPDDR4 rules (RK3568 HDG table 33), converted from mil to ps at the faster
 # (outer) velocity so the time limit is the stricter one.
@@ -35,10 +36,10 @@ def stripline(w, h1, er1, h2, er2, t):
 EE = {}
 for w in (0.09, 0.11):
     eo, zo = microstrip(w, 0.0764, 0.035, 3.91)
-    ei, zi = stripline(w, 0.0994, 4.1, 0.6, 4.6, 0.0152)
+    ei, zi = stripline(w, 0.1, 4.36, 0.7328, 4.35, 0.0152)
     EE[("outer", w)] = (eo, zo); EE[("inner3", w)] = (ei, zi)
 ps_mm = lambda ee: 1000 * math.sqrt(ee) / C0
-Z = {"top": 0, "inner1": 0.111, "inner2": 0.727, "inner3": 0.841, "inner4": 1.457, "bottom": 1.548}
+Z = {"top": 0, "inner1": 0.111, "inner2": 0.227, "inner3": 0.975, "inner4": 1.090, "bottom": 1.181}
 def lay(l): return "outer" if l in ("top", "bottom") else "inner3"
 delay, length = {}, {}
 for t in R["traces"]:
