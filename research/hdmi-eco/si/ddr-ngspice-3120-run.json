@@ -1,0 +1,14 @@
+{
+  "name": "ddr-ngspice-3120",
+  "exit_code": 0,
+  "seconds": 38.45,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "source/route/ddr_sim.py",
+    "/workspace/rk3566-upstream-si/research/hdmi-eco/si/ddr-board-precision.json",
+    "3120"
+  ],
+  "environment": {
+    "VDDQ": "0.6"
+  }
+}

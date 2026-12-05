@@ -1,0 +1,15 @@
+CSI MIPI_CSI_RX_CLK1 {'vid_min_mV': 113.3, 'eye_width_ps': 400, 'eye_width_UI': 0.6, 'cm_hf_rms_mV': 0.35, 'cm_hf_peak_mV': 1.4, 'cm_lf_peak_mV': 0.2, 'vias': [2, 3]}
+CSI MIPI_CSI_RX_D2 {'vid_min_mV': 88.2, 'eye_width_ps': 380, 'eye_width_UI': 0.57, 'cm_hf_rms_mV': 0.34, 'cm_hf_peak_mV': 1.3, 'cm_lf_peak_mV': 0.3, 'vias': [5, 5]}
+CSI MIPI_CSI_RX_D3 {'vid_min_mV': 113.3, 'eye_width_ps': 400, 'eye_width_UI': 0.6, 'cm_hf_rms_mV': 0.56, 'cm_hf_peak_mV': 2.3, 'cm_lf_peak_mV': 0.4, 'vias': [2, 4]}
+CSI MIPI_CSI_RX_D2 data-to-clock {'to_clock_ps': -8.4, 'to_clock_UI': -0.013}
+CSI MIPI_CSI_RX_D3 data-to-clock {'to_clock_ps': 3.6, 'to_clock_UI': 0.005}
+DSI MIPI_DSI_TX1_CLK {'vid_min_mV': 93.7, 'eye_width_ps': 387, 'eye_width_UI': 0.58, 'cm_hf_rms_mV': 0.63, 'cm_hf_peak_mV': 2.5, 'cm_lf_peak_mV': 0.5, 'vias': [4, 2]}
+DSI MIPI_DSI_TX1_D0 {'vid_min_mV': 113.8, 'eye_width_ps': 400, 'eye_width_UI': 0.6, 'cm_hf_rms_mV': 0.35, 'cm_hf_peak_mV': 1.8, 'cm_lf_peak_mV': 0.2, 'vias': [2, 3]}
+DSI MIPI_DSI_TX1_D1 {'vid_min_mV': 104.5, 'eye_width_ps': 393, 'eye_width_UI': 0.59, 'cm_hf_rms_mV': 0.25, 'cm_hf_peak_mV': 1.0, 'cm_lf_peak_mV': 0.1, 'vias': [3, 4]}
+DSI MIPI_DSI_TX1_D2 {'vid_min_mV': 111.6, 'eye_width_ps': 400, 'eye_width_UI': 0.6, 'cm_hf_rms_mV': 0.01, 'cm_hf_peak_mV': 0.1, 'cm_lf_peak_mV': 0.0, 'vias': [2, 2]}
+DSI MIPI_DSI_TX1_D3 {'vid_min_mV': 95.9, 'eye_width_ps': 387, 'eye_width_UI': 0.58, 'cm_hf_rms_mV': 0.62, 'cm_hf_peak_mV': 2.3, 'cm_lf_peak_mV': 0.5, 'vias': [4, 6]}
+DSI MIPI_DSI_TX1_D0 data-to-clock {'to_clock_ps': -30.0, 'to_clock_UI': -0.045}
+DSI MIPI_DSI_TX1_D1 data-to-clock {'to_clock_ps': -13.3, 'to_clock_UI': -0.02}
+DSI MIPI_DSI_TX1_D2 data-to-clock {'to_clock_ps': -8.1, 'to_clock_UI': -0.012}
+DSI MIPI_DSI_TX1_D3 data-to-clock {'to_clock_ps': 31.3, 'to_clock_UI': 0.047}
+RESULT: PASS

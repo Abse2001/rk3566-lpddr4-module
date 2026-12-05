@@ -1,0 +1,492 @@
+{
+  "authorized_nets": [
+    "SW1",
+    "FB1",
+    "VCC_3V3"
+  ],
+  "removed_original_traces": [
+    {
+      "net": "SW1",
+      "st": "source_trace_703",
+      "route": [
+        {
+          "route_type": "wire",
+          "x": -2.6,
+          "y": -9.75,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -2.65,
+          "y": -9.7,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -2.65,
+          "y": -9.65,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -3.7,
+          "y": -8.6,
+          "width": 0.1,
+          "layer": "top"
+        }
+      ]
+    },
+    {
+      "net": "FB1",
+      "st": "source_trace_704",
+      "route": [
+        {
+          "route_type": "wire",
+          "x": -2.95,
+          "y": -9.75,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -3,
+          "y": -9.7,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -3,
+          "y": -9.65,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -3.75,
+          "y": -8.9,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.05,
+          "y": -8.9,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.15,
+          "y": -8.8,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.2,
+          "y": -8.8,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.25,
+          "y": -8.75,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.25,
+          "y": -8.7,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.3,
+          "y": -8.65,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.3,
+          "y": -8.05,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.35,
+          "y": -8,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.35,
+          "y": -7.95,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.4,
+          "y": -7.9,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.4,
+          "y": -7.85,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.45,
+          "y": -7.8,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.45,
+          "y": -7.75,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -5.9,
+          "y": -7.3,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -6.55,
+          "y": -7.271,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.286,
+          "y": -7.316,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.346,
+          "y": -7.359,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.442,
+          "y": -7.392,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.5,
+          "y": -7.4,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.6,
+          "y": -7.4,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.655,
+          "y": -7.359,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.717,
+          "y": -7.317,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.771,
+          "y": -7.257,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.805,
+          "y": -7.203,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.828,
+          "y": -7.145,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.835,
+          "y": -7.067,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.8,
+          "y": -6.65,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.85,
+          "y": -6.6,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.85,
+          "y": -6.55,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.95,
+          "y": -6.45,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -7.95,
+          "y": -6.4,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.05,
+          "y": -6.3,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.55,
+          "y": -6.3,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.6,
+          "y": -6.25,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.7,
+          "y": -6.25,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.75,
+          "y": -6.2,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.85,
+          "y": -6.2,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -8.9,
+          "y": -6.15,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -9,
+          "y": -6.15,
+          "width": 0.1,
+          "layer": "top"
+        },
+        {
+          "route_type": "wire",
+          "x": -9.05,
+          "y": -6.1,
+          "width": 0.1,
+          "layer": "top"
+        }
+      ]
+    },
+    {
+      "net": "VCC_3V3",
+      "st": "source_trace_45",
+      "route": [
+        {
+          "route_type": "wire",
+          "x": -4.8,
+          "y": -6.8,
+          "width": 0.3,
+          "layer": "bottom"
+        },
+        {
+          "route_type": "wire",
+          "x": -2.9,
+          "y": -8.7,
+          "width": 0.3,
+          "layer": "bottom"
+        },
+        {
+          "route_type": "wire",
+          "x": -2.841,
+          "y": -8.754,
+          "width": 0.3,
+          "layer": "bottom"
+        }
+      ]
+    },
+    {
+      "net": "VCC_3V3",
+      "st": "source_trace_45",
+      "route": [
+        {
+          "route_type": "wire",
+          "x": -2.841,
+          "y": -8.754,
+          "width": 0.3,
+          "layer": "inner3"
+        },
+        {
+          "route_type": "wire",
+          "x": -2.8,
+          "y": -8.8,
+          "width": 0.3,
+          "layer": "inner3"
+        },
+        {
+          "route_type": "wire",
+          "x": 1.15,
+          "y": -12.75,
+          "width": 0.3,
+          "layer": "inner3"
+        }
+      ]
+    }
+  ],
+  "old_via": {
+    "x": -2.841,
+    "y": -8.754,
+    "d": 0.25,
+    "hole": 0.15,
+    "net": "VCC_3V3",
+    "layers": [
+      "top",
+      "inner1",
+      "inner2",
+      "inner3",
+      "inner4",
+      "bottom"
+    ]
+  },
+  "new_via": {
+    "x": -3.875,
+    "y": -9.200000000000003,
+    "d": 0.25,
+    "hole": 0.15,
+    "net": "VCC_3V3",
+    "layers": [
+      "top",
+      "inner1",
+      "inner2",
+      "inner3",
+      "inner4",
+      "bottom"
+    ]
+  },
+  "new_power_traces": [
+    {
+      "net": "SW1",
+      "layer": "top",
+      "width": 0.15,
+      "length_mm": 0.25
+    },
+    {
+      "net": "SW1",
+      "layer": "top",
+      "width": 0.3,
+      "length_mm": 0.3535533905932738
+    },
+    {
+      "net": "SW1",
+      "layer": "top",
+      "width": 0.3,
+      "length_mm": 0.10000000000000142
+    },
+    {
+      "net": "SW1",
+      "layer": "top",
+      "width": 0.6,
+      "length_mm": 0.6363961030678892
+    },
+    {
+      "net": "SW1",
+      "layer": "top",
+      "width": 1.1,
+      "length_mm": 0.21213203435596853
+    },
+    {
+      "net": "FB1",
+      "layer": "top",
+      "width": 0.1,
+      "length_mm": 8.62975310878642
+    },
+    {
+      "net": "VCC_3V3",
+      "layer": "bottom",
+      "width": 0.3,
+      "length_mm": 3.8691125496954295
+    },
+    {
+      "net": "VCC_3V3",
+      "layer": "inner3",
+      "width": 0.3,
+      "length_mm": 6.826828996322968
+    }
+  ],
+  "pre_pour_clearance": "PASS"
+}

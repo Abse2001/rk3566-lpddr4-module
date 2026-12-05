@@ -18,7 +18,7 @@ const desc = (c: any) => {
   if (r.import) return r.import.replace(/_/g, "-")
   return `${c.value} ${r.fp}`
 }
-const pkg = (c: any) => roles[c.role].fp ?? roles[c.role].import
+const pkg = (c: any) => roles[c.role].package ?? roles[c.role].fp ?? roles[c.role].import
 const groups = new Map<string, { comment: string; fp: string; lcsc: string; refs: string[] }>()
 for (const c of net.components) {
   const r = roles[c.role], k = `${r.lcsc}|${desc(c)}`

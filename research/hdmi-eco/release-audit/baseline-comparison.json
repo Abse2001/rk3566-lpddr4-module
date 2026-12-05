@@ -1,0 +1,74 @@
+{
+  "baseline_unique_affected_vias": 687,
+  "baseline_raw_comparisons": 4335,
+  "comparison_key": "via location/net, layer, foreign object kind/net; repeated trace segments collapsed",
+  "baseline_distinct_relationships": 1617,
+  "current_distinct_relationships": 1625,
+  "added_relationships": [
+    [
+      12.625,
+      -33.2,
+      "VCC_3V3",
+      "top",
+      "trace",
+      "SW1"
+    ],
+    [
+      3.27,
+      -26.432,
+      "CM4_Pi_nLED_Activity",
+      "top",
+      "trace",
+      "CM4_GPIO14"
+    ],
+    [
+      32.1,
+      -26.694,
+      "HDMI_CEC_PORT",
+      "top",
+      "trace",
+      "HDMI_CEC"
+    ],
+    [
+      32.1,
+      -27.1,
+      "HDMI_HPD_PORT",
+      "top",
+      "trace",
+      "HDMI_CEC_PORT"
+    ],
+    [
+      33.9,
+      -27.05,
+      "VCC_1V8",
+      "top",
+      "trace",
+      "HDMI_CEC"
+    ],
+    [
+      34.6,
+      -28.706,
+      "GND",
+      "inner3",
+      "trace",
+      "HDMI_HPD_PORT"
+    ],
+    [
+      34.6,
+      -28.706,
+      "GND",
+      "top",
+      "trace",
+      "HDMI_CEC_PORT"
+    ],
+    [
+      8.95,
+      -26.421,
+      "VCCIO_SD",
+      "top",
+      "trace",
+      "CM4_GPIO14"
+    ]
+  ],
+  "removed_relationships": []
+}

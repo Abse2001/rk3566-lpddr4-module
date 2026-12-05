@@ -1,0 +1,6 @@
+top-inner3     span 0.975 mm: via adds  14.72 ps (fit  14.73, old model   8.15)
+inner3-bottom  span 0.206 mm: via adds   9.22 ps (fit   9.21, old model   1.72)
+top-bottom     span 1.181 mm: via adds  16.21 ps (fit  16.20, old model   9.87)
+top-inner2     span 0.227 mm: via adds   9.37 ps (fit   9.36, old model   1.90)
+inner2-bottom  span 0.954 mm: via adds  14.57 ps (fit  14.58, old model   7.97)
+fit: via delay = 7.17 ps/mm x span + 7.74 ps

@@ -1,0 +1,13 @@
+{
+  "name": "updated-pair-delay",
+  "exit_code": 0,
+  "seconds": 1.97,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/tmp/cm4-si-cases/updated/source/route/pair_delay.py"
+  ],
+  "environment": {
+    "COPPER": "/workspace/rk3566-upstream-si/research/hdmi-eco/si/updated-copper.json",
+    "PLANES": "/workspace/rk3566-upstream-si/research/hdmi-eco/si/updated-planes.json"
+  }
+}

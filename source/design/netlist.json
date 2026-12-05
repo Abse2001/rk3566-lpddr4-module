@@ -3090,7 +3090,7 @@
 "48": null,
 "49": null,
 "50": "GND",
-"51": "HDMI_CEC",
+"51": "HDMI_CEC_PORT",
 "52": null,
 "53": "HDMI_HPD_PORT",
 "54": null,
@@ -3295,6 +3295,115 @@
 "2": "GND"
 },
 "group": "return"
+},
+{
+"ref": "D1",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D2P",
+"2": "GND"
+}
+},
+{
+"ref": "D2",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D2N",
+"2": "GND"
+}
+},
+{
+"ref": "D3",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D1P",
+"2": "GND"
+}
+},
+{
+"ref": "D4",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D1N",
+"2": "GND"
+}
+},
+{
+"ref": "D5",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D0P",
+"2": "GND"
+}
+},
+{
+"ref": "D6",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_D0N",
+"2": "GND"
+}
+},
+{
+"ref": "D7",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_CLKP",
+"2": "GND"
+}
+},
+{
+"ref": "D8",
+"role": "ESD_SINGLE",
+"value": "ESD5311N-2/TR-ES",
+"group": "hdmi-protection",
+"pins": {
+"1": "HDMI_TX_CLKN",
+"2": "GND"
+}
+},
+{
+"ref": "U8",
+"role": "ESD_CONTROL",
+"value": "TPD4E05U06DQAR",
+"group": "hdmi-protection",
+"pins": {
+"6": "HDMI_CEC_PORT",
+"7": "HDMI_SCL_PORT",
+"8": "GND",
+"9": "HDMI_SDA_PORT",
+"10": "HDMI_HPD_PORT",
+"5": "HDMI_CEC_PORT",
+"4": "HDMI_SCL_PORT",
+"3": "GND",
+"2": "HDMI_SDA_PORT",
+"1": "HDMI_HPD_PORT"
+}
+},
+{
+"ref": "Q2",
+"role": "CEC_ISOLATION",
+"value": "2SK3018",
+"group": "hdmi-protection",
+"pins": {
+"1": "VCC5V0_SYS",
+"2": "HDMI_CEC",
+"3": "HDMI_CEC_PORT"
+}
 }
 ],
 "nets": {
@@ -3769,7 +3878,17 @@
 "C155.2",
 "C156.2",
 "C157.2",
-"C158.2"
+"C158.2",
+"D1.2",
+"D2.2",
+"D3.2",
+"D4.2",
+"D5.2",
+"D6.2",
+"D7.2",
+"D8.2",
+"U8.8",
+"U8.3"
 ],
 "VDD_CPU": [
 "U1.1C12",
@@ -4625,15 +4744,17 @@
 "HDMI_CEC": [
 "U1.1V5",
 "R45.1",
-"J2.51"
+"Q2.2"
 ],
 "HDMI_TX_D2P": [
 "U1.AP36",
-"J2.70"
+"J2.70",
+"D1.1"
 ],
 "HDMI_TX_D2N": [
 "U1.AR36",
-"J2.72"
+"J2.72",
+"D2.1"
 ],
 "MIPI_DSI_TX1_D0N": [
 "U1.AR24",
@@ -4641,7 +4762,8 @@
 ],
 "HDMI_TX_D1P": [
 "U1.AR35",
-"J2.76"
+"J2.76",
+"D3.1"
 ],
 "MIPI_DSI_TX1_D0P": [
 "U1.AP24",
@@ -4649,7 +4771,8 @@
 ],
 "HDMI_TX_D1N": [
 "U1.AP35",
-"J2.78"
+"J2.78",
+"D4.1"
 ],
 "MIPI_DSI_TX1_D1N": [
 "U1.AP23",
@@ -4657,7 +4780,8 @@
 ],
 "HDMI_TX_D0P": [
 "U1.AP33",
-"J2.82"
+"J2.82",
+"D5.1"
 ],
 "MIPI_DSI_TX1_D1P": [
 "U1.AR23",
@@ -4665,7 +4789,8 @@
 ],
 "HDMI_TX_D0N": [
 "U1.AR33",
-"J2.84"
+"J2.84",
+"D6.1"
 ],
 "MIPI_DSI_TX1_CLKN": [
 "U1.1U11",
@@ -4673,7 +4798,8 @@
 ],
 "HDMI_TX_CLKP": [
 "U1.AR32",
-"J2.88"
+"J2.88",
+"D7.1"
 ],
 "MIPI_DSI_TX1_CLKP": [
 "U1.1V11",
@@ -4681,7 +4807,8 @@
 ],
 "HDMI_TX_CLKN": [
 "U1.AP32",
-"J2.90"
+"J2.90",
+"D8.1"
 ],
 "MIPI_DSI_TX1_D2N": [
 "U1.AR21",
@@ -4989,7 +5116,8 @@
 "J1.81",
 "J1.83",
 "J1.85",
-"J1.87"
+"J1.87",
+"Q2.1"
 ],
 "SW_CPU": [
 "U4.SW",
@@ -5046,21 +5174,33 @@
 "HDMI_HPD_PORT": [
 "R31.2",
 "R44.1",
-"J2.53"
+"J2.53",
+"U8.10",
+"U8.1"
 ],
 "HDMI_SCL_PORT": [
 "Q1.D1",
 "R34.1",
-"J2.100"
+"J2.100",
+"U8.7",
+"U8.4"
 ],
 "HDMI_SDA_PORT": [
 "Q1.D2",
 "R35.1",
-"J2.99"
+"J2.99",
+"U8.9",
+"U8.2"
 ],
 "CM4_nRPIBOOT": [
 "R37.1",
 "J1.93"
+],
+"HDMI_CEC_PORT": [
+"J2.51",
+"U8.6",
+"U8.5",
+"Q2.3"
 ],
 "VDDQ_FB": [
 "U7.4",
