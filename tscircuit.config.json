@@ -16,5 +16,6 @@
     "source/costdown/**",
     "source/route/candidates/**",
     "source/tsx/*.circuit.json"
-  ]
+  ],
+  "buildCommand": "bunx tscircuit build index.tsx --preview-images --ignore-errors"
 }

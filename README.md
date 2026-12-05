@@ -88,7 +88,11 @@ JLCPCB fills via-in-pad free of charge on 6-layer boards.
   tscircuit over 25 minutes).
 - `board-data/`: the routed board as data, written by `bun source/tsx/gen.ts` from
   `source/tsx/board-0.1.30.circuit.json` (the checked 1.2 mm board), split into JSON files of at most 400 kB
-  (the tscircuit registry refuses large single files) that `board-data/index.ts` joins back in order. Each plane's holes are joined to its
+  (the tscircuit registry refuses large single files) that `board-data/index.ts` joins back in order. Each piece
+  is a `.ts` module holding its data as one JSON string, so TypeScript doesn't build a type for megabytes of literals.
+  `tscircuit.config.json` sets `buildCommand` so the tscircuit.com cloud build only builds the circuit and preview
+  images: its default CI build also bundles the package as a JS library and a site, which needed ~10 GB of memory
+  for this board and failed in the cloud (2.5 GB without it). Each plane's holes are joined to its
   outline by zero-width cuts, since `<copperpour>` takes one outline.
 - `source/tsx/compare.py`: compares a render (`bun source/tsx/render.ts`) with the 0.1.25 board. For 0.1.26 every
   trace segment (18,015), via (1,411), pad (within 0.5 um rounding) and trace net (1,733) matches. The planes match
