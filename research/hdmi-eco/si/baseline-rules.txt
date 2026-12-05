@@ -1,0 +1,7 @@
+WARN R1_reference: fast inner3 traces: 618 mm, 70.9 mm without inner2 copper above; slots over the limit: 0; over half the limit: 4; trace pieces passing between supply islands: 19; length over other-net inner4 copper: 39.9 mm
+WARN R2_coupling: 10 pairs run side by side for less than 70 % of their length: PCIE20_TXP 0%, MIPI_DSI_TX1_D0P 4%, MIPI_DSI_TX1_D1P 6%, MIPI_CSI_RX_D2P 16%, MIPI_DSI_TX1_CLKP 41%, MIPI_CSI_RX_CLK1P 44%, PCIE20_RXP 47%, PCIE20_TXP_C 53%, MIPI_CSI_RX_D3P 54%, HDMI_TX_CLKP 60%
+WARN R3_group_timing: MIPI DSI data to clock: worst 31.3 ps (warn 33.3, limit 66.7); MIPI CSI data to clock: worst 8.4 ps (warn 33.3, limit 66.7); HDMI pair to pair: worst 76.4 ps (warn 86, limit 172); eMMC data/cmd to clock: worst 33.0 ps (warn 25, limit 100); SD data/cmd to clock: worst 11.4 ps (warn 25, limit 100)
+FAIL R4_power_dc: 1 supply nets fail, 10 warn (DC current per trace piece / via): SW1: a 0.1 mm top run carries 2.5 A (rated 0.45 A)
+WARN R5_crosstalk: 11 fast-net / other-net parallel runs longer than 3 mm at < 0.2 mm edge gap
+PASS R6_branches: 0 fast nets with a T-branch
+SUMMARY: {'R1_reference': 'WARN', 'R2_coupling': 'WARN', 'R3_group_timing': 'WARN', 'R4_power_dc': 'FAIL', 'R5_crosstalk': 'WARN', 'R6_branches': 'PASS'}

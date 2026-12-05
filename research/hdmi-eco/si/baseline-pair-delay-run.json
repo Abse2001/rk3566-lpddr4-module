@@ -1,0 +1,13 @@
+{
+  "name": "baseline-pair-delay",
+  "exit_code": 0,
+  "seconds": 1.47,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/tmp/cm4-si-cases/baseline/source/route/pair_delay.py"
+  ],
+  "environment": {
+    "COPPER": "/workspace/rk3566-upstream-si/research/hdmi-eco/si/baseline-copper.json",
+    "PLANES": "/workspace/rk3566-upstream-si/research/hdmi-eco/si/baseline-planes.json"
+  }
+}

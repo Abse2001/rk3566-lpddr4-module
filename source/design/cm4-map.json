@@ -900,9 +900,9 @@
   "cm4": "GND"
  },
  "151": {
-  "net": "HDMI_CEC",
-  "ball": "1V5",
-  "note": "HDMITX_CEC_M0",
+  "net": "HDMI_CEC_PORT",
+  "ball": null,
+  "note": "CEC through Q2 isolation MOSFET to RK3566 GPIO4_D1; SoC-side net HDMI_CEC",
   "cm4": "HDMI0_CEC"
  },
  "152": {

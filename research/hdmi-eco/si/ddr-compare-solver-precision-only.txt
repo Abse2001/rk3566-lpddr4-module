@@ -1,0 +1,3 @@
+reference: 141 traces, 112 vias on 68 nets; board: 141 traces, 112 vias
+traces only in the reference 1, only on the board 1; vias only in the reference 0, only on the board 0
+DDR block: DIFFERENT

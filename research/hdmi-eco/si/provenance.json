@@ -1,0 +1,50 @@
+{
+  "upstream_commit": "769ebf594f74d9d05707754cb278d30a4ccfa093",
+  "adapter": "No rerouting; coordinate translation, keyhole-to-polygon conversion, and input serialization only.",
+  "sha256": {
+    "source/route/planes.py": "26045b235f5f47c79738aafb37da3f6e7891158b924a379c2d4185f699716914",
+    "source/route/pair_delay.py": "ff64d6f8b885b8e77dbd0eb10d3b72b99ef31ad3beb115af79db9d4c75e965a0",
+    "source/route/fanout_bga.py": "87a492a15b7043e696427d4ef977d3881d10688d013fc77b548a4a2c11aeb062",
+    "source/route/ddr_sim.py": "7c541fd2bb2d5a295ea2914afe75ee6d8fa1ee6a4d4b40b22a0a007b90b7208c",
+    "source/route/ddr_timing.py": "96aaf906788d899191929c9cb03596b169d502c3aaec1e6d93be864510c54558",
+    "source/route/slim_planes.py": "5d6ecee93772348d887d48e2be7dbf8ba6c0394eee0368cebcaec97ed35014a9",
+    "source/route/ddr_reserve.py": "a0f6772071a10be1430a8572958a6b1de6851e4e3ccc13119f1d7d5ff8baf3a3",
+    "source/route/ddr_compare.py": "d0b5e70e2a10e415c54039d23f59d4f44a3f87c3489404f11675f30903e90161",
+    "source/route/reroute.py": "a8fa5c6050ae71cef937ad714642db7443b6210cefe24c63ce86f0fb27db4ba2",
+    "source/route/join_orphans.py": "28447e7237fded486929519e1e210aca334199a5641fcfb199df19e806952b7c",
+    "source/route/fixed.py": "e2856c5bd68293c4ef0be4fccab7bd27435977f2caa5b0f32c834885a02311b0",
+    "source/route/eco_ddr_old.py": "6c924013af490c09d33029c16f5c7c4d2f406571b8245324cb937d0897bb7d1c",
+    "source/route/ddr_return.py": "c776d0229cec8586ccd7405b8f318a66723d9e82771fae61c1c381c6425731db",
+    "source/route/ddr_holefix.py": "3ffc21094eec99c714001012b79340c000b3afc3d67a05e25b50f0f6ec8e3044",
+    "source/route/tune_pairs.py": "9d429f135422934ea08f97ed466d28b4d117f87add6a567bee64cd7409ed5506",
+    "source/route/push_holes.py": "f80d94fa73865029e71b2e137925849e16ba14a6e540c2c8d7fc93caf432bd00",
+    "source/route/ddr_writeback.py": "c55c9c0e7552c57c91eabbb416c3b6a611576f04c19efbfe0d3031b8d0864615",
+    "source/route/hop_fix.py": "2ac1083724fe3cbac9a56b10ca35cbfc5220325d5a091270240aaf1337120ad7",
+    "source/route/repair.py": "c78d35c58475d876b18f81a4bc1d26a5b3a0cabae2adb3a03d32ee8c28056232",
+    "source/route/ddr_import.py": "492d78b364a7aac8f2e4f61d7130208402c1642f98f777ba7a26d896963caa5f",
+    "source/route/via_cal.py": "68d1b2c0c2cdabbd243b91c81851ecfcaf4a1ce7e332a0b3b60e08b99b716892",
+    "source/route/move_parts.py": "ea02603941ed56b504fa2362713eb0d2dccc48bb358112d1701e0f30c599ca47",
+    "source/route/pair_sim.py": "909f2a9634f89bc52d72f0f9ac0b4b35021a49af73d8877d3eea3baeec6f74bc",
+    "source/route/eco_prepare.py": "c4b576ef2212e38babf18a558ab67edb8171124772e800c8d63ab9cb7e5712fc"
+  },
+  "tools": {
+    "ngspice": "44.2",
+    "openEMS": "0.0.35",
+    "CSXCAD": "0.6.2",
+    "openEMS_python": "3.11.17",
+    "openEMS_numpy": "1.23.5",
+    "openEMS_matplotlib": "3.7.5"
+  },
+  "native_scripts_unchanged_from_base": {
+    "source/route/ddr_timing.py": "96aaf906788d899191929c9cb03596b169d502c3aaec1e6d93be864510c54558",
+    "source/route/ddr_sim.py": "7c541fd2bb2d5a295ea2914afe75ee6d8fa1ee6a4d4b40b22a0a007b90b7208c",
+    "source/route/pair_delay.py": "ff64d6f8b885b8e77dbd0eb10d3b72b99ef31ad3beb115af79db9d4c75e965a0",
+    "source/route/pair_sim.py": "909f2a9634f89bc52d72f0f9ac0b4b35021a49af73d8877d3eea3baeec6f74bc",
+    "source/route/via_cal.py": "68d1b2c0c2cdabbd243b91c81851ecfcaf4a1ce7e332a0b3b60e08b99b716892",
+    "source/si/rules_check.py": "60013f415f9a36cb5b37a5b4fe840cab0f01655d9d0f4413ab696f25b8632568",
+    "source/si/power_dc.py": "63cdbce844ef398245b8274fc2ef0da1eb9006ef47c4985a4181832ac11d3bfc",
+    "source/si/dphy_check.py": "22a8aeea174924ec9128582041106c811173f2a3fd9c97360a91147f40f4921e",
+    "source/si/via_openems.py": "e19223827cee15819eb2f62de37b80063d4d185d943a203be935827d4f204b5d",
+    "source/check.py": "7f04248f68b922bfdf5b14138a1521714fb655fcab311f7b21fe0c668e6d0ad2"
+  }
+}

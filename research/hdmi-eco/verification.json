@@ -1,0 +1,195 @@
+{
+  "protected_trace_objects_unchanged": 314,
+  "removed_existing_trace_nets": [
+    "FB1",
+    "SW1",
+    "CM4_GPIO14",
+    "HDMI_CEC",
+    "VCC_3V3",
+    "VCC_3V3"
+  ],
+  "original_via_geometries_unchanged": 1401,
+  "relocated_original_vias": 1,
+  "new_vias": 2,
+  "new_component_count": 10,
+  "incremental_clearance_errors": [],
+  "added_pad_connectivity": [
+    {
+      "pad": "D1.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D2.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D3.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D4.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D5.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D6.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D7.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "D8.2",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "U8.8",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "U8.3",
+      "net": "GND",
+      "connected": true
+    },
+    {
+      "pad": "Q2.2",
+      "net": "HDMI_CEC",
+      "connected": true
+    },
+    {
+      "pad": "U8.6",
+      "net": "HDMI_CEC_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.5",
+      "net": "HDMI_CEC_PORT",
+      "connected": true
+    },
+    {
+      "pad": "Q2.3",
+      "net": "HDMI_CEC_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.10",
+      "net": "HDMI_HPD_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.1",
+      "net": "HDMI_HPD_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.7",
+      "net": "HDMI_SCL_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.4",
+      "net": "HDMI_SCL_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.9",
+      "net": "HDMI_SDA_PORT",
+      "connected": true
+    },
+    {
+      "pad": "U8.2",
+      "net": "HDMI_SDA_PORT",
+      "connected": true
+    },
+    {
+      "pad": "D8.1",
+      "net": "HDMI_TX_CLKN",
+      "connected": true
+    },
+    {
+      "pad": "D7.1",
+      "net": "HDMI_TX_CLKP",
+      "connected": true
+    },
+    {
+      "pad": "D6.1",
+      "net": "HDMI_TX_D0N",
+      "connected": true
+    },
+    {
+      "pad": "D5.1",
+      "net": "HDMI_TX_D0P",
+      "connected": true
+    },
+    {
+      "pad": "D4.1",
+      "net": "HDMI_TX_D1N",
+      "connected": true
+    },
+    {
+      "pad": "D3.1",
+      "net": "HDMI_TX_D1P",
+      "connected": true
+    },
+    {
+      "pad": "D2.1",
+      "net": "HDMI_TX_D2N",
+      "connected": true
+    },
+    {
+      "pad": "D1.1",
+      "net": "HDMI_TX_D2P",
+      "connected": true
+    },
+    {
+      "pad": "Q2.1",
+      "net": "VCC5V0_SYS",
+      "connected": true
+    }
+  ],
+  "power_connectivity": [
+    {
+      "net": "FB1",
+      "original_pads": 2,
+      "connected": true
+    },
+    {
+      "net": "SW1",
+      "original_pads": 2,
+      "connected": true
+    },
+    {
+      "net": "VCC_3V3",
+      "original_pads": 31,
+      "connected": true
+    }
+  ],
+  "reference_checks": [
+    {
+      "layer": "inner1",
+      "changed_area_within_0_8mm_of_protected_routes_mm2": 0.0
+    },
+    {
+      "layer": "inner2",
+      "changed_area_within_0_8mm_of_protected_routes_mm2": 0.0
+    },
+    {
+      "layer": "inner4",
+      "changed_area_within_0_8mm_of_protected_routes_mm2": 0.0
+    }
+  ],
+  "protected_route_sha256": "7e9fcc9703bf9249e3858bbcce8bc140c08adbfc1a25e08dda6b48f8c88604ec"
+}

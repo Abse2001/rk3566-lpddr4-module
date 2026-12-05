@@ -1,5 +1,7 @@
 # RK3566 + LPDDR4 compute module (CM4 compatible)
 
+**HDMI protection and local power ECO: under review, not approved for ordering.** See [the current SI review](research/hdmi-eco/SI-REVIEW.md). The original status statements and fabrication outputs below predate this change. Use `python scripts/package-circuit.py` to export only board/build/fabrication source dependencies; simulation and solver files remain in GitHub. `npm run fabricate` writes the current Gerber/drill outputs to `dist/fabrication/gerbers/`.
+
 A 6-layer compute module built around the Rockchip RK3566 (U1, LCSC C2943786) and 2 GB of Samsung
 K4U6E3S4AA-MGCL LPDDR4X (U2, LCSC C2920249; VDDQ 0.6 V from a TLV75801 LDO, U7). eMMC: Samsung KLM8G1GETF-B041
 8 GB (U6, C499918). BOM: $92.81 per board at JLC quantity-1 prices (was $114.63 with the LPDDR4 / Kioxia / Hirose

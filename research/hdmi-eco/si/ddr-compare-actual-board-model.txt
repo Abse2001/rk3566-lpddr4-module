@@ -1,0 +1,3 @@
+reference: 141 traces, 112 vias on 68 nets; board: 141 traces, 112 vias
+traces only in the reference 0, only on the board 0; vias only in the reference 0, only on the board 0
+DDR block: IDENTICAL to the frozen reference

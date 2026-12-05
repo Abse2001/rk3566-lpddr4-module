@@ -1,0 +1,45 @@
+{
+  "componentModelEn": "ESD5311N-2/TR-ES",
+  "componentBrandEn": "ElecSuper",
+  "shopShowForeignPriceFlag": true,
+  "encapsulationNumber": 10000,
+  "canPresaleNumber": 15103,
+  "overseasStockCount": 15367,
+  "fullReelPrice": null,
+  "initialPrice": 0.0174,
+  "priceList": "$undefined",
+  "prices": "$59",
+  "buyPrices": null,
+  "lossNumber": 10,
+  "leastPatchNumber": 20,
+  "componentLibraryType": "expand",
+  "recentBuyUnitPrice": null,
+  "code": "C41409262",
+  "tiers": [
+    {
+      "startNumber": 500,
+      "endNumber": 1499,
+      "productPrice": 0.0136
+    },
+    {
+      "startNumber": 1500,
+      "endNumber": 9999,
+      "productPrice": 0.0115
+    },
+    {
+      "startNumber": 10000,
+      "endNumber": 19999,
+      "productPrice": 0.0099
+    },
+    {
+      "startNumber": 20000,
+      "endNumber": 49999,
+      "productPrice": 0.0088
+    },
+    {
+      "startNumber": 50000,
+      "endNumber": -1,
+      "productPrice": 0.0082
+    }
+  ]
+}

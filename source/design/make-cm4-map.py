@@ -35,7 +35,7 @@ phy={94:'SARADC_VIN3',96:'SARADC_VIN2',101:'USB_OTG0_ID',103:'USB_OTG0_DM',105:'
 for p,n in phy.items(): S(p,n,g(n))
 S(122,'PCIE20_TXP_C',note='100 nF AC coupling from PCIE20_TXP ('+g('PCIE20_TXP')+')')
 S(124,'PCIE20_TXN_C',note='100 nF AC coupling from PCIE20_TXN ('+g('PCIE20_TXN')+')')
-S(151,'HDMI_CEC',g('GPIO4_D1'),'HDMITX_CEC_M0')
+S(151,'HDMI_CEC_PORT',note='CEC through Q2 to GPIO4_D1 / HDMI_CEC')
 S(153,'HDMI_HPD_PORT',note='1 kOhm to HDMI_TX_HPDIN ('+g('HDMI_TX_HPDIN')+')')
 S(199,'HDMI_SDA_PORT',note='MOSFET level shifter to HDMITX_SDA ('+g('GPIO4_D0')+')')
 S(200,'HDMI_SCL_PORT',note='MOSFET level shifter to HDMITX_SCL ('+g('GPIO4_C7')+')')
