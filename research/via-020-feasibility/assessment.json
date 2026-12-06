@@ -1,0 +1,6240 @@
+{
+  "summary": {
+    "affected_vias": 694,
+    "classes": {
+      "protected_signal_via": 173,
+      "inside_protected_0p8mm_guard": 450,
+      "outside_guard_requires_local_search": 71
+    },
+    "outside_guard_search": {
+      "no_simple_move_within_0p25mm": 52,
+      "isolated_candidate_found": 9,
+      "not_simple_endpoint_move": 10
+    },
+    "isolated_candidates": 9,
+    "geometry_changed": false,
+    "guard_mm": 0.8,
+    "protected_trace_objects": 319,
+    "note": "Independent local candidates only; mutual interactions, full-board connectivity, power/thermal and SI require verification before implementation. No zero-SI-impact guarantee."
+  },
+  "classification": [
+    {
+      "via_index": 1,
+      "net": "DDR_CK_t_b",
+      "x": 11.655,
+      "y": -1.56,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 2,
+      "net": "DDR_CK_c_b",
+      "x": 10.505,
+      "y": -11.56,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 3,
+      "net": "DDR_CK_c_b",
+      "x": 11.825,
+      "y": -0.25,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 5,
+      "net": "DDR_DQS0_t_a",
+      "x": 5.325,
+      "y": -5.05,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 7,
+      "net": "DDR_DQS0_c_a",
+      "x": 5.405,
+      "y": -7.71,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 8,
+      "net": "DDR_DQS1_t_a",
+      "x": 7.305,
+      "y": -16.91,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 9,
+      "net": "DDR_DQS1_t_a",
+      "x": 5.325,
+      "y": 0.55,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 10,
+      "net": "DDR_DQS1_c_a",
+      "x": 6.855,
+      "y": -17.21,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 11,
+      "net": "DDR_DQS1_c_a",
+      "x": 5.355,
+      "y": -7.16,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 12,
+      "net": "DDR_CA5_a",
+      "x": 8.655,
+      "y": -13.56,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 19,
+      "net": "DDR_CA2_a",
+      "x": 7.925,
+      "y": -0.25,
+      "category": "protected_signal_via",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 20,
+      "net": "DDR_DQ7_a",
+      "x": 9.055,
+      "y": -16.06,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 22,
+      "net": "DDR_DMI0_a",
+      "x": 9.705,
+      "y": -16.06,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 27,
+      "net": "DDR_DQ14_a",
+      "x": 4.675,
+      "y": -0.25,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 28,
+      "net": "DDR_CS0_a",
+      "x": 8.005,
+      "y": -11.66,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 29,
+      "net": "DDR_CS0_a",
+      "x": 7.605,
+      "y": -7.21,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 32,
+      "net": "DDR_CA0_a",
+      "x": 8.605,
+      "y": -13.11,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 34,
+      "net": "DDR_ODT_a",
+      "x": 8.605,
+      "y": -13.96,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 35,
+      "net": "DDR_ODT_a",
+      "x": 7.505,
+      "y": -10.71,
+      "category": "protected_signal_via",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 40,
+      "net": "DDR_DQ6_a",
+      "x": 8.605,
+      "y": -15.91,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 41,
+      "net": "DDR_DQ6_a",
+      "x": 4.675,
+      "y": -4.25,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 43,
+      "net": "DDR_DQ12_a",
+      "x": 6.755,
+      "y": -1.51,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 46,
+      "net": "DDR_DQ8_a",
+      "x": 8.655,
+      "y": -18.01,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 47,
+      "net": "DDR_DQ8_a",
+      "x": 3.105,
+      "y": 0.19,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 49,
+      "net": "DDR_DQ9_a",
+      "x": 3.005,
+      "y": 1.89,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 52,
+      "net": "DDR_DMI1_a",
+      "x": 9.055,
+      "y": -17.36,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 53,
+      "net": "DDR_DMI1_a",
+      "x": 6.005,
+      "y": -18.36,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 54,
+      "net": "DDR_DQ15_a",
+      "x": 9.705,
+      "y": -17.36,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 55,
+      "net": "DDR_DQ15_a",
+      "x": 4.025,
+      "y": -0.25,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 58,
+      "net": "DDR_DQ1_a",
+      "x": 7.505,
+      "y": -14.41,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 59,
+      "net": "DDR_DQ1_a",
+      "x": 5.855,
+      "y": -11.61,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 61,
+      "net": "DDR_DQ0_a",
+      "x": 6.605,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 62,
+      "net": "DDR_CKE0_b",
+      "x": 10.355,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 63,
+      "net": "DDR_CKE0_b",
+      "x": 11.825,
+      "y": -4.25,
+      "category": "protected_signal_via",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 64,
+      "net": "DDR_CA4_b",
+      "x": 12.305,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 65,
+      "net": "DDR_CA4_b",
+      "x": 11.505,
+      "y": -0.56,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 66,
+      "net": "DDR_DQ3_b",
+      "x": 12.955,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 67,
+      "net": "DDR_DQ3_b",
+      "x": 15.455,
+      "y": -7.26,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 68,
+      "net": "DDR_DQ2_b",
+      "x": 13.605,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 69,
+      "net": "DDR_DQ2_b",
+      "x": 14.425,
+      "y": -5.85,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 70,
+      "net": "DDR_DQ7_b",
+      "x": 14.255,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 72,
+      "net": "DDR_DQ5_b",
+      "x": 14.905,
+      "y": -13.46,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 73,
+      "net": "DDR_DQ5_b",
+      "x": 14.425,
+      "y": -4.25,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 74,
+      "net": "DDR_DMI1_b",
+      "x": 17.955,
+      "y": -12.96,
+      "category": "protected_signal_via",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 75,
+      "net": "DDR_DMI1_b",
+      "x": 17.455,
+      "y": 1.04,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 76,
+      "net": "DDR_CS0_b",
+      "x": 11.655,
+      "y": -14.11,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 77,
+      "net": "DDR_CS0_b",
+      "x": 11.555,
+      "y": -7.36,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 79,
+      "net": "DDR_CA2_b",
+      "x": 12.455,
+      "y": -3.01,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 80,
+      "net": "DDR_DMI0_b",
+      "x": 13.605,
+      "y": -14.11,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 81,
+      "net": "DDR_DMI0_b",
+      "x": 15.725,
+      "y": -5.05,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 82,
+      "net": "DDR_DQ6_b",
+      "x": 14.255,
+      "y": -14.11,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 83,
+      "net": "DDR_DQ6_b",
+      "x": 15.725,
+      "y": -4.25,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 84,
+      "net": "DDR_RESET",
+      "x": 12.955,
+      "y": -14.76,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 86,
+      "net": "DDR_CA3_b",
+      "x": 11.805,
+      "y": -13.01,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 87,
+      "net": "DDR_CA3_b",
+      "x": 11.155,
+      "y": -7.36,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 88,
+      "net": "DDR_DQ12_b",
+      "x": 13.005,
+      "y": -11.61,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 90,
+      "net": "DDR_DQ9_b",
+      "x": 15.605,
+      "y": -11.71,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 91,
+      "net": "DDR_DQ9_b",
+      "x": 15.725,
+      "y": 1.35,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 92,
+      "net": "DDR_DQ10_b",
+      "x": 16.755,
+      "y": -11.81,
+      "category": "protected_signal_via",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 94,
+      "net": "DDR_CA1_b",
+      "x": 11.055,
+      "y": -13.01,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 95,
+      "net": "DDR_CA1_b",
+      "x": 11.825,
+      "y": -5.85,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 96,
+      "net": "DDR_DQ1_b",
+      "x": 15.555,
+      "y": -15.01,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 97,
+      "net": "DDR_DQ1_b",
+      "x": 18.055,
+      "y": -6.36,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 99,
+      "net": "DDR_DQ0_b",
+      "x": 17.655,
+      "y": -5.86,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 100,
+      "net": "DDR_DQ4_b",
+      "x": 13.005,
+      "y": -13.06,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 102,
+      "net": "DDR_DQ13_b",
+      "x": 13.605,
+      "y": -12.96,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 103,
+      "net": "DDR_DQ13_b",
+      "x": 14.705,
+      "y": -4.71,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 104,
+      "net": "DDR_DQ15_b",
+      "x": 13.605,
+      "y": -11.56,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 105,
+      "net": "DDR_DQ15_b",
+      "x": 16.375,
+      "y": -0.25,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 106,
+      "net": "DDR_DQ8_b",
+      "x": 15.205,
+      "y": -12.96,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 107,
+      "net": "DDR_DQ8_b",
+      "x": 16.375,
+      "y": 1.35,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 110,
+      "net": "DDR_DQ14_b",
+      "x": 16.555,
+      "y": -14.41,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 111,
+      "net": "DDR_DQ14_b",
+      "x": 17.705,
+      "y": -1.11,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 112,
+      "net": "GND",
+      "x": 8.93,
+      "y": -13.785,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 114,
+      "net": "GND",
+      "x": 7.63,
+      "y": -11.085,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 115,
+      "net": "GND",
+      "x": 13.03,
+      "y": -12.585,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 120,
+      "net": "GND",
+      "x": 11.83,
+      "y": -12.535,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 121,
+      "net": "GND",
+      "x": 12.855,
+      "y": -3.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 122,
+      "net": "GND",
+      "x": 2.605,
+      "y": 1.915,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 130,
+      "net": "GND",
+      "x": 7.725,
+      "y": 0.125,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 133,
+      "net": "GND",
+      "x": 13.605,
+      "y": 0.14,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 137,
+      "net": "GND",
+      "x": 8.28,
+      "y": -10.985,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 138,
+      "net": "GND",
+      "x": 1.93,
+      "y": -4.335,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 139,
+      "net": "GND",
+      "x": 9.805,
+      "y": -12.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 140,
+      "net": "GND",
+      "x": 6.08,
+      "y": -11.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 141,
+      "net": "GND",
+      "x": 13.33,
+      "y": -13.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 144,
+      "net": "GND",
+      "x": 16.53,
+      "y": -15.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 145,
+      "net": "GND",
+      "x": 13.275,
+      "y": -4.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 147,
+      "net": "GND",
+      "x": 17.255,
+      "y": -12.235,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 149,
+      "net": "GND",
+      "x": 14.63,
+      "y": -12.585,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 150,
+      "net": "CM4_ID_SD",
+      "x": 16.23,
+      "y": -12.185,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 151,
+      "net": "CM4_ID_SC",
+      "x": 16.23,
+      "y": -12.585,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 152,
+      "net": "GND",
+      "x": 4.145,
+      "y": -16.762,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 153,
+      "net": "GND",
+      "x": 14.905,
+      "y": -14.11,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 154,
+      "net": "GND",
+      "x": 15.555,
+      "y": -14.11,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 155,
+      "net": "GND",
+      "x": 18.155,
+      "y": -14.11,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 157,
+      "net": "GND",
+      "x": 11.005,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 159,
+      "net": "GND",
+      "x": 12.305,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 160,
+      "net": "GND",
+      "x": 13.605,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 161,
+      "net": "GND",
+      "x": 14.255,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 162,
+      "net": "VDD_CPU",
+      "x": 16.205,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 164,
+      "net": "GND",
+      "x": 17.505,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 165,
+      "net": "GND",
+      "x": 18.805,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 166,
+      "net": "GND",
+      "x": 20.105,
+      "y": -14.76,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 167,
+      "net": "GND",
+      "x": 9.055,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 169,
+      "net": "GND",
+      "x": 11.005,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 170,
+      "net": "VCC_DDR",
+      "x": 11.655,
+      "y": -15.41,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 174,
+      "net": "VDD_CPU",
+      "x": 15.555,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 175,
+      "net": "VDD_CPU",
+      "x": 16.205,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 176,
+      "net": "VCC_3V3",
+      "x": 16.855,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 177,
+      "net": "GND",
+      "x": 17.505,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 178,
+      "net": "VCCA_1V8",
+      "x": 18.155,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 180,
+      "net": "GND",
+      "x": 10.355,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 181,
+      "net": "VCC_DDR",
+      "x": 11.005,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 183,
+      "net": "VCC0V6_DDR",
+      "x": 12.955,
+      "y": -16.06,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 184,
+      "net": "GND",
+      "x": 13.605,
+      "y": -16.06,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 185,
+      "net": "VCC0V6_DDR",
+      "x": 14.255,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 186,
+      "net": "VDD_CPU",
+      "x": 16.205,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 187,
+      "net": "VDD_CPU",
+      "x": 16.855,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 188,
+      "net": "GND",
+      "x": 17.505,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 189,
+      "net": "GND",
+      "x": 18.155,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 190,
+      "net": "VCC_1V8",
+      "x": 18.805,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 191,
+      "net": "GND",
+      "x": 19.455,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 192,
+      "net": "VCC_DDR",
+      "x": 11.005,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 194,
+      "net": "GND",
+      "x": 12.305,
+      "y": -16.71,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 4,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 195,
+      "net": "GND",
+      "x": 12.955,
+      "y": -16.71,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 6,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 197,
+      "net": "GND",
+      "x": 14.255,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 198,
+      "net": "GND",
+      "x": 14.905,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 199,
+      "net": "VDD_CPU",
+      "x": 15.555,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 200,
+      "net": "VDD_CPU",
+      "x": 16.205,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 201,
+      "net": "VDD_CPU",
+      "x": 16.855,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 202,
+      "net": "VDD_CPU",
+      "x": 17.505,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 203,
+      "net": "GND",
+      "x": 18.155,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 204,
+      "net": "GND",
+      "x": 18.805,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 205,
+      "net": "VCCIO_SD",
+      "x": 19.455,
+      "y": -16.71,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 207,
+      "net": "GND",
+      "x": 14.905,
+      "y": -15.41,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 209,
+      "net": "GND",
+      "x": 14.905,
+      "y": -16.06,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 210,
+      "net": "VDD_CPU",
+      "x": 15.555,
+      "y": -16.06,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 9,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 211,
+      "net": "GND",
+      "x": 10.355,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 212,
+      "net": "VCCIO6",
+      "x": 11.005,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 214,
+      "net": "GND",
+      "x": 12.305,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 17
+    },
+    {
+      "via_index": 215,
+      "net": "VDD_LOGIC",
+      "x": 12.955,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 216,
+      "net": "VDD_GPU",
+      "x": 13.605,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 217,
+      "net": "VDD_GPU",
+      "x": 14.255,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 218,
+      "net": "GND",
+      "x": 14.905,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 17
+    },
+    {
+      "via_index": 219,
+      "net": "GND",
+      "x": 15.555,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 220,
+      "net": "GND",
+      "x": 16.205,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 221,
+      "net": "GND",
+      "x": 16.855,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 222,
+      "net": "GND",
+      "x": 18.155,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 223,
+      "net": "GND",
+      "x": 20.755,
+      "y": -19.96,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 225,
+      "net": "GND",
+      "x": 9.705,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 226,
+      "net": "GND",
+      "x": 10.355,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 227,
+      "net": "GND",
+      "x": 11.005,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 228,
+      "net": "GND",
+      "x": 11.655,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 229,
+      "net": "GND",
+      "x": 12.305,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 230,
+      "net": "VDD_LOGIC",
+      "x": 12.955,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 17
+    },
+    {
+      "via_index": 231,
+      "net": "GND",
+      "x": 13.605,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 232,
+      "net": "GND",
+      "x": 14.255,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 233,
+      "net": "VDD_LOGIC",
+      "x": 14.905,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 234,
+      "net": "GND",
+      "x": 15.555,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 235,
+      "net": "GND",
+      "x": 16.205,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 237,
+      "net": "GND",
+      "x": 17.505,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 240,
+      "net": "VCCA_1V8",
+      "x": 19.455,
+      "y": -19.31,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 242,
+      "net": "GND",
+      "x": 10.355,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 243,
+      "net": "GND",
+      "x": 11.005,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 18
+    },
+    {
+      "via_index": 244,
+      "net": "GND",
+      "x": 11.655,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 245,
+      "net": "GND",
+      "x": 12.305,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 246,
+      "net": "VDD_GPU",
+      "x": 12.955,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 24
+    },
+    {
+      "via_index": 247,
+      "net": "VDD_GPU",
+      "x": 13.605,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 248,
+      "net": "VDD_GPU",
+      "x": 14.255,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 249,
+      "net": "GND",
+      "x": 14.905,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 252,
+      "net": "GND",
+      "x": 17.505,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 253,
+      "net": "GND",
+      "x": 18.155,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 254,
+      "net": "GND",
+      "x": 18.805,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 255,
+      "net": "GND",
+      "x": 19.455,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 256,
+      "net": "GND",
+      "x": 20.105,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 257,
+      "net": "GND",
+      "x": 21.405,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 259,
+      "net": "GND",
+      "x": 16.205,
+      "y": -23.86,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 260,
+      "net": "GND",
+      "x": 16.855,
+      "y": -23.86,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 261,
+      "net": "GND",
+      "x": 18.155,
+      "y": -23.86,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 262,
+      "net": "GND",
+      "x": 19.455,
+      "y": -23.86,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 263,
+      "net": "GND",
+      "x": 9.055,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 264,
+      "net": "GND",
+      "x": 11.005,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 265,
+      "net": "GND",
+      "x": 12.955,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 15
+    },
+    {
+      "via_index": 266,
+      "net": "GND",
+      "x": 16.205,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 267,
+      "net": "GND",
+      "x": 16.855,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 268,
+      "net": "GND",
+      "x": 20.105,
+      "y": -24.51,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 269,
+      "net": "GND",
+      "x": 15.555,
+      "y": -20.61,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 271,
+      "net": "VCC_DDR",
+      "x": 11.005,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 272,
+      "net": "VCC0V6_DDR",
+      "x": 11.655,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 274,
+      "net": "GND",
+      "x": 12.955,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 275,
+      "net": "GND",
+      "x": 13.605,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 276,
+      "net": "GND",
+      "x": 14.255,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 277,
+      "net": "GND",
+      "x": 14.905,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 278,
+      "net": "GND",
+      "x": 15.555,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 279,
+      "net": "GND",
+      "x": 16.205,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 280,
+      "net": "VDD_CPU",
+      "x": 16.855,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 281,
+      "net": "GND",
+      "x": 17.505,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 282,
+      "net": "VDD_NPU",
+      "x": 18.155,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 283,
+      "net": "GND",
+      "x": 18.805,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 284,
+      "net": "VCCA_1V8",
+      "x": 19.455,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 285,
+      "net": "GND",
+      "x": 20.105,
+      "y": -17.36,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 288,
+      "net": "GND",
+      "x": 9.055,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 289,
+      "net": "GND",
+      "x": 9.705,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 290,
+      "net": "VCCA_1V8",
+      "x": 11.005,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 291,
+      "net": "VDDA_0V9",
+      "x": 11.655,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 292,
+      "net": "GND",
+      "x": 12.305,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 293,
+      "net": "VDD_LOGIC",
+      "x": 12.955,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 294,
+      "net": "VDD_LOGIC",
+      "x": 13.605,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 296,
+      "net": "VDD_LOGIC",
+      "x": 14.905,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 297,
+      "net": "GND",
+      "x": 15.555,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 298,
+      "net": "GND",
+      "x": 16.855,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 299,
+      "net": "VDD_NPU",
+      "x": 17.505,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 300,
+      "net": "VDD_NPU",
+      "x": 18.155,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 301,
+      "net": "VCCA_1V8",
+      "x": 18.805,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 303,
+      "net": "VCC_3V3",
+      "x": 20.105,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 304,
+      "net": "GND",
+      "x": 16.205,
+      "y": -18.01,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 305,
+      "net": "GND",
+      "x": 9.055,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 307,
+      "net": "VCCA_1V8",
+      "x": 10.355,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 308,
+      "net": "VDDA_0V9",
+      "x": 11.005,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 309,
+      "net": "GND",
+      "x": 11.655,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 310,
+      "net": "GND",
+      "x": 12.305,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 311,
+      "net": "VDD_LOGIC",
+      "x": 12.955,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 313,
+      "net": "GND",
+      "x": 14.255,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 314,
+      "net": "VDD_LOGIC",
+      "x": 14.905,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 316,
+      "net": "GND",
+      "x": 16.205,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 20
+    },
+    {
+      "via_index": 317,
+      "net": "GND",
+      "x": 16.855,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 319,
+      "net": "VDD_NPU",
+      "x": 18.155,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 321,
+      "net": "VDDA_0V9",
+      "x": 19.455,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 322,
+      "net": "GND",
+      "x": 20.105,
+      "y": -18.66,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 323,
+      "net": "GND",
+      "x": 10.355,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 324,
+      "net": "GND",
+      "x": 11.005,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 326,
+      "net": "VCC_3V3",
+      "x": 12.305,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 327,
+      "net": "GND",
+      "x": 12.955,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 328,
+      "net": "VCC_3V3",
+      "x": 13.605,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 22
+    },
+    {
+      "via_index": 329,
+      "net": "VDDA0V9_IMAGE",
+      "x": 14.255,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 330,
+      "net": "VDDA_0V9",
+      "x": 14.905,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 332,
+      "net": "GND",
+      "x": 16.205,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 333,
+      "net": "VDDA_0V9",
+      "x": 16.855,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 334,
+      "net": "VDDA_0V9",
+      "x": 17.505,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 335,
+      "net": "VCC3V3_PMU",
+      "x": 18.155,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 336,
+      "net": "VDDA0V9_PMU",
+      "x": 18.805,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 337,
+      "net": "GND",
+      "x": 19.455,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 338,
+      "net": "VCCA1V8_PMU",
+      "x": 20.105,
+      "y": -21.26,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 339,
+      "net": "GND",
+      "x": 9.055,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 340,
+      "net": "GND",
+      "x": 11.655,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 341,
+      "net": "GND",
+      "x": 12.305,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 342,
+      "net": "GND",
+      "x": 12.955,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 343,
+      "net": "GND",
+      "x": 13.605,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 344,
+      "net": "VCCA1V8_IMAGE",
+      "x": 14.255,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 20
+    },
+    {
+      "via_index": 345,
+      "net": "GND",
+      "x": 14.905,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 346,
+      "net": "VDDA_0V9",
+      "x": 15.555,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 347,
+      "net": "VCCA_1V8",
+      "x": 16.205,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 349,
+      "net": "GND",
+      "x": 17.505,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 350,
+      "net": "GND",
+      "x": 18.155,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 351,
+      "net": "VCC3V3_PMU",
+      "x": 18.805,
+      "y": -21.91,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 353,
+      "net": "GND",
+      "x": 10.355,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 354,
+      "net": "GND",
+      "x": 11.005,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 355,
+      "net": "GND",
+      "x": 11.655,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 356,
+      "net": "GND",
+      "x": 12.305,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 357,
+      "net": "GND",
+      "x": 12.955,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 358,
+      "net": "GND",
+      "x": 13.605,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 359,
+      "net": "GND",
+      "x": 14.255,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 17
+    },
+    {
+      "via_index": 360,
+      "net": "VCCA_1V8",
+      "x": 14.905,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 361,
+      "net": "GND",
+      "x": 15.555,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 362,
+      "net": "GND",
+      "x": 16.205,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 363,
+      "net": "GND",
+      "x": 16.855,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 364,
+      "net": "GND",
+      "x": 17.505,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 365,
+      "net": "GND",
+      "x": 18.155,
+      "y": -22.56,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 366,
+      "net": "GND",
+      "x": 10.355,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 367,
+      "net": "GND",
+      "x": 11.655,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 368,
+      "net": "GND",
+      "x": 12.955,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 369,
+      "net": "GND",
+      "x": 13.605,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 370,
+      "net": "GND",
+      "x": 14.255,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 23
+    },
+    {
+      "via_index": 371,
+      "net": "GND",
+      "x": 14.905,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 372,
+      "net": "GND",
+      "x": 15.555,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 373,
+      "net": "GND",
+      "x": 16.855,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 374,
+      "net": "GND",
+      "x": 17.505,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 375,
+      "net": "GND",
+      "x": 18.155,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 376,
+      "net": "GND",
+      "x": 18.805,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 377,
+      "net": "GND",
+      "x": 19.455,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 378,
+      "net": "GND",
+      "x": 16.205,
+      "y": -23.21,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 379,
+      "net": "GND",
+      "x": 3.375,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 380,
+      "net": "VCC_DDR",
+      "x": 3.375,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 381,
+      "net": "VCC_DDR",
+      "x": 3.375,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 382,
+      "net": "GND",
+      "x": 3.375,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 383,
+      "net": "VCC0V6_DDR",
+      "x": 4.025,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 385,
+      "net": "VCC0V6_DDR",
+      "x": 4.025,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 387,
+      "net": "GND",
+      "x": 4.675,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 388,
+      "net": "GND",
+      "x": 4.675,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 389,
+      "net": "GND",
+      "x": 4.675,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 390,
+      "net": "GND",
+      "x": 4.675,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 391,
+      "net": "VCC0V6_DDR",
+      "x": 5.325,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 392,
+      "net": "GND",
+      "x": 5.325,
+      "y": -5.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 393,
+      "net": "GND",
+      "x": 5.325,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 394,
+      "net": "VCC0V6_DDR",
+      "x": 5.325,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 396,
+      "net": "GND",
+      "x": 5.325,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 398,
+      "net": "VCC0V6_DDR",
+      "x": 5.325,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 399,
+      "net": "GND",
+      "x": 5.975,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 401,
+      "net": "GND",
+      "x": 5.975,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 402,
+      "net": "GND",
+      "x": 5.975,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 403,
+      "net": "VCCA1V8_PMU",
+      "x": 6.625,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 404,
+      "net": "VCC0V6_DDR",
+      "x": 6.625,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 406,
+      "net": "VCC_DDR",
+      "x": 6.625,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 408,
+      "net": "VCCA1V8_PMU",
+      "x": 6.625,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 409,
+      "net": "GND",
+      "x": 7.275,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 19
+    },
+    {
+      "via_index": 410,
+      "net": "GND",
+      "x": 7.275,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 411,
+      "net": "VCCA1V8_PMU",
+      "x": 7.275,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 412,
+      "net": "GND",
+      "x": 7.275,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 413,
+      "net": "GND",
+      "x": 7.275,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 414,
+      "net": "VCCA1V8_PMU",
+      "x": 7.275,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 415,
+      "net": "GND",
+      "x": 7.275,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 417,
+      "net": "VCC_DDR",
+      "x": 7.925,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 418,
+      "net": "VCC_DDR",
+      "x": 7.925,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 419,
+      "net": "VCC_DDR",
+      "x": 7.925,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 421,
+      "net": "GND",
+      "x": 8.575,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 423,
+      "net": "GND",
+      "x": 8.575,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 425,
+      "net": "VCC_DDR",
+      "x": 9.225,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 426,
+      "net": "GND",
+      "x": 9.225,
+      "y": -5.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 427,
+      "net": "VCC_DDR",
+      "x": 9.225,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 428,
+      "net": "GND",
+      "x": 9.225,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 430,
+      "net": "VCC_DDR",
+      "x": 9.225,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 431,
+      "net": "GND",
+      "x": 9.225,
+      "y": 1.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 433,
+      "net": "VCC_DDR",
+      "x": 11.175,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 434,
+      "net": "GND",
+      "x": 11.175,
+      "y": -5.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 435,
+      "net": "VCC_DDR",
+      "x": 11.175,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 436,
+      "net": "GND",
+      "x": 11.175,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 437,
+      "net": "GND",
+      "x": 11.175,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 438,
+      "net": "VCC_DDR",
+      "x": 11.175,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 441,
+      "net": "GND",
+      "x": 11.825,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 442,
+      "net": "GND",
+      "x": 11.825,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 443,
+      "net": "GND",
+      "x": 11.825,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 445,
+      "net": "VCC_DDR",
+      "x": 12.475,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 446,
+      "net": "VCC_DDR",
+      "x": 12.475,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 447,
+      "net": "VCC_DDR",
+      "x": 12.475,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 449,
+      "net": "GND",
+      "x": 13.125,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 450,
+      "net": "GND",
+      "x": 13.125,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 452,
+      "net": "GND",
+      "x": 13.125,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 453,
+      "net": "GND",
+      "x": 13.125,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 454,
+      "net": "VCCA1V8_PMU",
+      "x": 13.125,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 456,
+      "net": "GND",
+      "x": 13.125,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 457,
+      "net": "VCCA1V8_PMU",
+      "x": 13.775,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 15
+    },
+    {
+      "via_index": 458,
+      "net": "VCC0V6_DDR",
+      "x": 13.775,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 459,
+      "net": "VCC_DDR",
+      "x": 13.775,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 460,
+      "net": "VCC_DDR",
+      "x": 13.775,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 461,
+      "net": "VCC0V6_DDR",
+      "x": 13.775,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 462,
+      "net": "VCCA1V8_PMU",
+      "x": 13.775,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 463,
+      "net": "GND",
+      "x": 14.425,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 17
+    },
+    {
+      "via_index": 465,
+      "net": "GND",
+      "x": 14.425,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 467,
+      "net": "VCC0V6_DDR",
+      "x": 15.075,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 468,
+      "net": "GND",
+      "x": 15.075,
+      "y": -5.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 469,
+      "net": "GND",
+      "x": 15.075,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 470,
+      "net": "VCC0V6_DDR",
+      "x": 15.075,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 471,
+      "net": "VCC0V6_DDR",
+      "x": 15.075,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 473,
+      "net": "GND",
+      "x": 15.075,
+      "y": 1.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 474,
+      "net": "VCC0V6_DDR",
+      "x": 15.075,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 475,
+      "net": "GND",
+      "x": 15.725,
+      "y": -6.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 476,
+      "net": "GND",
+      "x": 15.725,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 478,
+      "net": "GND",
+      "x": 15.725,
+      "y": 2.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 480,
+      "net": "VCC0V6_DDR",
+      "x": 16.375,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 481,
+      "net": "VCC0V6_DDR",
+      "x": 16.375,
+      "y": -1.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 482,
+      "net": "VCC0V6_DDR",
+      "x": 16.375,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 483,
+      "net": "GND",
+      "x": 17.025,
+      "y": -5.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 484,
+      "net": "VCC_DDR",
+      "x": 17.025,
+      "y": -4.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 485,
+      "net": "GND",
+      "x": 17.025,
+      "y": -3.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 486,
+      "net": "VCC_DDR",
+      "x": 17.025,
+      "y": -0.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 18
+    },
+    {
+      "via_index": 487,
+      "net": "GND",
+      "x": 17.025,
+      "y": 0.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 488,
+      "net": "VCC_1V8",
+      "x": 23.35,
+      "y": -7.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 489,
+      "net": "GND",
+      "x": 23.85,
+      "y": -7.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 491,
+      "net": "GND",
+      "x": 24.85,
+      "y": -7.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 492,
+      "net": "GND",
+      "x": 22.85,
+      "y": -7.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 498,
+      "net": "GND",
+      "x": 24.35,
+      "y": -5.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 500,
+      "net": "GND",
+      "x": 26.85,
+      "y": -4.85,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 501,
+      "net": "GND",
+      "x": 24.35,
+      "y": -4.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 504,
+      "net": "GND",
+      "x": 25.35,
+      "y": -3.35,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 505,
+      "net": "GND",
+      "x": 23.85,
+      "y": -2.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 507,
+      "net": "GND",
+      "x": 24.85,
+      "y": -1.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 514,
+      "net": "MIPI_CSI_RX_CLK1P",
+      "x": 17.25,
+      "y": -24.05,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 515,
+      "net": "MIPI_CSI_RX_CLK1P",
+      "x": 32.1,
+      "y": -22.3,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 516,
+      "net": "MIPI_CSI_RX_CLK1N",
+      "x": 14.9,
+      "y": -23.85,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 517,
+      "net": "MIPI_CSI_RX_CLK1N",
+      "x": 19.15,
+      "y": -23.4,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 518,
+      "net": "MIPI_CSI_RX_CLK1N",
+      "x": 32.05,
+      "y": -21.9,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 519,
+      "net": "CM4_GPIO5",
+      "x": 1.9,
+      "y": -22.85,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 15,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 520,
+      "net": "PCIE20_RXP",
+      "x": 23.4,
+      "y": -21.15,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 521,
+      "net": "PCIE20_RXP",
+      "x": 34.8,
+      "y": -19.55,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 522,
+      "net": "PCIE20_RXN",
+      "x": 23.4,
+      "y": -20.15,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 523,
+      "net": "PCIE20_RXN",
+      "x": 34.85,
+      "y": -19.95,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 524,
+      "net": "MIPI_CSI_RX_D3P",
+      "x": 13.05,
+      "y": -25.75,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 526,
+      "net": "MIPI_CSI_RX_D3N",
+      "x": 13.05,
+      "y": -25.35,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 527,
+      "net": "MIPI_CSI_RX_D3N",
+      "x": 19.85,
+      "y": -24.8,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 528,
+      "net": "MIPI_CSI_RX_D3N",
+      "x": 21.7,
+      "y": -25.05,
+      "category": "protected_signal_via",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 529,
+      "net": "MIPI_CSI_RX_D3N",
+      "x": 32.7,
+      "y": -21.15,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 530,
+      "net": "PCIE20_REFCLKP",
+      "x": 21.9,
+      "y": -19.6,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 531,
+      "net": "PCIE20_REFCLKP",
+      "x": 30.3,
+      "y": -19.15,
+      "category": "protected_signal_via",
+      "comparison_count": 15
+    },
+    {
+      "via_index": 532,
+      "net": "PCIE20_REFCLKP",
+      "x": 31.55,
+      "y": -18.9,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 533,
+      "net": "PCIE20_REFCLKP",
+      "x": 34.8,
+      "y": -18.3,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 534,
+      "net": "PCIE20_REFCLKN",
+      "x": 21.7,
+      "y": -19.3,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 535,
+      "net": "PCIE20_REFCLKN",
+      "x": 29.95,
+      "y": -19.05,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 536,
+      "net": "PCIE20_REFCLKN",
+      "x": 31.25,
+      "y": -18.7,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 537,
+      "net": "PCIE20_REFCLKN",
+      "x": 34.0,
+      "y": -18.5,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 538,
+      "net": "PCIE20_REFCLKN",
+      "x": 34.8,
+      "y": -18.75,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 539,
+      "net": "CM4_GPIO27",
+      "x": 8.55,
+      "y": -23.95,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 540,
+      "net": "CM4_GPIO27",
+      "x": 6.05,
+      "y": -25.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 542,
+      "net": "USB_OTG0_DP",
+      "x": 32.05,
+      "y": -17.5,
+      "category": "protected_signal_via",
+      "comparison_count": 21
+    },
+    {
+      "via_index": 544,
+      "net": "CM4_GPIO8",
+      "x": 2.973,
+      "y": -22.931,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 549,
+      "net": "HDMI_TX_D2P",
+      "x": 34.8,
+      "y": -30.3,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 557,
+      "net": "CM4_GPIO10",
+      "x": 3.195,
+      "y": -22.078,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 560,
+      "net": "CM4_GPIO22",
+      "x": 8.565,
+      "y": -22.783,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 561,
+      "net": "CM4_GPIO22",
+      "x": 0.398,
+      "y": -25.543,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 562,
+      "net": "VCC_DDR",
+      "x": 11.65,
+      "y": -37.5,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 9,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 574,
+      "net": "GND",
+      "x": 22.157,
+      "y": -15.023,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 575,
+      "net": "GND",
+      "x": 22.135,
+      "y": -16.214,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 576,
+      "net": "GND",
+      "x": 22.154,
+      "y": -17.346,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 579,
+      "net": "GND",
+      "x": 8.131,
+      "y": -20.214,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 580,
+      "net": "GND",
+      "x": 21.872,
+      "y": -21.38,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 581,
+      "net": "GND",
+      "x": 8.35,
+      "y": -21.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 582,
+      "net": "GND",
+      "x": 21.885,
+      "y": -21.505,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 584,
+      "net": "GND",
+      "x": 21.064,
+      "y": -25.279,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 585,
+      "net": "GND",
+      "x": 7.843,
+      "y": -25.773,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 586,
+      "net": "GND",
+      "x": 10.659,
+      "y": -25.329,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 587,
+      "net": "GND",
+      "x": 12.777,
+      "y": -24.705,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 590,
+      "net": "GND",
+      "x": 16.25,
+      "y": -24.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 591,
+      "net": "GND",
+      "x": 16.7,
+      "y": -24.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 592,
+      "net": "GND",
+      "x": 18.862,
+      "y": -26.146,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 593,
+      "net": "GND",
+      "x": 19.85,
+      "y": -25.5,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 594,
+      "net": "GND",
+      "x": 21.05,
+      "y": -25.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 597,
+      "net": "GND",
+      "x": 20.53,
+      "y": -27.996,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 604,
+      "net": "GND",
+      "x": 23.04,
+      "y": -9.102,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 605,
+      "net": "GND",
+      "x": 13.95,
+      "y": -40.75,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 8,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 609,
+      "net": "GND",
+      "x": 12.281,
+      "y": -40.212,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 615,
+      "net": "GND",
+      "x": 24.103,
+      "y": -38.372,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 4,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 629,
+      "net": "GND",
+      "x": 1.655,
+      "y": -44.577,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 4,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 631,
+      "net": "GND",
+      "x": 12.888,
+      "y": -27.984,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 12,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 632,
+      "net": "GND",
+      "x": 24.24,
+      "y": -18.162,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 633,
+      "net": "GND",
+      "x": 24.247,
+      "y": -18.129,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 638,
+      "net": "GND",
+      "x": 24.499,
+      "y": -23.309,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 640,
+      "net": "GND",
+      "x": 35.532,
+      "y": -25.593,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 647,
+      "net": "GND",
+      "x": -1.75,
+      "y": -21.1,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 8,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 650,
+      "net": "GND",
+      "x": 1.465,
+      "y": -24.062,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 652,
+      "net": "GND",
+      "x": 0.311,
+      "y": -26.487,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 658,
+      "net": "GND",
+      "x": -1.971,
+      "y": -30.685,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 663,
+      "net": "GND",
+      "x": 32.269,
+      "y": -19.106,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 664,
+      "net": "GND",
+      "x": 35.15,
+      "y": -19.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 667,
+      "net": "GND",
+      "x": 31.9,
+      "y": -21.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 669,
+      "net": "GND",
+      "x": 32.127,
+      "y": -22.7,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 678,
+      "net": "GND",
+      "x": 34.6,
+      "y": -28.706,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 679,
+      "net": "GND",
+      "x": 31.9,
+      "y": -29.95,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 680,
+      "net": "GND",
+      "x": 34.858,
+      "y": -29.892,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 681,
+      "net": "GND",
+      "x": 32.732,
+      "y": -30.781,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 683,
+      "net": "GND",
+      "x": 31.9,
+      "y": -32.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 687,
+      "net": "GND",
+      "x": 32.758,
+      "y": -34.392,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 691,
+      "net": "VDD_NPU",
+      "x": 19.839,
+      "y": -29.966,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 692,
+      "net": "MIPI_DSI_TX1_CLKP",
+      "x": 15.105,
+      "y": -24.5,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 693,
+      "net": "MIPI_DSI_TX1_CLKP",
+      "x": 26.305,
+      "y": -23.25,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 694,
+      "net": "MIPI_DSI_TX1_CLKP",
+      "x": 30.155,
+      "y": -28.4,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 695,
+      "net": "MIPI_DSI_TX1_CLKP",
+      "x": 33.405,
+      "y": -31,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 696,
+      "net": "MIPI_DSI_TX1_CLKN",
+      "x": 21.805,
+      "y": -21.9,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 697,
+      "net": "MIPI_DSI_TX1_CLKN",
+      "x": 26.655,
+      "y": -23.2,
+      "category": "protected_signal_via",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 698,
+      "net": "HDMI_TX_D1P",
+      "x": 21.45,
+      "y": -25.75,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 699,
+      "net": "HDMI_TX_D1P",
+      "x": 34.8,
+      "y": -31.5,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 700,
+      "net": "HDMI_TX_D1N",
+      "x": 21.45,
+      "y": -25.35,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 702,
+      "net": "PCIE20_TXP_C",
+      "x": 31.55,
+      "y": -20.9,
+      "category": "protected_signal_via",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 703,
+      "net": "PCIE20_TXP_C",
+      "x": 34.75,
+      "y": -20.75,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 704,
+      "net": "PCIE20_TXN_C",
+      "x": 31.55,
+      "y": -20.5,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 705,
+      "net": "PCIE20_TXN_C",
+      "x": 34.85,
+      "y": -21.1,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 706,
+      "net": "MIPI_DSI_TX1_D3P",
+      "x": 16.6,
+      "y": -28.65,
+      "category": "protected_signal_via",
+      "comparison_count": 18
+    },
+    {
+      "via_index": 707,
+      "net": "MIPI_DSI_TX1_D3P",
+      "x": 21.4,
+      "y": -34.75,
+      "category": "protected_signal_via",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 708,
+      "net": "MIPI_DSI_TX1_D3P",
+      "x": 31.5,
+      "y": -34.8,
+      "category": "protected_signal_via",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 709,
+      "net": "MIPI_DSI_TX1_D3P",
+      "x": 34.7,
+      "y": -35.5,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 711,
+      "net": "MIPI_DSI_TX1_D3N",
+      "x": 16.15,
+      "y": -27,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 712,
+      "net": "MIPI_DSI_TX1_D3N",
+      "x": 16.9,
+      "y": -28.4,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 713,
+      "net": "MIPI_DSI_TX1_D3N",
+      "x": 21.1,
+      "y": -35,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 714,
+      "net": "MIPI_DSI_TX1_D3N",
+      "x": 31.5,
+      "y": -34.4,
+      "category": "protected_signal_via",
+      "comparison_count": 15
+    },
+    {
+      "via_index": 715,
+      "net": "MIPI_DSI_TX1_D3N",
+      "x": 34.8,
+      "y": -35.15,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 716,
+      "net": "HDMI_TX_D0P",
+      "x": 34.8,
+      "y": -32.7,
+      "category": "protected_signal_via",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 718,
+      "net": "MIPI_DSI_TX1_D2P",
+      "x": 18.65,
+      "y": -28.35,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 720,
+      "net": "MIPI_DSI_TX1_D2N",
+      "x": 18.15,
+      "y": -28.3,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 721,
+      "net": "MIPI_DSI_TX1_D2N",
+      "x": 32.15,
+      "y": -35.1,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 722,
+      "net": "CM4_GPIO3",
+      "x": 5.2,
+      "y": -21.65,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 6,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 723,
+      "net": "HDMI_TX_CLKP",
+      "x": 23.05,
+      "y": -28.7,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 724,
+      "net": "HDMI_TX_CLKP",
+      "x": 31.0,
+      "y": -33.1,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 725,
+      "net": "HDMI_TX_CLKP",
+      "x": 34.75,
+      "y": -33.9,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 726,
+      "net": "HDMI_TX_CLKN",
+      "x": 20.2,
+      "y": -25.4,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 727,
+      "net": "HDMI_TX_CLKN",
+      "x": 21.1,
+      "y": -27.05,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 728,
+      "net": "HDMI_TX_CLKN",
+      "x": 22.65,
+      "y": -28.6,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 729,
+      "net": "HDMI_TX_CLKN",
+      "x": 30.85,
+      "y": -33.45,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 734,
+      "net": "GND",
+      "x": 8.373,
+      "y": -18.655,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 739,
+      "net": "GND",
+      "x": 10.85,
+      "y": -30.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 14,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 740,
+      "net": "GND",
+      "x": 8.6,
+      "y": -32.6,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 10,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 742,
+      "net": "GND",
+      "x": 13.95,
+      "y": -31.9,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 743,
+      "net": "GND",
+      "x": 14.249,
+      "y": -30.416,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 8,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 745,
+      "net": "GND",
+      "x": 15.6,
+      "y": -28.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 746,
+      "net": "GND",
+      "x": 12.8,
+      "y": -28.261,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 750,
+      "net": "GND",
+      "x": 7.489,
+      "y": -32.139,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 3,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 751,
+      "net": "GND",
+      "x": 21.124,
+      "y": -31.678,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 754,
+      "net": "GND",
+      "x": 24.422,
+      "y": -34.175,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 765,
+      "net": "GND",
+      "x": 22.311,
+      "y": -32.709,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 766,
+      "net": "GND",
+      "x": 22.509,
+      "y": -31.27,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 774,
+      "net": "GND",
+      "x": 20.7,
+      "y": -43.675,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 775,
+      "net": "GND",
+      "x": 22.95,
+      "y": -32.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 791,
+      "net": "GND",
+      "x": 11.95,
+      "y": -29.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 797,
+      "net": "GND",
+      "x": 3.55,
+      "y": -19.95,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 9,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 809,
+      "net": "VDD_GPU",
+      "x": 19.95,
+      "y": -29.6,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 811,
+      "net": "VDD_GPU",
+      "x": 22.433,
+      "y": -30.325,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 813,
+      "net": "VCC_DDR",
+      "x": 4.1,
+      "y": -15.8,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 16
+    },
+    {
+      "via_index": 814,
+      "net": "VCC_DDR",
+      "x": 4.061,
+      "y": -17.789,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 817,
+      "net": "MIPI_DSI_TX1_D0P",
+      "x": 20.13,
+      "y": -28.05,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 818,
+      "net": "MIPI_DSI_TX1_D0P",
+      "x": 31.28,
+      "y": -31.95,
+      "category": "protected_signal_via",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 819,
+      "net": "MIPI_DSI_TX1_D0N",
+      "x": 17.48,
+      "y": -26.3,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 820,
+      "net": "MIPI_DSI_TX1_D0N",
+      "x": 27.63,
+      "y": -29.4,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 822,
+      "net": "MIPI_DSI_TX1_D1P",
+      "x": 17.93,
+      "y": -26.8,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 823,
+      "net": "MIPI_DSI_TX1_D1P",
+      "x": 26.53,
+      "y": -29.75,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 824,
+      "net": "MIPI_DSI_TX1_D1P",
+      "x": 31.83,
+      "y": -33.05,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 825,
+      "net": "MIPI_DSI_TX1_D1N",
+      "x": 19.78,
+      "y": -28.1,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 826,
+      "net": "MIPI_DSI_TX1_D1N",
+      "x": 21.93,
+      "y": -29.65,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 828,
+      "net": "MIPI_DSI_TX1_D1N",
+      "x": 31.98,
+      "y": -32.7,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 829,
+      "net": "GND",
+      "x": 0.5,
+      "y": -15.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 831,
+      "net": "MIPI_CSI_RX_D2N",
+      "x": 14.63,
+      "y": -26.135,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 832,
+      "net": "MIPI_CSI_RX_D2N",
+      "x": 17.98,
+      "y": -23.535,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 833,
+      "net": "MIPI_CSI_RX_D2N",
+      "x": 21.08,
+      "y": -22.435,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 834,
+      "net": "MIPI_CSI_RX_D2N",
+      "x": 23.18,
+      "y": -18.985,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 835,
+      "net": "MIPI_CSI_RX_D2N",
+      "x": 25.88,
+      "y": -18.935,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 839,
+      "net": "MIPI_CSI_RX_D2P",
+      "x": 13.93,
+      "y": -24.785,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 840,
+      "net": "MIPI_CSI_RX_D2P",
+      "x": 31.08,
+      "y": -19.735,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 841,
+      "net": "PCIE20_TXP",
+      "x": 22.28,
+      "y": -20.135,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 843,
+      "net": "PCIE20_TXN",
+      "x": 25.48,
+      "y": -18.735,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 844,
+      "net": "PCIE20_TXN",
+      "x": 25.53,
+      "y": -18.735,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 845,
+      "net": "USB_OTG0_VBUSDET",
+      "x": 22.774,
+      "y": -18.275,
+      "category": "protected_signal_via",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 846,
+      "net": "USB_OTG0_VBUSDET",
+      "x": 25.122,
+      "y": -29.283,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 848,
+      "net": "HDMI_TX_HPDIN",
+      "x": 21.957,
+      "y": -28.893,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 850,
+      "net": "CM4_SD_CLK",
+      "x": 22.6,
+      "y": -14.65,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 852,
+      "net": "CM4_SD_CLK",
+      "x": 18.482,
+      "y": -16.481,
+      "category": "protected_signal_via",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 855,
+      "net": "CM4_GPIO9",
+      "x": 8.65,
+      "y": -20.9,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 856,
+      "net": "CM4_GPIO9",
+      "x": 0.3,
+      "y": -22,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 6,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 857,
+      "net": "VCC3V3_SD",
+      "x": 18.65,
+      "y": -38.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 15,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 859,
+      "net": "PMIC_PWRON",
+      "x": 19.5,
+      "y": -42.05,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 4,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 868,
+      "net": "HDMI_HPD_PORT",
+      "x": 32.1,
+      "y": -27.1,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 872,
+      "net": "CM4_SD_DAT3",
+      "x": 10.573,
+      "y": -23.575,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 873,
+      "net": "CM4_SD_DAT3",
+      "x": 6.615,
+      "y": -27.922,
+      "category": "protected_signal_via",
+      "comparison_count": 11
+    },
+    {
+      "via_index": 874,
+      "net": "CM4_SD_DAT3",
+      "x": 0.0,
+      "y": -27.35,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 875,
+      "net": "VDDA0V9_IMAGE",
+      "x": 11.935,
+      "y": -36.473,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 3,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 876,
+      "net": "VDDA0V9_IMAGE",
+      "x": 11.858,
+      "y": -40.864,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 877,
+      "net": "VDDA0V9_IMAGE",
+      "x": 10.75,
+      "y": -34.75,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 881,
+      "net": "VDDA0V9_IMAGE",
+      "x": 10.656,
+      "y": -24.676,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 882,
+      "net": "EMMC_D2",
+      "x": 21.209,
+      "y": -11.241,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 883,
+      "net": "EMMC_D2",
+      "x": 24.026,
+      "y": -3.569,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 886,
+      "net": "CM4_SD_DAT0",
+      "x": 6.15,
+      "y": -28.35,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 888,
+      "net": "CM4_SD_DAT0",
+      "x": 1.55,
+      "y": -28.8,
+      "category": "protected_signal_via",
+      "comparison_count": 20
+    },
+    {
+      "via_index": 893,
+      "net": "VDDA0V9_PMU",
+      "x": 11.915,
+      "y": -35.377,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 896,
+      "net": "VDDA0V9_PMU",
+      "x": 18.722,
+      "y": -21.27,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 897,
+      "net": "VDDA0V9_PMU",
+      "x": 23.532,
+      "y": -22.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 899,
+      "net": "RK809_VDC",
+      "x": 25.35,
+      "y": -36.8,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 900,
+      "net": "HDMI_SDA_PORT",
+      "x": 25.964,
+      "y": -42.058,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 905,
+      "net": "VCCIO_SD",
+      "x": 11.348,
+      "y": -38.54,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 8,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 907,
+      "net": "VCCIO_SD",
+      "x": 8.95,
+      "y": -26.421,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 908,
+      "net": "VCCIO_SD",
+      "x": 17.924,
+      "y": -17.034,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 909,
+      "net": "CM4_SD_DAT1",
+      "x": 8.614,
+      "y": -24.993,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 914,
+      "net": "CM4_GPIO6",
+      "x": 9.4,
+      "y": -22.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 918,
+      "net": "CM4_SD_DAT2",
+      "x": 10.05,
+      "y": -20.4,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 923,
+      "net": "RK809_SPK_HP",
+      "x": 11.5,
+      "y": -39.95,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 925,
+      "net": "HDMI_TX_REXT",
+      "x": 18.85,
+      "y": -23.85,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 926,
+      "net": "HDMI_TX_REXT",
+      "x": 19.25,
+      "y": -26.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 927,
+      "net": "RK809_CPVSS",
+      "x": 11.382,
+      "y": -41.385,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 929,
+      "net": "CM4_GPIO24",
+      "x": 9.65,
+      "y": -21.95,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 932,
+      "net": "CM4_GPIO24",
+      "x": -1.2,
+      "y": -24.15,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 8,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 933,
+      "net": "USB_OTG0_ID",
+      "x": 30.502,
+      "y": -18.059,
+      "category": "protected_signal_via",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 937,
+      "net": "VDD_LOGIC",
+      "x": 12.65,
+      "y": -30.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 964,
+      "net": "HDMITX_SDA",
+      "x": 11.5,
+      "y": -26.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 965,
+      "net": "HDMITX_SDA",
+      "x": 11.478,
+      "y": -28.132,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 9,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 967,
+      "net": "HDMITX_SDA",
+      "x": 15.403,
+      "y": -33.276,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 969,
+      "net": "RK809_BATDIV",
+      "x": 19.4,
+      "y": -39.55,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 13,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 973,
+      "net": "VCCA_1V8",
+      "x": 17.139,
+      "y": -34.511,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 974,
+      "net": "VCCA_1V8",
+      "x": 17.95,
+      "y": -33.5,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 21
+    },
+    {
+      "via_index": 977,
+      "net": "VCCA_1V8",
+      "x": 15.0,
+      "y": -31.15,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 980,
+      "net": "VCCA_1V8",
+      "x": 12.7,
+      "y": -25.9,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 982,
+      "net": "VCCA_1V8",
+      "x": 11.98,
+      "y": -19.541,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 985,
+      "net": "HDMITX_SCL",
+      "x": 11.984,
+      "y": -26.046,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 987,
+      "net": "HDMITX_SCL",
+      "x": 19.137,
+      "y": -35.243,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 995,
+      "net": "VCC3V3_SYS",
+      "x": 11.6,
+      "y": -38.9,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 13,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1005,
+      "net": "VCC3V3_SYS",
+      "x": 18.05,
+      "y": -39.604,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 6,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1006,
+      "net": "VCC3V3_SYS",
+      "x": 18.25,
+      "y": -38.55,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1009,
+      "net": "VCC3V3_SYS",
+      "x": 18.75,
+      "y": -35.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1013,
+      "net": "VCC3V3_SYS",
+      "x": 12.296,
+      "y": -28.6,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1016,
+      "net": "XOUT24M_R",
+      "x": 24.05,
+      "y": -21.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1017,
+      "net": "XOUT24M_R",
+      "x": 27.0,
+      "y": -18.95,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1023,
+      "net": "VDDA_0V9",
+      "x": 10.683,
+      "y": -20.389,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1024,
+      "net": "VDDA_0V9",
+      "x": 11.312,
+      "y": -19.524,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1036,
+      "net": "VCCA1V8_IMAGE",
+      "x": 17.25,
+      "y": -31.65,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1041,
+      "net": "VCC3V3_PMU",
+      "x": 11.707,
+      "y": -39.273,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 12,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1046,
+      "net": "VCC3V3_PMU",
+      "x": 25.255,
+      "y": -33.755,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1048,
+      "net": "VCC3V3_PMU",
+      "x": 24.663,
+      "y": -31.298,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1049,
+      "net": "VCC3V3_PMU",
+      "x": 25.5,
+      "y": -31.524,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1050,
+      "net": "VCC3V3_PMU",
+      "x": 25.55,
+      "y": -29.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1054,
+      "net": "VCC3V3_PMU",
+      "x": 22.877,
+      "y": -25.342,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1055,
+      "net": "VCC3V3_PMU",
+      "x": 26.3,
+      "y": -24.2,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 12
+    },
+    {
+      "via_index": 1085,
+      "net": "CM4_nEXTRST",
+      "x": -2.6,
+      "y": -32.1,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1088,
+      "net": "CM4_GPIO21",
+      "x": 3.25,
+      "y": -24.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1092,
+      "net": "CM4_GPIO26",
+      "x": 1.6,
+      "y": -21.3,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1093,
+      "net": "CM4_GPIO16",
+      "x": 8.9,
+      "y": -23.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 1097,
+      "net": "CLK32K",
+      "x": 19.8,
+      "y": -25.9,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 1098,
+      "net": "CLK32K",
+      "x": 20.05,
+      "y": -27.429,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1102,
+      "net": "CM4_GPIO14",
+      "x": 18.492,
+      "y": -23.692,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 1106,
+      "net": "CM4_SDA0",
+      "x": 24.55,
+      "y": -26.017,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1107,
+      "net": "CM4_SDA0",
+      "x": 25.6,
+      "y": -27.9,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1108,
+      "net": "CM4_SDA0",
+      "x": 29.1,
+      "y": -30.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1109,
+      "net": "CM4_SDA0",
+      "x": 30.65,
+      "y": -32.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 1114,
+      "net": "CM4_GPIO15",
+      "x": 18.5,
+      "y": -24.8,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1117,
+      "net": "CM4_GPIO15",
+      "x": 5.05,
+      "y": -27.067,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1121,
+      "net": "CM4_Camera_GPIO",
+      "x": 8.602,
+      "y": -22.383,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1125,
+      "net": "SARADC_VIN2",
+      "x": 6.4,
+      "y": -27.6,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1128,
+      "net": "SARADC_VIN3",
+      "x": 13.177,
+      "y": -17.028,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1130,
+      "net": "SARADC_VIN3",
+      "x": 7.15,
+      "y": -26.433,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1133,
+      "net": "I2C0_SCL",
+      "x": 23.35,
+      "y": -20.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 14
+    },
+    {
+      "via_index": 1134,
+      "net": "I2C0_SCL",
+      "x": 25.181,
+      "y": -26.023,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1135,
+      "net": "I2C0_SCL",
+      "x": 30.45,
+      "y": -32.1,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 9
+    },
+    {
+      "via_index": 1146,
+      "net": "CM4_GPIO20",
+      "x": 8.665,
+      "y": -24.595,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1148,
+      "net": "CM4_GPIO20",
+      "x": 1.7,
+      "y": -23.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 15
+    },
+    {
+      "via_index": 1149,
+      "net": "CM4_GPIO20",
+      "x": -1.8,
+      "y": -21.9,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1151,
+      "net": "CM4_SCL0",
+      "x": 25.55,
+      "y": -23.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1152,
+      "net": "CM4_SCL0",
+      "x": 17.85,
+      "y": -24.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 1154,
+      "net": "CM4_SCL0",
+      "x": 0.9,
+      "y": -32.3,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 1156,
+      "net": "PMIC_SLEEP",
+      "x": 21.8,
+      "y": -20.6,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1157,
+      "net": "PMIC_SLEEP",
+      "x": 26.45,
+      "y": -21.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1160,
+      "net": "PMIC_SLEEP",
+      "x": 20.6,
+      "y": -20.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1162,
+      "net": "PMIC_SLEEP",
+      "x": 17.1,
+      "y": -40.9,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1163,
+      "net": "HDMI_CEC",
+      "x": 12.6,
+      "y": -23.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1165,
+      "net": "HDMI_CEC",
+      "x": 27.95,
+      "y": -29.7,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1167,
+      "net": "HDMI_CEC_PORT",
+      "x": 32.1,
+      "y": -26.694,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 11,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1168,
+      "net": "HDMI_CEC",
+      "x": 27.3,
+      "y": -30.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1171,
+      "net": "I2C0_SDA",
+      "x": 26.05,
+      "y": -27.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1174,
+      "net": "I2C0_SDA",
+      "x": 26.123,
+      "y": -31.5,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1178,
+      "net": "I2C0_SDA",
+      "x": 30.05,
+      "y": -20.3,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1179,
+      "net": "I2C0_SDA",
+      "x": 29.6,
+      "y": -19.874,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1180,
+      "net": "I2C0_SDA",
+      "x": 30.4,
+      "y": -18.45,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1182,
+      "net": "CM4_GPIO12",
+      "x": 8.2,
+      "y": -24.15,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 13
+    },
+    {
+      "via_index": 1183,
+      "net": "CM4_GPIO12",
+      "x": 5.348,
+      "y": -26.143,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1184,
+      "net": "CM4_GPIO12",
+      "x": -0.605,
+      "y": -23.998,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1185,
+      "net": "CM4_GPIO12",
+      "x": -1.85,
+      "y": -22.7,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 1186,
+      "net": "SD_PWR_ON",
+      "x": 9.405,
+      "y": -26.451,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1188,
+      "net": "SD_PWR_ON",
+      "x": -1.8,
+      "y": -31.5,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 5,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1190,
+      "net": "SD_PWR_ON",
+      "x": 10.74,
+      "y": -36.505,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 3,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1196,
+      "net": "RESETn",
+      "x": 22.599,
+      "y": -22.564,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1200,
+      "net": "RESETn",
+      "x": 25.32,
+      "y": -34.182,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1202,
+      "net": "RESETn",
+      "x": 19.15,
+      "y": -34.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1203,
+      "net": "RESETn",
+      "x": 18.026,
+      "y": -35.044,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1207,
+      "net": "CM4_Pi_nLED_Activity",
+      "x": 3.27,
+      "y": -26.432,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1208,
+      "net": "CM4_Pi_nLED_Activity",
+      "x": -1.85,
+      "y": -20.75,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 11,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1209,
+      "net": "CM4_GPIO4",
+      "x": 9.3,
+      "y": -22.2,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1210,
+      "net": "CM4_GPIO4",
+      "x": 2.65,
+      "y": -25.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1212,
+      "net": "PMIC_INT_L",
+      "x": 17.45,
+      "y": -24.7,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1216,
+      "net": "FLASH_VOL_SEL",
+      "x": 24.1,
+      "y": -25.2,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1217,
+      "net": "FLASH_VOL_SEL",
+      "x": 26.915,
+      "y": -30.374,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1223,
+      "net": "VCCA1V8_PMU",
+      "x": 20.295,
+      "y": -26.305,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1224,
+      "net": "VCCA1V8_PMU",
+      "x": 21.1,
+      "y": -23.05,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1226,
+      "net": "VCCA1V8_PMU",
+      "x": 21.768,
+      "y": -18.676,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1230,
+      "net": "VCCA1V8_PMU",
+      "x": 20.707,
+      "y": -6.728,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1232,
+      "net": "VCCA1V8_PMU",
+      "x": 12.885,
+      "y": -4.526,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1233,
+      "net": "VCCA1V8_PMU",
+      "x": 11.828,
+      "y": -2.7,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1235,
+      "net": "VCCA1V8_PMU",
+      "x": 9.8,
+      "y": -2.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 3
+    },
+    {
+      "via_index": 1237,
+      "net": "EMMC_RSTN",
+      "x": 21.64,
+      "y": -12.91,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1238,
+      "net": "EMMC_RSTN",
+      "x": 23.8,
+      "y": -12.3,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1245,
+      "net": "CM4_ID_SC",
+      "x": 9.754,
+      "y": -20.874,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1246,
+      "net": "CM4_ID_SC",
+      "x": 16.35,
+      "y": -13.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1251,
+      "net": "VCC_1V8",
+      "x": 22.86,
+      "y": -38.608,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 12,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1257,
+      "net": "VCC_1V8",
+      "x": 33.9,
+      "y": -27.05,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 4,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1277,
+      "net": "VCC_1V8",
+      "x": 23.41,
+      "y": -9.547,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1291,
+      "net": "CM4_ID_SD",
+      "x": 17.35,
+      "y": -10.35,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1295,
+      "net": "CM4_nRPIBOOT",
+      "x": 21.868,
+      "y": -14.134,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1297,
+      "net": "CM4_nRPIBOOT",
+      "x": -0.237,
+      "y": -24.155,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1300,
+      "net": "EMMC_D6",
+      "x": 20.269,
+      "y": -11.167,
+      "category": "protected_signal_via",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1301,
+      "net": "EMMC_D6",
+      "x": 20.65,
+      "y": -8.9,
+      "category": "protected_signal_via",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1310,
+      "net": "EMMC_D1",
+      "x": 23.65,
+      "y": -1.55,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1311,
+      "net": "CM4_PCIe_CLK_nREQ",
+      "x": 17.222,
+      "y": -14.471,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1312,
+      "net": "CM4_PCIe_CLK_nREQ",
+      "x": 21.75,
+      "y": -13.75,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1318,
+      "net": "CM4_PCIe_nRST",
+      "x": 17.4,
+      "y": -11.9,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1319,
+      "net": "CM4_PCIe_nRST",
+      "x": 22.907,
+      "y": -13.819,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1322,
+      "net": "CM4_PCIe_nRST",
+      "x": 32.05,
+      "y": -18.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1327,
+      "net": "EMMC_D4",
+      "x": 20.65,
+      "y": -12.55,
+      "category": "protected_signal_via",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1328,
+      "net": "EMMC_D4",
+      "x": 23.8,
+      "y": -11.888,
+      "category": "protected_signal_via",
+      "comparison_count": 6
+    },
+    {
+      "via_index": 1332,
+      "net": "VCC_3V3",
+      "x": 25.75,
+      "y": -8.95,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1336,
+      "net": "VCC_3V3",
+      "x": 12.633,
+      "y": -18.439,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 8
+    },
+    {
+      "via_index": 1338,
+      "net": "VCC_3V3",
+      "x": 11.085,
+      "y": -28.232,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 3,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1340,
+      "net": "VCC_3V3",
+      "x": 12.625,
+      "y": -33.2,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 1,
+      "search_result": "no_simple_move_within_0p25mm"
+    },
+    {
+      "via_index": 1341,
+      "net": "VCC_3V3",
+      "x": 18.458,
+      "y": -39.252,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 2,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1345,
+      "net": "VCC_3V3",
+      "x": 24.9,
+      "y": -43.85,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 3,
+      "search_result": "not_simple_endpoint_move"
+    },
+    {
+      "via_index": 1352,
+      "net": "VCC_DDR",
+      "x": 1.583,
+      "y": -6.8,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 5
+    },
+    {
+      "via_index": 1360,
+      "net": "GND",
+      "x": 20.676,
+      "y": -8.373,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 10
+    },
+    {
+      "via_index": 1361,
+      "net": "GND",
+      "x": 21.0,
+      "y": -7.55,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 7
+    },
+    {
+      "via_index": 1365,
+      "net": "GND",
+      "x": 0.15,
+      "y": -16.5,
+      "category": "outside_guard_requires_local_search",
+      "comparison_count": 7,
+      "search_result": "isolated_candidate_found"
+    },
+    {
+      "via_index": 1375,
+      "net": "GND",
+      "x": 13.237,
+      "y": -10.592,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 1
+    },
+    {
+      "via_index": 1378,
+      "net": "GND",
+      "x": 18.5,
+      "y": -13.25,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 4
+    },
+    {
+      "via_index": 1384,
+      "net": "VCC0V6_DDR",
+      "x": 6.35,
+      "y": -2.4,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1389,
+      "net": "VCC_DDR",
+      "x": 12.981,
+      "y": -7.859,
+      "category": "inside_protected_0p8mm_guard",
+      "comparison_count": 2
+    },
+    {
+      "via_index": 1399,
+      "net": "EMMC_D7",
+      "x": 20.8,
+      "y": -11.15,
+      "category": "protected_signal_via",
+      "comparison_count": 1
+    }
+  ],
+  "candidates": [
+    {
+      "via_index": 500,
+      "net": "GND",
+      "original": {
+        "x": 26.85,
+        "y": -4.85
+      },
+      "candidate": {
+        "x": 26.91,
+        "y": -4.85,
+        "move_mm": 0.05999999999999872,
+        "attached_trace_indices": [],
+        "plane_antipads": [
+          4
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20584818925043194,
+        "trace_endpoint_updates": []
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 579,
+      "net": "GND",
+      "original": {
+        "x": 8.131,
+        "y": -20.214
+      },
+      "candidate": {
+        "x": 8.073044,
+        "y": -20.229529,
+        "move_mm": 0.06000039814034667,
+        "attached_trace_indices": [],
+        "plane_antipads": [
+          2
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20362559705473968,
+        "trace_endpoint_updates": []
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 631,
+      "net": "GND",
+      "original": {
+        "x": 12.888,
+        "y": -27.984
+      },
+      "candidate": {
+        "x": 12.848,
+        "y": -28.053282,
+        "move_mm": 0.07999997202499262,
+        "attached_trace_indices": [
+          197
+        ],
+        "plane_antipads": [
+          6
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20017057960540846,
+        "trace_endpoint_updates": [
+          {
+            "trace_index": 197,
+            "pts": [
+              {
+                "x": 12.9,
+                "y": -28.5
+              },
+              {
+                "x": 12.848,
+                "y": -28.053282
+              }
+            ]
+          }
+        ]
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 640,
+      "net": "GND",
+      "original": {
+        "x": 35.532,
+        "y": -25.593
+      },
+      "candidate": {
+        "x": 35.474044,
+        "y": -25.577471,
+        "move_mm": 0.060000398140343233,
+        "attached_trace_indices": [],
+        "plane_antipads": [
+          3
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.21070572933919662,
+        "trace_endpoint_updates": []
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 877,
+      "net": "VDDA0V9_IMAGE",
+      "original": {
+        "x": 10.75,
+        "y": -34.75
+      },
+      "candidate": {
+        "x": 10.734471,
+        "y": -34.692044,
+        "move_mm": 0.060000398140343233,
+        "attached_trace_indices": [
+          308,
+          309
+        ],
+        "plane_antipads": [
+          0,
+          1,
+          7
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20461898836585746,
+        "trace_endpoint_updates": [
+          {
+            "trace_index": 308,
+            "pts": [
+              {
+                "x": 10.95,
+                "y": -34.95
+              },
+              {
+                "x": 10.734471,
+                "y": -34.692044
+              }
+            ]
+          },
+          {
+            "trace_index": 309,
+            "pts": [
+              {
+                "x": 10.734471,
+                "y": -34.692044
+              },
+              {
+                "x": 11.0,
+                "y": -34.5
+              }
+            ]
+          }
+        ]
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 937,
+      "net": "VDD_LOGIC",
+      "original": {
+        "x": 12.65,
+        "y": -30.2
+      },
+      "candidate": {
+        "x": 12.71,
+        "y": -30.2,
+        "move_mm": 0.0600000000000005,
+        "attached_trace_indices": [],
+        "plane_antipads": [
+          0,
+          1
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.24519751799734418,
+        "trace_endpoint_updates": []
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 1154,
+      "net": "CM4_SCL0",
+      "original": {
+        "x": 0.9,
+        "y": -32.3
+      },
+      "candidate": {
+        "x": 1.05,
+        "y": -32.3,
+        "move_mm": 0.15000000000000002,
+        "attached_trace_indices": [
+          1256
+        ],
+        "plane_antipads": [
+          0,
+          1,
+          2
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20234211542844552,
+        "trace_endpoint_updates": [
+          {
+            "trace_index": 1256,
+            "pts": [
+              {
+                "x": 13.911,
+                "y": -26.988
+              },
+              {
+                "x": 13.85,
+                "y": -27
+              },
+              {
+                "x": 13.55,
+                "y": -27.3
+              },
+              {
+                "x": 13.5,
+                "y": -27.3
+              },
+              {
+                "x": 13.1,
+                "y": -27.7
+              },
+              {
+                "x": 12.957,
+                "y": -27.662
+              },
+              {
+                "x": 12.888,
+                "y": -27.655
+              },
+              {
+                "x": 12.822,
+                "y": -27.662
+              },
+              {
+                "x": 12.745,
+                "y": -27.685
+              },
+              {
+                "x": 12.682,
+                "y": -27.728
+              },
+              {
+                "x": 12.629,
+                "y": -27.779
+              },
+              {
+                "x": 12.59,
+                "y": -27.845
+              },
+              {
+                "x": 12.55,
+                "y": -27.9
+              },
+              {
+                "x": 12.15,
+                "y": -28.3
+              },
+              {
+                "x": 12.095,
+                "y": -28.343
+              },
+              {
+                "x": 12.042,
+                "y": -28.392
+              },
+              {
+                "x": 11.95,
+                "y": -28.5
+              },
+              {
+                "x": 11.8,
+                "y": -28.65
+              },
+              {
+                "x": 11.7,
+                "y": -28.65
+              },
+              {
+                "x": 11.65,
+                "y": -28.7
+              },
+              {
+                "x": 11.6,
+                "y": -28.7
+              },
+              {
+                "x": 11.3,
+                "y": -29
+              },
+              {
+                "x": 11.3,
+                "y": -29.05
+              },
+              {
+                "x": 11.15,
+                "y": -29.2
+              },
+              {
+                "x": 11.15,
+                "y": -29.25
+              },
+              {
+                "x": 11.0,
+                "y": -29.4
+              },
+              {
+                "x": 11.0,
+                "y": -29.45
+              },
+              {
+                "x": 10.85,
+                "y": -29.6
+              },
+              {
+                "x": 10.85,
+                "y": -29.65
+              },
+              {
+                "x": 10.8,
+                "y": -29.7
+              },
+              {
+                "x": 10.55,
+                "y": -29.7
+              },
+              {
+                "x": 10.513,
+                "y": -29.765
+              },
+              {
+                "x": 10.45,
+                "y": -29.8
+              },
+              {
+                "x": 10.415,
+                "y": -29.833
+              },
+              {
+                "x": 10.35,
+                "y": -29.85
+              },
+              {
+                "x": 7.8,
+                "y": -29.85
+              },
+              {
+                "x": 7.5,
+                "y": -29.55
+              },
+              {
+                "x": 6.8,
+                "y": -29.55
+              },
+              {
+                "x": 6.75,
+                "y": -29.6
+              },
+              {
+                "x": 6.7,
+                "y": -29.6
+              },
+              {
+                "x": 5.55,
+                "y": -30.75
+              },
+              {
+                "x": 5.45,
+                "y": -30.75
+              },
+              {
+                "x": 5.4,
+                "y": -30.8
+              },
+              {
+                "x": 5.3,
+                "y": -30.8
+              },
+              {
+                "x": 5.25,
+                "y": -30.85
+              },
+              {
+                "x": 5.15,
+                "y": -30.85
+              },
+              {
+                "x": 5.1,
+                "y": -30.9
+              },
+              {
+                "x": 5.0,
+                "y": -30.9
+              },
+              {
+                "x": 4.95,
+                "y": -30.95
+              },
+              {
+                "x": 4.85,
+                "y": -30.95
+              },
+              {
+                "x": 4.8,
+                "y": -31
+              },
+              {
+                "x": 4.7,
+                "y": -31
+              },
+              {
+                "x": 4.65,
+                "y": -31.05
+              },
+              {
+                "x": 4.55,
+                "y": -31.05
+              },
+              {
+                "x": 4.5,
+                "y": -31.1
+              },
+              {
+                "x": 4.4,
+                "y": -31.1
+              },
+              {
+                "x": 4.35,
+                "y": -31.15
+              },
+              {
+                "x": 4.25,
+                "y": -31.15
+              },
+              {
+                "x": 4.2,
+                "y": -31.2
+              },
+              {
+                "x": 4.1,
+                "y": -31.2
+              },
+              {
+                "x": 4.05,
+                "y": -31.25
+              },
+              {
+                "x": 3.95,
+                "y": -31.25
+              },
+              {
+                "x": 3.9,
+                "y": -31.3
+              },
+              {
+                "x": 3.8,
+                "y": -31.3
+              },
+              {
+                "x": 3.75,
+                "y": -31.35
+              },
+              {
+                "x": 3.65,
+                "y": -31.35
+              },
+              {
+                "x": 3.6,
+                "y": -31.4
+              },
+              {
+                "x": 3.5,
+                "y": -31.4
+              },
+              {
+                "x": 3.45,
+                "y": -31.45
+              },
+              {
+                "x": 3.35,
+                "y": -31.45
+              },
+              {
+                "x": 3.3,
+                "y": -31.5
+              },
+              {
+                "x": 3.25,
+                "y": -31.5
+              },
+              {
+                "x": 3.2,
+                "y": -31.55
+              },
+              {
+                "x": 1.75,
+                "y": -31.55
+              },
+              {
+                "x": 1.05,
+                "y": -32.25
+              },
+              {
+                "x": 1.0,
+                "y": -32.25
+              },
+              {
+                "x": 0.95,
+                "y": -32.3
+              },
+              {
+                "x": 1.05,
+                "y": -32.3
+              }
+            ]
+          }
+        ]
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 1185,
+      "net": "CM4_GPIO12",
+      "original": {
+        "x": -1.85,
+        "y": -22.7
+      },
+      "candidate": {
+        "x": -1.79,
+        "y": -22.7,
+        "move_mm": 0.06000000000000005,
+        "attached_trace_indices": [
+          1288
+        ],
+        "plane_antipads": [
+          0,
+          1,
+          2
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.21000000000000082,
+        "trace_endpoint_updates": [
+          {
+            "trace_index": 1288,
+            "pts": [
+              {
+                "x": -0.605,
+                "y": -23.998
+              },
+              {
+                "x": -0.6,
+                "y": -23.95
+              },
+              {
+                "x": -1.79,
+                "y": -22.7
+              }
+            ]
+          }
+        ]
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    },
+    {
+      "via_index": 1365,
+      "net": "GND",
+      "original": {
+        "x": 0.15,
+        "y": -16.5
+      },
+      "candidate": {
+        "x": 0.075,
+        "y": -16.629904,
+        "move_mm": 0.15000016405324346,
+        "attached_trace_indices": [
+          1642
+        ],
+        "plane_antipads": [
+          2
+        ],
+        "min_foreign_hole_copper_gap_mm": 0.20273172036686682,
+        "trace_endpoint_updates": [
+          {
+            "trace_index": 1642,
+            "pts": [
+              {
+                "x": 0.6,
+                "y": -16.6
+              },
+              {
+                "x": 0.25,
+                "y": -16.6
+              },
+              {
+                "x": 0.075,
+                "y": -16.629904
+              }
+            ]
+          }
+        ]
+      },
+      "status": "isolated geometric candidate; not applied or electrically signed off"
+    }
+  ]
+}

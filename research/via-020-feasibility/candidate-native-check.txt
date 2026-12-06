@@ -1,0 +1,16 @@
+Reference planes: 0 slow traces under fast traces []
+DRC: 0 clearance violations (< 0.1 mm), 0 copper too close to edge/holes, 0 pours near edge, 0 via-hole spacing issues, 0 pad pairs < 0.15 mm
+Via hole to other-net copper (>= 0.2 mm, JLCPCB DFM 'Danger' below 0.18; fails the check only with HOLE_RULE=1): 4449 issues (+306 inside the frozen DDR block) [('top', 0.155, 'DDR_CA5_a', 'via', 'GND', 8.65, -13.56), ('top', 0.169, 'DDR_ODT_a', 'via', 'GND', 8.61, -13.96), ('top', 0.196, 'DDR_ODT_a', 'via', 'GND', 7.5, -10.71), ('top', 0.172, 'DDR_DQ2_b', 'via', 'GND', 13.61, -13.46), ('top', 0.158, 'DDR_DQ4_b', 'via', 'GND', 13.01, -13.06)]
+Via hole to other-net copper: smallest 0.15 mm; below the 0.15 mm floor: 0 []
+Connectivity: 237/237 nets complete
+Differential pairs: 2 over the P/N skew limit (ps, calibrated via delay), 8 with unequal P/N via counts -- WARNING: prefer the same number of vias on P and N
+   SKEW ('HDMI_TX_CLKP', 8.75, 0.76)
+   SKEW ('HDMI_TX_D1P', 0.82, 0.76)
+   WARNING pair vias ('HDMI_TX_CLKP', 3, 'HDMI_TX_CLKN', 5)
+   WARNING pair vias ('MIPI_CSI_RX_CLK1P', 2, 'MIPI_CSI_RX_CLK1N', 3)
+   WARNING pair vias ('MIPI_CSI_RX_D3P', 2, 'MIPI_CSI_RX_D3N', 4)
+   WARNING pair vias ('MIPI_DSI_TX1_CLKP', 4, 'MIPI_DSI_TX1_CLKN', 2)
+   WARNING pair vias ('MIPI_DSI_TX1_D0P', 2, 'MIPI_DSI_TX1_D0N', 3)
+   WARNING pair vias ('MIPI_DSI_TX1_D1P', 3, 'MIPI_DSI_TX1_D1N', 4)
+   WARNING pair vias ('MIPI_DSI_TX1_D3P', 4, 'MIPI_DSI_TX1_D3N', 6)
+   WARNING pair vias ('PCIE20_REFCLKP', 4, 'PCIE20_REFCLKN', 5)
