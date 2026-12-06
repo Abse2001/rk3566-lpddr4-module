@@ -1,0 +1,19 @@
+{
+  "summary": {
+    "affected_vias": 0,
+    "applicable_comparisons": 0,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1202,
+    "vias_changed": 928,
+    "note": "Native DRC masks unchanged; explicit candidate pad geometry supplied. Experimental layout still requires current simulation and fabrication readback."
+  },
+  "remaining": [],
+  "native_checker_sha256": "f32616c0dfe9d2f78b8c112c068a1c51428fd4b0ff77741594a0e808a88fd10a",
+  "pad_input_sha256": "ecff6de369d28a0927759b470f053dcab9f748b708b691a9ec6d5515e318552f"
+}

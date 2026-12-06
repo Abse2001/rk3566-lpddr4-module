@@ -1,0 +1,24 @@
+cache warm 8s, 441 simulations
+FAIL  LPDDR4X DQ write                              n=108 worst DDR_DMI1_a weak_heavy margin -21 mV
+FAIL  LPDDR4X DQ read                               n=108 worst DDR_DMI1_a weak_heavy margin -22 mV
+PASS  LPDDR4X DQS write                             n= 12 worst DDR_DQS1_t_b weak_heavy margin 221 mV
+PASS  LPDDR4X DQS read                              n= 12 worst DDR_DQS1_t_b weak_heavy margin 225 mV
+PASS  LPDDR4X CA                                    n= 36 worst DDR_CA3_b weak_heavy margin 60 mV
+PASS  LPDDR4X CS/CKE                                n= 12 worst DDR_CS0_a weak_heavy margin 66 mV
+PASS  LPDDR4X CK                                    n=  6 worst DDR_CK_t_b weak_heavy margin 160 mV
+FAIL  HDMI 1.4 3.4 Gb/s (TP1)                       n= 12 worst HDMI_TX_D0 weak_heavy margin -48 mV
+PASS  HDMI 1.4 3.4 Gb/s (TP1), TX source termination on n=  9 worst HDMI_TX_D2 strong_light margin 11 mV
+PASS  HDMI 2.0 5.94 Gb/s (TP2_EQ mask at TP1)       n= 12 worst HDMI_TX_CLK strong_light margin 9 mV
+PASS  MIPI DSI 1.5 Gb/s (module part)               n= 15 worst MIPI_DSI_TX1_D1 weak_heavy margin 95 mV
+PASS  MIPI CSI 1.5 Gb/s (module part)               n=  9 worst MIPI_CSI_RX_D2 weak_heavy margin 91 mV
+PASS  PCIe 2.0 TX 5 GT/s (module part)              n=  3 worst PCIE20_TX weak_heavy margin 126 mV
+PASS  PCIe 2.0 RX 5 GT/s (module part)              n=  3 worst PCIE20_RX strong_light margin 69 mV
+PASS  PCIe REFCLK 100 MHz HCSL                      n=  3 worst PCIE20_REFCLK weak_heavy margin 942 mV
+PASS  USB 2.0 HS 480 Mb/s                           n=  3 worst USB_OTG0 weak_heavy margin 114 mV
+PASS  eMMC HS400 write                              n= 24 worst EMMC_D7 strong_light margin 425 mV
+PASS  eMMC HS400 read                               n= 24 worst EMMC_D7 weak_heavy margin 394 mV
+PASS  eMMC HS400 CLK                                n=  3 worst EMMC_CLK weak_heavy margin 405 mV
+PASS  eMMC HS400 DS                                 n=  3 worst EMMC_DS weak_heavy margin 392 mV
+PASS  eMMC CMD                                      n=  6 worst EMMC_CMD rd strong_light margin 183 mV
+PASS  SD SDR104 (module part + card load)           n= 18 worst CM4_SD_CLK weak_heavy margin 80 mV
+total 289s

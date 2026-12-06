@@ -1,0 +1,3 @@
+0.1 bottom from (20.295, -26.305) len 7.129 slack 0.00331
+no new via
+WROTE bottom 0.1 slack 0.003305235487959912

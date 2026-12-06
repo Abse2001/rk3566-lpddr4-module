@@ -1,0 +1,2 @@
+drop vias {1079} drop traces {1175} [('bottom', 0.1)]
+FAILED

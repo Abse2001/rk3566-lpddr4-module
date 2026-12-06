@@ -1,0 +1,18 @@
+{
+ "name": "g5",
+ "locked_utc": "2026-12-06T12:03:43Z",
+ "files": {
+  "copper": {
+   "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/local-fix/copper-g5.json",
+   "sha256": "465d710c2f3e977873ccbf67f6ba73b0935cc063c964772bd59327d8e5483ecd"
+  },
+  "pads": {
+   "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/spec-hardening/github-handoff-final/pads.json",
+   "sha256": "ecff6de369d28a0927759b470f053dcab9f748b708b691a9ec6d5515e318552f"
+  },
+  "carrier_hdmi": {
+   "path": "/home/user/abse2001/rk3566-exp/research/hdmi-eco/validation/carrier-hdmi.json",
+   "sha256": "0fdc0201760457a324e56069c27ce829eecaaf66d8ca93b5e3431700b9fb944c"
+  }
+ }
+}

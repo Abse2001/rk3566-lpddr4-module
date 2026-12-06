@@ -1,0 +1,2 @@
+drop vias {1284} drop traces {1486} [('inner3', 0.1)]
+FAILED

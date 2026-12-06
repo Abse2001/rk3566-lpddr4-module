@@ -1,0 +1,15 @@
+{
+  "classification": "Repository generic screening; not full hardware compliance",
+  "candidate": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/spec-hardening/../local-fix/g5",
+  "runs": [
+    {
+      "name": "rules",
+      "command": [
+        "/usr/local/bin/python3",
+        "source/si/rules_check.py"
+      ],
+      "exit_code": 0,
+      "seconds": 16.75
+    }
+  ]
+}
