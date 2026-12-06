@@ -1,0 +1,362 @@
+{
+ "lock": {
+  "name": "g5",
+  "locked_utc": "2026-12-06T12:03:43Z",
+  "files": {
+   "copper": {
+    "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/local-fix/copper-g5.json",
+    "sha256": "465d710c2f3e977873ccbf67f6ba73b0935cc063c964772bd59327d8e5483ecd"
+   },
+   "pads": {
+    "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/spec-hardening/github-handoff-final/pads.json",
+    "sha256": "ecff6de369d28a0927759b470f053dcab9f748b708b691a9ec6d5515e318552f"
+   },
+   "carrier_hdmi": {
+    "path": "/home/user/abse2001/rk3566-exp/research/hdmi-eco/validation/carrier-hdmi.json",
+    "sha256": "0fdc0201760457a324e56069c27ce829eecaaf66d8ca93b5e3431700b9fb944c"
+   }
+  }
+ },
+ "seconds": 2,
+ "results": [
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D0",
+   "corner": "typ",
+   "rate": 3400,
+   "height_mV": 703.234837441036,
+   "width_UI": 0.9523809523809523,
+   "height_margin_mV": 303.23483744103595,
+   "width_margin_UI": 0.1523809523809524,
+   "mask_margin_mV": 87.07482993197281,
+   "pass_": true,
+   "swing_mV": 985.7902615979987,
+   "overshoot_mV": 5.426224079134179,
+   "undershoot_mV": -7.017074509935717,
+   "xtalk_mV": 12.419759726356238,
+   "mask": "diamond",
+   "delay_ps": [
+    748.5,
+    748.7
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_CLKP",
+     8.51
+    ],
+    [
+     "MIPI_DSI_TX1_D1P",
+     1.65
+    ],
+    [
+     "HDMI_TX_CLKN",
+     1.29
+    ],
+    [
+     "HDMI_TX_D2N",
+     0.67
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D0",
+   "corner": "weak_heavy",
+   "rate": 3400,
+   "height_mV": 531.9779616515376,
+   "width_UI": 0.9047619047619048,
+   "height_margin_mV": 131.97796165153764,
+   "width_margin_UI": 0.10476190476190483,
+   "mask_margin_mV": 59.863945578231345,
+   "pass_": true,
+   "swing_mV": 791.9598429769345,
+   "overshoot_mV": 8.543315636596827,
+   "undershoot_mV": -10.254086803762497,
+   "xtalk_mV": 12.419759726356238,
+   "mask": "diamond",
+   "delay_ps": [
+    748.5,
+    748.7
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_CLKP",
+     8.51
+    ],
+    [
+     "MIPI_DSI_TX1_D1P",
+     1.65
+    ],
+    [
+     "HDMI_TX_CLKN",
+     1.29
+    ],
+    [
+     "HDMI_TX_D2N",
+     0.67
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D0",
+   "corner": "strong_light",
+   "rate": 3400,
+   "height_mV": 844.217094708562,
+   "width_UI": 0.9523809523809523,
+   "height_margin_mV": 444.21709470856194,
+   "width_margin_UI": 0.1523809523809524,
+   "mask_margin_mV": 87.07482993197281,
+   "pass_": true,
+   "swing_mV": 1181.2969480845952,
+   "overshoot_mV": 11.187741332830514,
+   "undershoot_mV": -13.352248371695907,
+   "xtalk_mV": 12.419759726356238,
+   "mask": "diamond",
+   "delay_ps": [
+    748.5,
+    748.7
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_CLKP",
+     8.51
+    ],
+    [
+     "MIPI_DSI_TX1_D1P",
+     1.65
+    ],
+    [
+     "HDMI_TX_CLKN",
+     1.29
+    ],
+    [
+     "HDMI_TX_D2N",
+     0.67
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D1",
+   "corner": "typ",
+   "rate": 3400,
+   "height_mV": 725.8444826585793,
+   "width_UI": 0.9591836734693877,
+   "height_margin_mV": 325.84448265857924,
+   "width_margin_UI": 0.15918367346938778,
+   "mask_margin_mV": 90.96209912536446,
+   "pass_": true,
+   "swing_mV": 985.6345761095971,
+   "overshoot_mV": 11.49939679549805,
+   "undershoot_mV": -13.077967579503191,
+   "xtalk_mV": 3.7253347653277236,
+   "mask": "diamond",
+   "delay_ps": [
+    764.1,
+    762.5
+   ],
+   "top_aggressors": [
+    [
+     "MIPI_DSI_TX1_D0N",
+     2.07
+    ],
+    [
+     "CM4_SDA0",
+     0.69
+    ],
+    [
+     "HDMI_TX_CLKN",
+     0.34
+    ],
+    [
+     "HDMI_TX_D0P",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D1",
+   "corner": "weak_heavy",
+   "rate": 3400,
+   "height_mV": 530.3164873255995,
+   "width_UI": 0.9013605442176871,
+   "height_margin_mV": 130.31648732559952,
+   "width_margin_UI": 0.10136054421768714,
+   "mask_margin_mV": 57.92031098153552,
+   "pass_": true,
+   "swing_mV": 791.8564223577163,
+   "overshoot_mV": 26.935561786451956,
+   "undershoot_mV": -28.024485003605328,
+   "xtalk_mV": 3.7253347653277236,
+   "mask": "diamond",
+   "delay_ps": [
+    764.1,
+    762.5
+   ],
+   "top_aggressors": [
+    [
+     "MIPI_DSI_TX1_D0N",
+     2.07
+    ],
+    [
+     "CM4_SDA0",
+     0.69
+    ],
+    [
+     "HDMI_TX_CLKN",
+     0.34
+    ],
+    [
+     "HDMI_TX_D0P",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D1",
+   "corner": "strong_light",
+   "rate": 3400,
+   "height_mV": 878.6099961767451,
+   "width_UI": 0.9693877551020408,
+   "height_margin_mV": 478.609996176745,
+   "width_margin_UI": 0.16938775510204085,
+   "mask_margin_mV": 96.79300291545192,
+   "pass_": true,
+   "swing_mV": 1181.0637606505163,
+   "overshoot_mV": 16.494121830877617,
+   "undershoot_mV": -18.456597657145135,
+   "xtalk_mV": 3.7253347653277236,
+   "mask": "diamond",
+   "delay_ps": [
+    764.1,
+    762.5
+   ],
+   "top_aggressors": [
+    [
+     "MIPI_DSI_TX1_D0N",
+     2.07
+    ],
+    [
+     "CM4_SDA0",
+     0.69
+    ],
+    [
+     "HDMI_TX_CLKN",
+     0.34
+    ],
+    [
+     "HDMI_TX_D0P",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D2",
+   "corner": "typ",
+   "rate": 3400,
+   "height_mV": 756.6638269078654,
+   "width_UI": 0.8979591836734694,
+   "height_margin_mV": 356.66382690786537,
+   "width_margin_UI": 0.09795918367346945,
+   "mask_margin_mV": 55.97667638483969,
+   "pass_": true,
+   "swing_mV": 986.2894512589049,
+   "overshoot_mV": 4.724718913075132,
+   "undershoot_mV": -6.256095003246531,
+   "xtalk_mV": 0.8120832590548891,
+   "mask": "diamond",
+   "delay_ps": [
+    695.5,
+    692.6
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_D0P",
+     0.67
+    ],
+    [
+     "MIPI_DSI_TX1_D0N",
+     0.11
+    ],
+    [
+     "I2C0_SDA",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D2",
+   "corner": "weak_heavy",
+   "rate": 3400,
+   "height_mV": 571.6503365179914,
+   "width_UI": 0.9217687074829932,
+   "height_margin_mV": 171.65033651799132,
+   "width_margin_UI": 0.12176870748299329,
+   "mask_margin_mV": 69.58211856171046,
+   "pass_": true,
+   "swing_mV": 792.2995005814339,
+   "overshoot_mV": 8.431096998611775,
+   "undershoot_mV": -9.34080212407462,
+   "xtalk_mV": 0.8120832590548891,
+   "mask": "diamond",
+   "delay_ps": [
+    695.5,
+    692.6
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_D0P",
+     0.67
+    ],
+    [
+     "MIPI_DSI_TX1_D0N",
+     0.11
+    ],
+    [
+     "I2C0_SDA",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+   "label": "HDMI_TX_D2",
+   "corner": "strong_light",
+   "rate": 3400,
+   "height_mV": 929.5821694742236,
+   "width_UI": 0.8809523809523809,
+   "height_margin_mV": 529.5821694742236,
+   "width_margin_UI": 0.080952380952381,
+   "mask_margin_mV": 46.25850340136058,
+   "pass_": true,
+   "swing_mV": 1181.9661823931438,
+   "overshoot_mV": 6.205938598427441,
+   "undershoot_mV": -8.265852682308505,
+   "xtalk_mV": 0.8120832590548891,
+   "mask": "diamond",
+   "delay_ps": [
+    695.5,
+    692.6
+   ],
+   "top_aggressors": [
+    [
+     "HDMI_TX_D0P",
+     0.67
+    ],
+    [
+     "MIPI_DSI_TX1_D0N",
+     0.11
+    ],
+    [
+     "I2C0_SDA",
+     0.04
+    ]
+   ]
+  }
+ ]
+}

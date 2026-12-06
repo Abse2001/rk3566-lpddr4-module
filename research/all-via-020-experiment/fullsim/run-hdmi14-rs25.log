@@ -1,0 +1,3 @@
+cache warm 1s, 9 simulations
+PASS  HDMI 1.4 3.4 Gb/s (TP1), TX source termination on n=  9 worst HDMI_TX_D2 typ margin 31 mV
+total 2s
