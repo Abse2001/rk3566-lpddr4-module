@@ -1,0 +1,1920 @@
+{
+  "classification": "all-net generic PRBS screening, not JEDEC compliance",
+  "net_count": 67,
+  "pair_count": 6,
+  "cases": 146,
+  "results": [
+    {
+      "nets": [
+        "CA1_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400400003847,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA0_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400282951976,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA2_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.82922201739996,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA2_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.94382929536,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA1_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8916113896,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA3_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.6876644,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA3_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.7830327085,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA4_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.93786374189995,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA5_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400403002815,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA5_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.601611808,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA4_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.787664883,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CKE0_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.95716754522,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9640040002082,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.964004000191,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CKE0_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.94370716385,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8151900542,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CS0_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.80799386920006,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CS0_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9378862387,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI0_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.94524156572,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI0_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.7717489278,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI1_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.57365032,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA0_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8666758924,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI1_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.7705564555,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ0_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9004528343,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ10_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400420166583,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ0_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.74443490900006,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8865271025,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ11_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8581751985,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ10_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8060170922,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ12_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9257224301,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ12_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.92086047370003,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ13_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.85660529620003,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ14_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8480550963,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ14_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9305089867,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ15_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8934716486,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ13_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.95840947709104,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ15_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9048400047,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ1_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9483996864,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ1_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.94623334414,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ3_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400399999476,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ11_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.84163700740004,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ2_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.94974227178,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ4_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.93611725810007,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ3_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.80522253000004,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ5_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.919843093,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ4_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.93112609419995,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ2_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9204848672,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ6_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.87437035979997,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ7_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.93954347115,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ6_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8524657848,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ8_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.571998534,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ8_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8649529097,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ9_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.76664541130003,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ9_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8930991704,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9640039976356,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8841251423,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96400399753213,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.7852995279,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.96363668057194,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ7_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.76373335330004,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.963507109199,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.660351853,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "ODT_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9640028638838,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "RESET"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.74801447,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8527514448,
+      "eye_width_ps": 359.8484848484849,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA0_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.96400402081883,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "ODT_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.9096331933,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA1_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.93803302440006,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA2_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.39466650400004,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA1_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.947724147526,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA2_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.899681261,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ5_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 359.8136641136,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA3_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8143767836,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA3_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.66854761969995,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA4_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.40840023699997,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA4_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.77536183719997,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA5_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.7733034199,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CKE0_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8918653011,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA5_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.305869594,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8746894824,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CKE0_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.9255210197,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8747078589,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8187374985,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CS0_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.93171655295,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CS0_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8729120111,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI0_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.46590856,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI0_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.9331899665,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI1_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 358.951895729,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DMI1_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8777168488,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ0_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.74014490440004,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ10_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.962796458075,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ0_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.450387626,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CA0_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.75784740100005,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.636133844,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ12_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.71452223800003,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ11_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.502116371,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ12_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.81483200970007,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ13_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8027413947,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ10_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.180579733,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ14_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.474491895,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ15_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.32985456000006,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ14_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.810598844,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ13_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.76987779949997,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ15_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.585299455,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ11_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 351.69087443,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ1_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8036883398,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ1_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.7685882952,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ3_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.9639439447645,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ2_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.9258168914,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ3_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.91872594430004,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ4_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.672546494,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ5_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.95304458239,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ4_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8084587864,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ6_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.73298943599997,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ6_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.507469551,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ7_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.9290625471,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ2_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.83512997900004,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ8_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.04086443899996,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ8_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.569173672,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ9_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 356.68520307,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ9_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.625388874,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.8097824804,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.90084978019996,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.89909382650006,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.7730532767,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.89468672649997,
+      "eye_width_ps": 217.94871794871796,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.454927782,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.89499080660005,
+      "eye_width_ps": 217.94871794871796,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ5_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.549647261,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "ODT_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.96400400000385,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.68639117600003,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_a",
+        "CK_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.9280080001993,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 0.06978218030315475,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQ7_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.323900599,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "RESET"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 358.96273220300003,
+      "eye_width_ps": 205.1282051282051,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_b",
+        "DQS0_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.9280079946238,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 0.17392471065304563,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "ODT_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 359.7813957102,
+      "eye_width_ps": 217.94871794871796,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": null,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_b",
+        "DQS1_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.9272492508841,
+      "eye_width_ps": 378.7878787878788,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 0.3632732917901012,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_a",
+        "CK_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 719.7484011965,
+      "eye_width_ps": 230.76923076923075,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 0.07084606949239969,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_a",
+        "DQS0_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.77220631313,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 3.321314185146148,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_a",
+        "DQS1_c_a"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.6387944994001,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 0.9714774713930455,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_b",
+        "DQS0_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 719.817365083,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 0.1754995371486075,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS0_t_a",
+        "DQS0_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 719.67303560704,
+      "eye_width_ps": 217.94871794871796,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 3.4628769773551538,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_b",
+        "DQS1_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 719.7859505868,
+      "eye_width_ps": 224.35897435897434,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 0.3572253360339528,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "DQS1_t_a",
+        "DQS1_c_a"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 718.9832223179999,
+      "eye_width_ps": 211.53846153846155,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 0.5883479517305022,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_b",
+        "CK_c_b"
+      ],
+      "rate_MTs": 3120,
+      "eye_height_mV": 719.6520111642,
+      "eye_width_ps": 217.94871794871796,
+      "UI_ps": 320.5128205128205,
+      "crossing_skew_ps": 0.7365282177506015,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    },
+    {
+      "nets": [
+        "CK_t_b",
+        "CK_c_b"
+      ],
+      "rate_MTs": 2112,
+      "eye_height_mV": 719.8285701378999,
+      "eye_width_ps": 369.31818181818187,
+      "UI_ps": 473.4848484848485,
+      "crossing_skew_ps": 0.6869988721071786,
+      "finite_waveform": true,
+      "complete_transient": true,
+      "model_eye_open": true
+    }
+  ],
+  "errors": [],
+  "missing": "Vendor controller/memory IBIS, package/PDN/crosstalk and guaranteed PVT corners"
+}

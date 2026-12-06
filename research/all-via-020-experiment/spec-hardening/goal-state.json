@@ -1,0 +1,41 @@
+{
+  "goal_complete": false,
+  "scope": "LOCAL ONLY. Preserve si-fix-d archive and saved/public v0.1.33. Do not push/order.",
+  "best_manufacturer_category_passing_candidate": "spec-hardening/ddr-checked",
+  "latest_strict_attempt": "spec-hardening/emmc-escape-checked",
+  "strict_baseline_affected_vias": 202,
+  "latest_strict_affected_vias": 46,
+  "latest_strict_comparisons": 82,
+  "latest_strict_basic_copper_faults": 4,
+  "latest_strict_pair_failures": [
+    "MIPI_CSI_RX_D2P",
+    "MIPI_CSI_RX_D3P",
+    "MIPI_DSI_TX1_D3P"
+  ],
+  "completed_new_work": [
+    "HDMI D1 and DSI D2 static matching improved to near zero",
+    "Equal 3 ps DDR-A clock addition",
+    "Eight material/channel cases pass, Er4.6 CA4a71.828ps vs74.492ps",
+    "146 generic DDR and48 HDMI cases positive; native17pair andDPHY rerun",
+    "Selected Samsung LPDDR4X voltage compatibility confirmed from actual rendered MPN",
+    "Previously omitted VDDQ DC rail tested for five explicit load scenarios",
+    "Strict blanket clearance diagnostics and two discrete eMMC escape moves"
+  ],
+  "next_actions": [
+    "Inspect remaining strict via-to-pad pockets; try legal source-pad-centre/discrete local placements",
+    "Use local A* only for affected trace sections when continuous shoves cannot escape",
+    "Retune three pair failures only after strict geometry stabilizes",
+    "Rerun DDR timing/material/eyes for changed geometry; never reuse old inputs silently",
+    "Generate and verify a new fabrication package only for an accepted final candidate"
+  ],
+  "external_signoff_inputs_unverified": [
+    "RK3566 and actual Samsung I/O/package/PVT models",
+    "XYECONN actual mating connector and ESD/cable/receiver models",
+    "Guaranteed actual fabrication stackup/material tolerances",
+    "Coupled extraction, dynamic PDN/startup and qualified thermal/ambient envelope",
+    "Prototype firmware boot/DDR training/link/display tests"
+  ],
+  "external_stalled_goal_turn_count": 0,
+  "last_turn_progress_was_meaningful": true,
+  "all_command_sessions_for_current_attempts_finished": true
+}

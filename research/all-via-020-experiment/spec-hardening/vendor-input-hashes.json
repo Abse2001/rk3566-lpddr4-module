@@ -1,0 +1,34 @@
+[
+  {
+    "file": "samsung-u2.txt",
+    "sha256": "d11aee1119c99dcd657ae50bd7eb91c90981dc9742e7f3100c8246c25935e510"
+  },
+  {
+    "file": "C53200820.json",
+    "sha256": "91274cd64e0454bbcc3711e2543b2e4274333be38ae13d294c481d47dda63afe"
+  },
+  {
+    "file": "tlv758p.txt",
+    "sha256": "88136836aaf1e1c07bd0e8f3607a4bfed0d82b6716ca27ecd069f07f7c9d29ab"
+  },
+  {
+    "file": "tlv758p.pdf",
+    "sha256": "fd20da7ab07b8549229aee77d6d05d9d40a90c9a05b498dad4b24c23ba3ee765"
+  },
+  {
+    "file": "hynix-u2.txt",
+    "sha256": "cf959cd3591347e0b55c195b9db3d06645e47da503bc7109f5b0975aa3760805"
+  },
+  {
+    "file": "C2920249.json",
+    "sha256": "4287e694d958d56c36311f830181fd33b4b6592e061b9c593794e3e2e94483b3"
+  },
+  {
+    "file": "C2920249.pdf",
+    "sha256": "a8bcd7caa00b3b85c49eaaee05dce020427d88d910f490976b969da6f96fb05a"
+  },
+  {
+    "file": "hynix-u2.pdf",
+    "sha256": "32d382918c9c3dceb3c53d119b791fd5f8321519144caa85db771b039c3b3e03"
+  }
+]

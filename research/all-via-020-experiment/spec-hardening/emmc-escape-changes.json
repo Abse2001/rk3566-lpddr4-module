@@ -1,0 +1,26 @@
+[
+  {
+    "net": "EMMC_RSTN",
+    "old": [
+      22.6,
+      -4.1
+    ],
+    "new": [
+      22.0,
+      -4.1
+    ],
+    "reason": "leave four-NC-pad pocket, fixed lands stay unchanged"
+  },
+  {
+    "net": "EMMC_D6",
+    "old": [
+      22.6,
+      -4.6
+    ],
+    "new": [
+      21.9,
+      -5.3
+    ],
+    "reason": "leave four-NC-pad pocket, fixed lands stay unchanged"
+  }
+]

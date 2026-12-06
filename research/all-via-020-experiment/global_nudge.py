@@ -120,9 +120,15 @@ for it in range(rounds):
    for pj in ptree.query(vpoints[vi].buffer(v['d']/2+.2)):
     pi=pids[pj];p=pads[pi]
     if p['net']==v['net']:continue
-    req=max(v['d']/2+gap,(v['hole']/2+hole) if l.startswith('inner') else 0);dist=vpoints[vi].distance(padg[pi])
+    req=max(v['d']/2+gap,(v['hole']/2+hole) if (l.startswith('inner') or os.environ.get('STRICT_OUTER_PADS')) else 0);dist=vpoints[vi].distance(padg[pi])
     if dist<req+2*step:
-     _,pb=nearest_points(vpoints[vi],padg[pi]);sep([(via_nodes[vi],1)],np.array(pb.coords[0]),req)
+     _,pb=nearest_points(vpoints[vi],padg[pi])
+     if os.environ.get('STRICT_OUTER_PADS') and os.environ.get('SOFT_OUTER_DIAGNOSTIC') and not l.startswith('inner'):
+      # Keep the existing copper-spacing rule hard; diagnose/shove towards the
+      # additional blanket outer hole margin without making step size a proof of infeasibility.
+      sep([(via_nodes[vi],1)],np.array(pb.coords[0]),v['d']/2+gap)
+      sep([(via_nodes[vi],1)],np.array(pb.coords[0]),req,float(os.environ.get('OUTER_WEIGHT','1e5')))
+     else:sep([(via_nodes[vi],1)],np.array(pb.coords[0]),req)
  # Retain every original via-in-pad contact using a conservative inner overlap region.
  for vi,pi in padcontact:
   v=vias[vi];p=pads[pi];k=via_nodes[vi];r=v['d']/2-.006

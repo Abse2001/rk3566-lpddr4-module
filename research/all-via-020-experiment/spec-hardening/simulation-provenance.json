@@ -1,0 +1,7 @@
+{
+  "final_geometry": "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/ddr-checked/copper.json",
+  "sha256": "2c3ce6910409f5bfe0b48ff8ed2af4fa2a6ff82c0d6299e48f19ad44995e01d8",
+  "ddr_cases_rerun_for_final_geometry": true,
+  "hdmi_dphy_inputs_unchanged_by_ddr_clock_step": true,
+  "unchanged_electrical_masks": true
+}

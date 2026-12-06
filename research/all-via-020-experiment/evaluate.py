@@ -38,7 +38,7 @@ for l,its in g['by_layer'].items():
   hole=Point(v['x'],v['y']).buffer(v['hole']/2,24)
   for j in tree.query(hole.buffer(.2)):
    it=its[j]
-   if it[1]==v['net'] or not(l.startswith('inner') or it[3]=='trace'):continue
+   if it[1]==v['net'] or not(l.startswith('inner') or it[3]=='trace' or os.environ.get('STRICT_OUTER_PADS')):continue
    d=hole.distance(it[2])
    if d<.2-1e-4:rows.append(dict(via_index=vi,x=v['x'],y=v['y'],via_net=v['net'],layer=l,other_kind=it[3],other_net=it[1],gap_mm=d))
 base=json.loads((E/'copper-start.json').read_text());summary={'affected_vias':len({x['via_index'] for x in rows}),'applicable_comparisons':len(rows),'copper_spacing_faults':len(g['viol']),'edge_faults':len(g['edge_v']),'hole_spacing_faults':g['hole_v'],'pad_spacing_faults':g['pad_v'],'reference_trace_conflicts':len(g['ref_v']),'open_nets':g['open_nets'],'pair_skew_faults':g['pairskew_v'],'traces_changed':sum(any(t.get(k)!=base['traces'][t.get('_orig_trace_index',i)].get(k) for k in ['net','layer','w','pts']) for i,t in enumerate(cu['traces']) if t.get('_orig_trace_index',i)<len(base['traces'])),'vias_changed':sum(any(v.get(k)!=base['vias'][v.get('_orig_via_index',i)].get(k) for k in ['net','x','y','d','hole']) for i,v in enumerate(cu['vias']) if v.get('_orig_via_index',i)<len(base['vias'])),'note':'Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry.'}
