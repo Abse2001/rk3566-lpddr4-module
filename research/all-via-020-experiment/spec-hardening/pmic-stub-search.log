@@ -1,0 +1,13 @@
+{'via_index': 880, 'net': 'VDDA0V9_PMU', 'status': 'no safe direct jump', 'pad_clear_candidates': 9, 'own_contacts': 1}
+{'via_index': 892, 'net': 'VCCIO_SD', 'status': 'no safe direct jump', 'pad_clear_candidates': 732, 'own_contacts': 1}
+{'via_index': 992, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 2, 'own_contacts': 1}
+{'via_index': 1021, 'net': 'VCCA1V8_IMAGE', 'status': 'no safe direct jump', 'pad_clear_candidates': 109, 'own_contacts': 1}
+{'via_index': 985, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 3, 'own_contacts': 1}
+{'via_index': 1202, 'net': 'PMIC_INT_L', 'status': 'no safe direct jump', 'pad_clear_candidates': 450, 'own_contacts': 1}
+{'via_index': 559, 'net': 'VCC_DDR', 'status': 'no safe direct jump', 'pad_clear_candidates': 248, 'own_contacts': 1}
+{'via_index': 910, 'net': 'RK809_SPK_HP', 'status': 'no safe direct jump', 'pad_clear_candidates': 564, 'own_contacts': 1}
+{'via_index': 1235, 'net': 'VCC_1V8', 'status': 'no safe direct jump', 'pad_clear_candidates': 221, 'own_contacts': 1}
+{'via_index': 994, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 41, 'own_contacts': 1}
+{'via_index': 1028, 'net': 'VCC3V3_PMU', 'status': 'no safe direct jump', 'pad_clear_candidates': 20, 'own_contacts': 1}
+{'via_index': 1327, 'net': 'VCC_3V3', 'status': 'no safe direct jump', 'pad_clear_candidates': 379, 'own_contacts': 1}
+{'via_index': 982, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 208, 'own_contacts': 1}

@@ -1,0 +1,6 @@
+{'case': 'updated', 'pair': 'HDMI_TX_CLK', 'rate_Mbps': 6000, 'corner': {'name': 'high_loading', 'C': [0.32, 0.32], 'Lg': 2, 'receiver_C': 1, 'via_cap': 0.45, 'pad_C': 0.08, 'connector_L': 1, 'connector_C': 0.4, 'delay_scale': 1.05, 'loss_scale': 1.5, 'tan_delta': 0.025}, 'finite': True, 'eye_height_mV': -4.389835442226264, 'positive_eye_width_ps': 0.0, 'alignment_lag_ps': 940.1041666666666, 'best_phase_samples': 15, 'common_mode_min_V': 2.9991830742693466, 'common_mode_max_V': 3.125705385986002, 'crossing_skew_ps': 17.438678744436423}
+Traceback (most recent call last):
+  File "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/check_hdmi_clock_restore.py", line 11, in <module>
+    r=task(('updated','HDMI_TX_CLK',6000,co),models);(C/'clock-stress-rerun.json').write_text(json.dumps(r,indent=2)+'\n');print(r);assert r['finite'] and r['eye_height_mV']>0 and r['positive_eye_width_ps']>0
+                                                                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/reroute_via_transition.py", line 29, in <module>
+    rt=json.load(open(rp))['nets'][net];assert len(rt['vias'])==1 and rt['segs'],'no complete one-via local route';cc=json.load(open(cp));nv=rt['vias'][0];found=[q for q in cc['vias'] if q['net']==net and math.dist((q['x'],q['y']),(nv['x'],nv['y']))<1e-6];assert len(found)==1;found[0]['_orig_via_index']=vi;cp.write_text(json.dumps(cc)+'\n');(P/'change.json').write_text(json.dumps(dict(net=net,old_via=v,new_via=found[0],terminals=terms,removed_sections=removed,trim_points=trim),indent=2)+'\n');print('ROUTED',case,net,nv,flush=True)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no complete one-via local route

@@ -1,0 +1,3 @@
+nodes 19552 frozen 1047 segments 18524 via-pad contacts 998
+iteration 0 close vias 20 constraints 191090 soft 38356 assembly seconds 11.1
+LP failed The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)

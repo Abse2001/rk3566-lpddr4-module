@@ -1,0 +1,22 @@
+{
+  "classification": "Generic screening only; strict clearance still FAIL, full hardware signoff incomplete",
+  "DDR_cases": 146,
+  "DDR_errors": [],
+  "DDR_all_finite_complete_open": true,
+  "HDMI_cases": 48,
+  "HDMI_errors": [],
+  "HDMI_min_eye_height_mV": -4.189216771552928,
+  "HDMI_min_positive_eye_width_ps": 0.0,
+  "operating_clock_cases": 9,
+  "operating_clock_min_height_mV": 881.5769356865242,
+  "material_cases": 8,
+  "material_all_pass": true,
+  "native_rules": {
+    "R1_reference": "WARN",
+    "R2_coupling": "WARN",
+    "R3_group_timing": "WARN",
+    "R4_power_dc": "WARN",
+    "R5_crosstalk": "WARN",
+    "R6_branches": "PASS"
+  }
+}

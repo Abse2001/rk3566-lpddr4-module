@@ -1,0 +1,140 @@
+{
+  "classification": "INFEASIBILITY DIAGNOSTIC ONLY. Hard constraints relaxed for identification, never acceptance or output geometry.",
+  "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "hard_constraint_slacks": [
+    {
+      "slack_mm": 0.01593151233219281,
+      "line": 130,
+      "required": -2.474001559171768e-11,
+      "terms": [
+        {
+          "node": 1648,
+          "axis": 0,
+          "coefficient": -0.015389597771958335,
+          "xy": [
+            21.45905438844441,
+            -9.41
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1648,
+          "axis": 1,
+          "coefficient": -9.850209512635555e-05,
+          "xy": [
+            21.45905438844441,
+            -9.41
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1649,
+          "axis": 0,
+          "coefficient": -0.9845899192519317,
+          "xy": [
+            21.409706045188294,
+            -1.7
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1649,
+          "axis": 1,
+          "coefficient": -0.006301930129929785,
+          "xy": [
+            21.409706045188294,
+            -1.7
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1722,
+          "axis": 0,
+          "coefficient": 0.9999795170238901,
+          "xy": [
+            21.20051981232343,
+            -1.82
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1722,
+          "axis": 1,
+          "coefficient": 0.0064004322250561406,
+          "xy": [
+            21.20051981232343,
+            -1.82
+          ],
+          "frozen": false
+        }
+      ]
+    },
+    {
+      "slack_mm": 0.0067098358901881185,
+      "line": 123,
+      "required": -0.007456580345099384,
+      "terms": [
+        {
+          "node": 1289,
+          "axis": 0,
+          "coefficient": -0.9999795170238901,
+          "xy": [
+            21.75455,
+            -5.105000000000004
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1289,
+          "axis": 1,
+          "coefficient": -0.00640043222505584,
+          "xy": [
+            21.75455,
+            -5.105000000000004
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1648,
+          "axis": 0,
+          "coefficient": 0.44189336324625694,
+          "xy": [
+            21.45905438844441,
+            -9.41
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1648,
+          "axis": 1,
+          "coefficient": 0.0028283664555221874,
+          "xy": [
+            21.45905438844441,
+            -9.41
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1649,
+          "axis": 0,
+          "coefficient": 0.5580861537776332,
+          "xy": [
+            21.409706045188294,
+            -1.7
+          ],
+          "frozen": false
+        },
+        {
+          "node": 1649,
+          "axis": 1,
+          "coefficient": 0.003572065769533652,
+          "xy": [
+            21.409706045188294,
+            -1.7
+          ],
+          "frozen": false
+        }
+      ]
+    }
+  ]
+}

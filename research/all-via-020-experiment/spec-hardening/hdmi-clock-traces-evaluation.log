@@ -1,0 +1,20 @@
+{
+  "affected_vias": 26,
+  "applicable_comparisons": 55,
+  "copper_spacing_faults": 0,
+  "edge_faults": 0,
+  "hole_spacing_faults": 0,
+  "pad_spacing_faults": 0,
+  "reference_trace_conflicts": 0,
+  "open_nets": [],
+  "pair_skew_faults": [
+    [
+      "HDMI_TX_CLKP",
+      6.99,
+      0.76
+    ]
+  ],
+  "traces_changed": 1210,
+  "vias_changed": 933,
+  "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+}

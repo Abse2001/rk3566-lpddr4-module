@@ -1,0 +1,98 @@
+[
+  {
+    "interface": "clock",
+    "exact_copper_objects_identical": true,
+    "changes": [
+      [
+        "traces",
+        0,
+        0
+      ],
+      [
+        "vias",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "interface": "HDMI data",
+    "exact_copper_objects_identical": true,
+    "changes": [
+      [
+        "traces",
+        0,
+        0
+      ],
+      [
+        "vias",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "interface": "DDR",
+    "exact_copper_objects_identical": false,
+    "changes": [
+      [
+        "traces",
+        17,
+        17
+      ],
+      [
+        "vias",
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "interface": "DPHY",
+    "exact_copper_objects_identical": false,
+    "changes": [
+      [
+        "traces",
+        9,
+        9
+      ],
+      [
+        "vias",
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "interface": "PCIe",
+    "exact_copper_objects_identical": false,
+    "changes": [
+      [
+        "traces",
+        4,
+        4
+      ],
+      [
+        "vias",
+        1,
+        1
+      ]
+    ]
+  },
+  {
+    "interface": "USB",
+    "exact_copper_objects_identical": true,
+    "changes": [
+      [
+        "traces",
+        0,
+        0
+      ],
+      [
+        "vias",
+        0,
+        0
+      ]
+    ]
+  }
+]

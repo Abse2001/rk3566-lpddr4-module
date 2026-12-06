@@ -1,0 +1,29 @@
+{
+  "case": "updated",
+  "pair": "HDMI_TX_CLK",
+  "rate_Mbps": 6000,
+  "corner": {
+    "name": "high_loading",
+    "C": [
+      0.32,
+      0.32
+    ],
+    "Lg": 2,
+    "receiver_C": 1,
+    "via_cap": 0.45,
+    "pad_C": 0.08,
+    "connector_L": 1,
+    "connector_C": 0.4,
+    "delay_scale": 1.05,
+    "loss_scale": 1.5,
+    "tan_delta": 0.025
+  },
+  "finite": true,
+  "eye_height_mV": 7.0691102662348015,
+  "positive_eye_width_ps": 28.645833333333332,
+  "alignment_lag_ps": 940.1041666666666,
+  "best_phase_samples": 39,
+  "common_mode_min_V": 2.9942942598523805,
+  "common_mode_max_V": 3.1271783508148125,
+  "crossing_skew_ps": 19.11314119683111
+}

@@ -18,6 +18,9 @@ for pi,pl in enumerate(cu.get('_extra_pours',[])):
  xs=[v['x'] for v in pl['outer']];ys=[v['y'] for v in pl['outer']];pads.append(dict(net=pl['net'],layer=pl['layer'],shape='circle',x=(min(xs)+max(xs))/2,y=(min(ys)+max(ys))/2,w=max(xs)-min(xs),h=max(ys)-min(ys),ref='EXTRA_COPPER_'+str(pi),names=[]))
 coords=[];keys={};frozen=set();via_nodes=[];node_half=defaultdict(float)
 MOVABLE={n for n in os.environ.get('MOVABLE_NETS','').split(',') if n}
+# Optional targeted hard outer-hole constraints; all other outer candidates
+# stay optimization slack and still face unchanged independent acceptance.
+HARD_OUTER={int(n) for n in os.environ.get('HARD_OUTER_ORIG_VIAS','').split(',') if n}
 def node(key,x,y):
  if key not in keys:keys[key]=len(coords);coords.append([x,y])
  return keys[key]
@@ -42,14 +45,16 @@ if os.environ.get('LOCAL_BOX'):
  frozen.update(k for k,(x,y) in enumerate(coords) if not(x0<=x<=x1 and y0<=y<=y1))
 for p in pads:padg.append(Point(p['x'],p['y']).buffer(p['w']/2,32) if p['shape']=='circle' else box(p['x']-p['w']/2,p['y']-p['h']/2,p['x']+p['w']/2,p['y']+p['h']/2))
 # Anchor all existing pad contacts at trace vertices. Via-in-pad centres instead retain overlap constraints.
-via_node_set=set(via_nodes);padcontact=[]
+via_node_set=set(via_nodes);padcontact=[];pad_contact_tree=STRtree(padg)
 for ti,t in enumerate(cu['traces']):
  for k in trace_nodes[ti]:
   if k in via_node_set:continue
-  for p,g in zip(pads,padg):
+  for pi in sorted(pad_contact_tree.query(Point(xy[k]).buffer(t['w']/2+1e-6))):
+   p,g=pads[pi],padg[pi]
    if p['net']==t['net'] and p['layer']==t['layer'] and g.distance(Point(xy[k]))<=t['w']/2+1e-6:frozen.add(k);break
 for vi,v in enumerate(vias):
- for pi,(p,g) in enumerate(zip(pads,padg)):
+ for pi in sorted(pad_contact_tree.query(Point(xy[via_nodes[vi]]).buffer(v['d']/2+1e-6))):
+  p,g=pads[pi],padg[pi]
   if p['net']==v['net'] and g.distance(Point(xy[via_nodes[vi]]))<=v['d']/2+1e-6:padcontact.append((vi,pi))
 segments=[]
 for ti,t in enumerate(cu['traces']):
@@ -59,13 +64,20 @@ print('nodes',N,'frozen',len(frozen),'segments',len(segments),'via-pad contacts'
 MAXW=max(t['w'] for t in cu['traces']);MAXH=max(v['hole'] for v in vias);MAXD=max(v['d'] for v in vias)
 step=float(os.environ.get('STEP','.04'));rounds=int(os.environ.get('ROUNDS','20'));hole=.2005;gap=.09995
 for it in range(rounds):
- start=time.monotonic();row=[];col=[];val=[];rhs=[];soft=[];hard=[];closevias=set();violations=0
+ start=time.monotonic();row=[];col=[];val=[];rhs=[];soft=[];hard=[];diagnostic_rows={};closevias=set();violations=0
  def constraint(terms,required,penalty=None):
   # terms are coefficients of coordinate deltas; evaluate RHS externally.
   # This local mode optimizes only selected nets. Unchanged background is
   # validated by the independent full-board gate, not adjusted to solver margins.
   if MOVABLE and not any(k not in frozen and abs(c)>1e-12 for k,axis,c in terms):return
+  if os.environ.get('DIAG_FIXED') and penalty is None and required < -1e-8 and all(k in frozen for k,axis,c in terms if abs(c)>1e-12):
+   print('FIXED_INFEASIBLE',required,[(k,axis,c,xy[k].tolist()) for k,axis,c in terms],flush=True)
   idx=len(rhs)
+  if os.environ.get('ELASTIC_DIAGNOSTIC') and penalty is None:
+   import inspect
+   caller=inspect.currentframe().f_back
+   if caller.f_code.co_name=='sep':caller=caller.f_back
+   diagnostic_rows[idx]=dict(line=caller.f_lineno,required=float(required),terms=[dict(node=k,axis=axis,coefficient=float(c),xy=xy[k].tolist(),frozen=k in frozen) for k,axis,c in terms if abs(c)>1e-12])
   for k,axis,c in terms:
    if abs(c)>1e-12:row.append(idx);col.append(2*k+axis);val.append(c)
   rhs.append(required)
@@ -96,7 +108,7 @@ for it in range(rounds):
    else:req=hole+max((v['hole']+w['d'])/2,(w['hole']+v['d'])/2)
    d=point.distance(vpoints[vj])
    if d<req+2*step:
-    sep([(k,1)],[(via_nodes[vj],1)],req,1e5)
+    sep([(k,1)],[(via_nodes[vj],1)],req,None if os.environ.get('HARD_FACTORY_HOLES') else 1e5)
     if d<req-1e-4:violations+=1;closevias.update([vi,int(vj)])
  # Per-layer segment neighbours, via neighbours and pads.
  for l,ids in by.items():
@@ -108,7 +120,7 @@ for it in range(rounds):
     if v['net']==s['net']:continue
     req=hole+v['hole']/2+s['w']/2;dist=geom.distance(vpoints[vi])
     if dist<req+2*step:
-     sep([(via_nodes[vi],1)],interp(s,xy[via_nodes[vi]]),req,1e5)
+     sep([(via_nodes[vi],1)],interp(s,xy[via_nodes[vi]]),req,None if os.environ.get('HARD_FACTORY_HOLES') else 1e5)
      if dist<req-1e-4:violations+=1;closevias.add(int(vi))
    for lj in tree.query(geom.buffer(gap+s['w']/2+MAXW/2+2*step)):
     sj=ids[lj];t=segments[sj]
@@ -129,7 +141,7 @@ for it in range(rounds):
     req=max(v['d']/2+gap,(v['hole']/2+hole) if (l.startswith('inner') or os.environ.get('STRICT_OUTER_PADS')) else 0);dist=vpoints[vi].distance(padg[pi])
     if dist<req+2*step:
      _,pb=nearest_points(vpoints[vi],padg[pi])
-     if os.environ.get('STRICT_OUTER_PADS') and os.environ.get('SOFT_OUTER_DIAGNOSTIC') and not l.startswith('inner'):
+     if os.environ.get('STRICT_OUTER_PADS') and os.environ.get('SOFT_OUTER_DIAGNOSTIC') and not l.startswith('inner') and v.get('_orig_via_index') not in HARD_OUTER:
       # Keep the existing copper-spacing rule hard; diagnose/shove towards the
       # additional blanket outer hole margin without making step size a proof of infeasibility.
       sep([(via_nodes[vi],1)],np.array(pb.coords[0]),v['d']/2+gap)
@@ -161,7 +173,21 @@ for it in range(rounds):
  print('iteration',it,'close vias',len(closevias),'constraints',len(rhs),'soft',numsoft,'assembly seconds',round(time.monotonic()-start,1),flush=True)
  result=linprog(c,A_ub=A,b_ub=np.array(rhs),bounds=bounds,method='highs',options={'time_limit':90})
  if not result.success:
-  print('LP failed',result.message,flush=True);break
+  print('LP failed',result.message,flush=True)
+  if os.environ.get('ELASTIC_DIAGNOSTIC') and diagnostic_rows:
+   # Diagnostic relaxation only; never write its geometry or count it as passing.
+   from scipy.sparse import hstack
+   ids=list(diagnostic_rows);extra=coo_matrix((-np.ones(len(ids)),(ids,range(len(ids)))),shape=(len(rhs),len(ids))).tocsr()
+   probe=linprog(np.r_[c,np.full(len(ids),1e7)],A_ub=hstack([A,extra]).tocsr(),b_ub=np.array(rhs),bounds=bounds+[(0,None)]*len(ids),method='highs',options={'time_limit':90})
+   findings=[]
+   if probe.success:
+    for j,r in enumerate(ids):
+     if probe.x[len(c)+j]>1e-7:findings.append(dict(slack_mm=float(probe.x[len(c)+j]),**diagnostic_rows[r]))
+   findings.sort(key=lambda r:-r['slack_mm'])
+   report=dict(classification='INFEASIBILITY DIAGNOSTIC ONLY. Hard constraints relaxed for identification, never acceptance or output geometry.',solver_message=probe.message,hard_constraint_slacks=findings)
+   Path(os.environ.get('ELASTIC_REPORT',str(dest)+'.infeasible.json')).write_text(json.dumps(report,indent=2)+'\n')
+   print('Diagnostic hard slacks',len(findings),[dict(slack_mm=r['slack_mm'],line=r['line']) for r in findings[:10]],flush=True)
+  break
  delta=result.x[:M].reshape(-1,2);xy+=delta
  for ti,t in enumerate(cu['traces']):
   t['pts']=[dict(x=float(xy[k,0]),y=float(xy[k,1])) for k in trace_nodes[ti]]

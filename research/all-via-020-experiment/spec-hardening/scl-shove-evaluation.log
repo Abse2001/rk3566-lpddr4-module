@@ -1,0 +1,25 @@
+{
+  "affected_vias": 38,
+  "applicable_comparisons": 67,
+  "copper_spacing_faults": 4,
+  "edge_faults": 0,
+  "hole_spacing_faults": 0,
+  "pad_spacing_faults": 0,
+  "reference_trace_conflicts": 0,
+  "open_nets": [],
+  "pair_skew_faults": [
+    [
+      "MIPI_CSI_RX_D2P",
+      1.04,
+      0.76
+    ],
+    [
+      "MIPI_CSI_RX_D3P",
+      2.12,
+      0.76
+    ]
+  ],
+  "traces_changed": 1209,
+  "vias_changed": 933,
+  "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+}

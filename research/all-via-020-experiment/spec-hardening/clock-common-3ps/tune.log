@@ -1,0 +1,2 @@
+group HDMI_TX_CLKP + HDMI_TX_CLKN: wanted 3.0 ps, added 3.0 ps to each
+('HDMI_TX_CLKP', 0.0, 'tuned')

@@ -1,0 +1,49 @@
+{
+  "classification": "Reuse of unchanged uncoupled model inputs; not a new HDMI simulation run and not whole-board field signoff",
+  "checks": [
+    {
+      "interface": "HDMI",
+      "exact_copper_identity": true,
+      "geometry": [
+        {
+          "kind": "traces",
+          "objects": 24,
+          "sha256": "a25518eeda3e550497f397f3e312a0ae146a4c4fd846c959473b0e73c1e16797"
+        },
+        {
+          "kind": "vias",
+          "objects": 21,
+          "sha256": "9cfc9011ddaf20f6116c3732a7d0c7f06e9bc9bfd0b5d6b650d59062a9362ef0"
+        }
+      ]
+    },
+    {
+      "interface": "USB differential",
+      "exact_copper_identity": true,
+      "geometry": [
+        {
+          "kind": "traces",
+          "objects": 2,
+          "sha256": "942f850f65b36172b105560f67b761fb6bd2e99b20a92fd4dfe068c77a921871"
+        },
+        {
+          "kind": "vias",
+          "objects": 2,
+          "sha256": "8136ec4f2b979762c66deeb9742f79d7197f33631709e884276e27ff1878bce5"
+        }
+      ]
+    }
+  ],
+  "evidence_files": {
+    "research/all-via-020-experiment/spec-hardening/clock-common-3ps-checked/simulations/hdmi-frequency-results.json": "7bf1405b0b8529c581d7e37b72ed3d9f4ebff0734eb33f1e7fc5f7b845cba3c3",
+    "research/all-via-020-experiment/spec-hardening/clock-common-3ps-checked/simulations/operating-clock-results.json": "bdcc69044ab0be9357f57fc476c3ad80589ea951b6f0187b743d113da7c7684b"
+  },
+  "model_source_sha256": {
+    "research/hdmi-eco/hdmi_frequency_sweep.py": "efde8785e00d044def678fac5565be0cb0ac965c0b526d4d45a1d4e65706923f",
+    "research/hdmi-eco/hdmi_network.py": "3105d6a8775e672473a14cd6b9efe51616fd52d44485e4162cdfc4813de0c05f",
+    "research/hdmi-eco/network_frequency.py": "648ab4e89f13639aaf859aec449ac2681ebf9a889bb857b81599f1bacb93f7dd",
+    "research/hdmi-eco/topology_channel.py": "8bf49a2aaed02bd1dab0180fb21a218ec235e8bbe9c1f9e9de7fc462da2aab1c",
+    "research/hdmi-eco/operating_clock_sim.py": "9968200789f4a593d2d8efc600ba5aa250491260e546202d5f5f4925912e2959"
+  },
+  "limits": "These generic models do not use surrounding foreign-net coupling, real planes, devices or PDN. Plane/foreign-net changes require actual coupled signoff beyond this identity."
+}

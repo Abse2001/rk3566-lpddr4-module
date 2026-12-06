@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/bridge_scl_transition.py", line 9, in <module>
+    rt=json.load(open(rp))['nets'][net];assert rt['segs'] and len(rt['vias'])==int(target),'no complete local bridge';(P/'change.json').write_text(json.dumps(dict(net=net,removed_via=v,removed_tail=original_a,removed_inner4=b,source=start,destination_existing_via=dest,added_vias=rt['vias']),indent=2)+'\n');print('ROUTED',case,'removed one drill; added',len(rt['vias']))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no complete local bridge

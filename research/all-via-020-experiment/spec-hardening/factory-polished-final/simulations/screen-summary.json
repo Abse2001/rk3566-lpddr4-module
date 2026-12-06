@@ -1,0 +1,45 @@
+{
+  "classification": "LOCAL screening checkpoint. Full strict0.20mm clearance FAIL; no full hardware/device compliance or order approval.",
+  "candidate": "research/all-via-020-experiment/spec-hardening/factory-polished-final",
+  "geometry": {
+    "affected_vias": 20,
+    "applicable_comparisons": 29,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1211,
+    "vias_changed": 933,
+    "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+  },
+  "manufacturer_category_hole_violations": 0,
+  "physical_drills": {
+    "duplicate_logical_vias_at_same_physical_hole": [],
+    "physical_drill_spacing_violations": []
+  },
+  "DDR_cases": 146,
+  "DDR_all_finite_complete_open": true,
+  "DDR_min_eye_height_mV": 351.69087443,
+  "material_cases": 8,
+  "material_all_pass": true,
+  "DPHY_result": "PASS",
+  "native_pairs": 17,
+  "native_worst_crossing_skew_ps": 5.75,
+  "native_rule_levels": {
+    "R1_reference": "WARN",
+    "R2_coupling": "WARN",
+    "R3_group_timing": "WARN",
+    "R4_power_dc": "WARN",
+    "R5_crosstalk": "WARN",
+    "R6_branches": "PASS"
+  },
+  "HDMI_unchanged_input_evidence": "unchanged-hdmi-evidence.json",
+  "HDMI_prior_cases": 48,
+  "HDMI_prior_min_eye_mV": 49.48908546818798,
+  "conditional_VDDQ_DC_scenarios": 5,
+  "original_DDR_identity_comparison": "pair-delay-original-reference.log retains expected mismatch after authorized geometry edits",
+  "candidate_DDR_identity": "141 expected traces present; identity bookkeeping only, not electrical proof"
+}

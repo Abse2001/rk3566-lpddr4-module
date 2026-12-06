@@ -1,0 +1,16 @@
+legal drill candidates 10 [(1.7819371481621882, 9.98394994198736, -38.22050620000025), (1.8095303258029036, 9.913949941987362, -38.12050620000027), (1.8515128949052482, 9.96394994198736, -38.34050620000023), (1.8696791168541007, 9.823949941987363, -38.04050620000029)]
+no route to site 0
+no route to site 1
+no route to site 2
+no route to site 3
+no route to site 4
+no route to site 5
+no route to site 6
+no route to site 7
+no route to site 8
+no route to site 9
+Traceback (most recent call last):
+  File "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/route_pmic_plane_escape.py", line 48, in <module>
+    else:raise RuntimeError('No legal top stub found to any tested all-layer via position')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: No legal top stub found to any tested all-layer via position

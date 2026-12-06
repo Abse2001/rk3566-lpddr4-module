@@ -1,0 +1,206 @@
+{
+  "classification": "Unchanged original edge-length heuristic applied to actual nearest reference, not a compliance/EM solution",
+  "nearest_reference": "inner4",
+  "nearest_separation_mm": 0.115,
+  "old_reference": "inner2",
+  "old_separation_mm": 0.748,
+  "total_fast_inner3_mm": 623.5008912401017,
+  "uncovered_primary_reference_mm": 59.14997004379702,
+  "primary_hard_failures": 0,
+  "primary_warnings": 5,
+  "level": "WARN",
+  "results": [
+    {
+      "net": "MIPI_CSI_RX_CLK1P",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 1.7654233342824086,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": true,
+      "midpoint": [
+        21.460568513461546,
+        -24.30958578716346
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_CLK1N",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 1.6099352083112919,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": true,
+      "midpoint": [
+        20.35,
+        -23.15
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_CLK1P",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 1.48804902282255,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": true,
+      "midpoint": [
+        19.197621423914654,
+        -24.147621423914654
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_D3N",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 1.4719968553919736,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": true,
+      "midpoint": [
+        22.31065564764056,
+        -24.75
+      ]
+    },
+    {
+      "net": "HDMI_TX_D1N",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 1.1836435074245701,
+      "limit_mm": 1.09,
+      "hard_limit_exceeded": true,
+      "midpoint": [
+        25.105897418496276,
+        -28.433299139498757
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_D2P",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.8494718472477087,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        14.073133007301127,
+        -24.885122040362315
+      ]
+    },
+    {
+      "net": "MIPI_DSI_TX1_D2N",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.8415432893255045,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        20.29246951672795,
+        -29.14246951672795
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_D3P",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.8248986321343588,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        16.875,
+        -25.948550683932822
+      ]
+    },
+    {
+      "net": "MIPI_DSI_TX1_D0N",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.8060716351815148,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        25.425479613198867,
+        -28.924781135851713
+      ]
+    },
+    {
+      "net": "HDMI_TX_D1P",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.5544471503167301,
+      "limit_mm": 1.09,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        24.8449302548439,
+        -28.115097976897495
+      ]
+    },
+    {
+      "net": "PCIE20_RXP",
+      "reference_layer": "inner2",
+      "reference_separation_mm": 0.748,
+      "gap_length_mm": 0.5305231139884545,
+      "limit_mm": 0.87,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        23.491129356619904,
+        -21.091129356619906
+      ]
+    },
+    {
+      "net": "MIPI_DSI_TX1_D1P",
+      "reference_layer": "inner4",
+      "reference_separation_mm": 0.1150000000000001,
+      "gap_length_mm": 0.9251644464961721,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        22.08,
+        -27.829035975329752
+      ]
+    },
+    {
+      "net": "MIPI_CSI_RX_D2P",
+      "reference_layer": "inner4",
+      "reference_separation_mm": 0.1150000000000001,
+      "gap_length_mm": 0.8494718472477087,
+      "limit_mm": 1.45,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        14.073133007301127,
+        -24.885122040362315
+      ]
+    },
+    {
+      "net": "PCIE20_RXP",
+      "reference_layer": "inner4",
+      "reference_separation_mm": 0.1150000000000001,
+      "gap_length_mm": 0.7044504066093915,
+      "limit_mm": 0.87,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        23.512216172486035,
+        -21.039111323681905
+      ]
+    },
+    {
+      "net": "PCIE20_REFCLKP",
+      "reference_layer": "inner4",
+      "reference_separation_mm": 0.1150000000000001,
+      "gap_length_mm": 0.5032346152935664,
+      "limit_mm": 0.87,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        23.743692365588608,
+        -19.45
+      ]
+    },
+    {
+      "net": "PCIE20_RXN",
+      "reference_layer": "inner4",
+      "reference_separation_mm": 0.1150000000000001,
+      "gap_length_mm": 0.4908405471870504,
+      "limit_mm": 0.87,
+      "hard_limit_exceeded": false,
+      "midpoint": [
+        23.57282167989439,
+        -20.348524919787607
+      ]
+    }
+  ]
+}

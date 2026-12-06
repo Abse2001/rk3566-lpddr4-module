@@ -1,0 +1,41 @@
+{
+  "classification": "Input identity, not a new simulation run or device signoff",
+  "checks": [
+    {
+      "suite": "DDR",
+      "copper_identical": true,
+      "geometry": [
+        {
+          "kind": "traces",
+          "objects": 141,
+          "sha256": "1d16eda2238506e9209e0dda56f5d1aedf5707300fef26ecc5f39c25e0090b49"
+        },
+        {
+          "kind": "vias",
+          "objects": 112,
+          "sha256": "36571600d7efc0bf76e3948dd7b91d7dfe2c5ee953e335e5674b77b9c38da525"
+        }
+      ],
+      "prior_evidence": "../strict-reference-checked/simulations/",
+      "limitation": "Generic DDR and D-PHY models ignore mutual fields, PDN and real plane changes; this identity applies only to those model inputs."
+    },
+    {
+      "suite": "D-PHY",
+      "copper_identical": true,
+      "geometry": [
+        {
+          "kind": "traces",
+          "objects": 62,
+          "sha256": "6fd576206a1fcf3db5e3f1f51b39ddce5d881ac0c5a7149be69132a6d15838d1"
+        },
+        {
+          "kind": "vias",
+          "objects": 53,
+          "sha256": "13a3fcb159d7fbc44496924cf1c43e16627aa61beafb255abc8c7d29b4a20015"
+        }
+      ],
+      "prior_evidence": "../strict-reference-checked/simulations/",
+      "limitation": "Generic DDR and D-PHY models ignore mutual fields, PDN and real plane changes; this identity applies only to those model inputs."
+    }
+  ]
+}

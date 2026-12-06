@@ -1,0 +1,17 @@
+nodes 19693 frozen 1234 segments 18665 via-pad contacts 998
+iteration 0 close vias 16 constraints 104096 soft 490 assembly seconds 3.9
+solved iteration 0 max move 0.005 hole slack sum 0.533332 seconds 5.8
+iteration 1 close vias 5 constraints 104098 soft 490 assembly seconds 3.7
+solved iteration 1 max move 0.005 hole slack sum 0.532984 seconds 5.0
+iteration 2 close vias 4 constraints 104098 soft 490 assembly seconds 3.7
+solved iteration 2 max move 0.005 hole slack sum 0.532641 seconds 5.0
+iteration 3 close vias 4 constraints 104095 soft 490 assembly seconds 4.2
+solved iteration 3 max move 0.005 hole slack sum 0.532916 seconds 5.5
+iteration 4 close vias 3 constraints 104096 soft 490 assembly seconds 4.0
+solved iteration 4 max move 0.005 hole slack sum 0.532622 seconds 5.3
+iteration 5 close vias 4 constraints 104095 soft 490 assembly seconds 3.7
+solved iteration 5 max move 0.005 hole slack sum 0.532919 seconds 4.8
+iteration 6 close vias 4 constraints 104096 soft 490 assembly seconds 3.7
+solved iteration 6 max move 0.005 hole slack sum 0.532607 seconds 4.9
+iteration 7 close vias 3 constraints 104095 soft 490 assembly seconds 3.8
+solved iteration 7 max move 0.005 hole slack sum 0.532917 seconds 5.0

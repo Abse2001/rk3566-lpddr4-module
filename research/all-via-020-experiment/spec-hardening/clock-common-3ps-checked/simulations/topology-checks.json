@@ -1,0 +1,338 @@
+[
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_CLKP",
+    "module": {
+      "wire_mm": 24.16012781401517,
+      "pad_mm": 0.16060360871849835,
+      "barrel_mm": 1.5930000000000002,
+      "propagation_ps": 157.7179699443653,
+      "edges": 14,
+      "network_edges": 20
+    },
+    "carrier": {
+      "wire_mm": 99.58831776170885,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 620.8688278070576,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "188"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_CLKN",
+    "module": {
+      "wire_mm": 18.516990484036796,
+      "pad_mm": 0.04831741286474764,
+      "barrel_mm": 3.543,
+      "propagation_ps": 140.05206964777938,
+      "edges": 21,
+      "network_edges": 31
+    },
+    "carrier": {
+      "wire_mm": 99.56604549496468,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 620.7299746116544,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "190"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D0P",
+    "module": {
+      "wire_mm": 20.0096724583483,
+      "pad_mm": 0.11053020464753464,
+      "barrel_mm": 1.181,
+      "propagation_ps": 125.88920006892107,
+      "edges": 8,
+      "network_edges": 8
+    },
+    "carrier": {
+      "wire_mm": 97.69950891239678,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 609.0933247904289,
+      "edges": 1,
+      "network_edges": 2
+    },
+    "carrier_pin": "182"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D0N",
+    "module": {
+      "wire_mm": 19.91396846513711,
+      "pad_mm": 0.13053020464754017,
+      "barrel_mm": 1.181,
+      "propagation_ps": 125.4501510015104,
+      "edges": 8,
+      "network_edges": 8
+    },
+    "carrier": {
+      "wire_mm": 97.73467464506622,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 609.3125604167773,
+      "edges": 1,
+      "network_edges": 2
+    },
+    "carrier_pin": "184"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D1P",
+    "module": {
+      "wire_mm": 21.380965090317925,
+      "pad_mm": 0.05554750300573383,
+      "barrel_mm": 1.181,
+      "propagation_ps": 157.45258824605764,
+      "edges": 8,
+      "network_edges": 13
+    },
+    "carrier": {
+      "wire_mm": 95.76992203930426,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 597.06359713788,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "176"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D1N",
+    "module": {
+      "wire_mm": 21.306455767513665,
+      "pad_mm": 0.10554750300573099,
+      "barrel_mm": 1.181,
+      "propagation_ps": 157.23512180537404,
+      "edges": 8,
+      "network_edges": 13
+    },
+    "carrier": {
+      "wire_mm": 95.74766887655734,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 596.9248630435586,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "178"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D2P",
+    "module": {
+      "wire_mm": 15.401918664425718,
+      "pad_mm": 0.1106036087184988,
+      "barrel_mm": 1.181,
+      "propagation_ps": 98.9463572497843,
+      "edges": 8,
+      "network_edges": 8
+    },
+    "carrier": {
+      "wire_mm": 93.71336193383708,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 584.242273405398,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "170"
+  },
+  {
+    "case": "baseline",
+    "net": "HDMI_TX_D2N",
+    "module": {
+      "wire_mm": 15.230246422850099,
+      "pad_mm": 0.1106036087185012,
+      "barrel_mm": 1.181,
+      "propagation_ps": 97.94252452365937,
+      "edges": 8,
+      "network_edges": 8
+    },
+    "carrier": {
+      "wire_mm": 93.75061260170963,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 584.4745072558824,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "172"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_CLKP",
+    "module": {
+      "wire_mm": 24.577805647526176,
+      "pad_mm": 0.18901806134421395,
+      "barrel_mm": 1.5930000000000002,
+      "propagation_ps": 160.81389037969637,
+      "edges": 14,
+      "network_edges": 23
+    },
+    "carrier": {
+      "wire_mm": 99.58831776170885,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 620.8688278070576,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "188"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_CLKN",
+    "module": {
+      "wire_mm": 20.382965673686567,
+      "pad_mm": 0.03490978683063106,
+      "barrel_mm": 3.543,
+      "propagation_ps": 151.26956965563718,
+      "edges": 21,
+      "network_edges": 32
+    },
+    "carrier": {
+      "wire_mm": 99.56604549496468,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 620.7299746116544,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "190"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D0P",
+    "module": {
+      "wire_mm": 19.91125459584024,
+      "pad_mm": 0.15235146395193017,
+      "barrel_mm": 1.181,
+      "propagation_ps": 125.56582979171316,
+      "edges": 8,
+      "network_edges": 9
+    },
+    "carrier": {
+      "wire_mm": 97.69950891239678,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 609.0933247904289,
+      "edges": 1,
+      "network_edges": 2
+    },
+    "carrier_pin": "182"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D0N",
+    "module": {
+      "wire_mm": 19.92652148352643,
+      "pad_mm": 0.13074588026306716,
+      "barrel_mm": 1.181,
+      "propagation_ps": 125.52485344660046,
+      "edges": 8,
+      "network_edges": 11
+    },
+    "carrier": {
+      "wire_mm": 97.73467464506622,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 609.3125604167773,
+      "edges": 1,
+      "network_edges": 2
+    },
+    "carrier_pin": "184"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D1P",
+    "module": {
+      "wire_mm": 21.41824501662589,
+      "pad_mm": 0.03142551955798781,
+      "barrel_mm": 1.181,
+      "propagation_ps": 157.56700535558886,
+      "edges": 8,
+      "network_edges": 14
+    },
+    "carrier": {
+      "wire_mm": 95.76992203930426,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 597.06359713788,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "176"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D1N",
+    "module": {
+      "wire_mm": 21.11749946016111,
+      "pad_mm": 0.130118487631235,
+      "barrel_mm": 1.181,
+      "propagation_ps": 156.06735381655994,
+      "edges": 8,
+      "network_edges": 15
+    },
+    "carrier": {
+      "wire_mm": 95.74766887655734,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 596.9248630435586,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "178"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D2P",
+    "module": {
+      "wire_mm": 15.368852806130075,
+      "pad_mm": 0.11266636610797573,
+      "barrel_mm": 1.181,
+      "propagation_ps": 98.76544380880992,
+      "edges": 9,
+      "network_edges": 10
+    },
+    "carrier": {
+      "wire_mm": 93.71336193383708,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 584.242273405398,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "170"
+  },
+  {
+    "case": "updated",
+    "net": "HDMI_TX_D2N",
+    "module": {
+      "wire_mm": 14.50136840609835,
+      "pad_mm": 0.45195433416825315,
+      "barrel_mm": 1.181,
+      "propagation_ps": 95.77420019128081,
+      "edges": 11,
+      "network_edges": 18
+    },
+    "carrier": {
+      "wire_mm": 93.75061260170963,
+      "pad_mm": 0,
+      "barrel_mm": 0,
+      "propagation_ps": 584.4745072558824,
+      "edges": 1,
+      "network_edges": 1
+    },
+    "carrier_pin": "172"
+  }
+]

@@ -1,16 +1,13 @@
 {
   "goal_complete": false,
   "scope": "LOCAL ONLY. Preserve si-fix-d archive and saved/public v0.1.33. Do not push/order.",
-  "best_manufacturer_category_passing_candidate": "spec-hardening/reference-layer-cleared",
-  "latest_strict_attempt": "spec-hardening/ground-contact-checked",
+  "best_manufacturer_category_passing_candidate": "spec-hardening/factory-polished-final",
+  "latest_strict_attempt": "spec-hardening/factory-polished-final",
   "strict_baseline_affected_vias": 202,
-  "latest_strict_affected_vias": 40,
-  "latest_strict_comparisons": 69,
-  "latest_strict_basic_copper_faults": 2,
-  "latest_strict_pair_failures": [
-    "MIPI_CSI_RX_D2P",
-    "MIPI_CSI_RX_D3P"
-  ],
+  "latest_strict_affected_vias": 20,
+  "latest_strict_comparisons": 29,
+  "latest_strict_basic_copper_faults": 0,
+  "latest_strict_pair_failures": [],
   "completed_new_work": [
     "HDMI D1 and DSI D2 static matching improved to near zero",
     "Equal 3 ps DDR-A clock addition",
@@ -22,13 +19,24 @@
     "Corrected nearest-reference selection for 1.2 mm stackup; five slow trace layer changes clear five return-path hard failures without changing fast trace geometry",
     "Full native suites and fabrication readback rerun on reference-layer-cleared",
     "Conservative via-pad LP contact geometry and regression checks",
-    "Nominal PCIe cross-section and full-module AC-cap topology screening; width trial separate"
+    "Nominal PCIe cross-section and full-module AC-cap topology screening; width trial separate",
+    "CSI D2/D3 skew retuned to near zero; two basic D2N copper-spacing faults repaired",
+    "18 PMIC vias recentered by no more than 0.5062 micrometre; 14 strict violations cleared with original gate tolerance unchanged",
+    "Five return-reference layer fixes incorporated in strict branch; primary-reference zero hard failures",
+    "146 DDR,48HDMI,9clock,17nativepair,DPHY,8material screens rerun on strict-reference-checked; one HDMI stress regression found",
+    "Equal3ps clock-pair compensation repairs regression; rerun48HDMI all positive (minimum49.489mV), native17pair/static masks and rules pass hard gates",
+    "Elastic infeasibility diagnostic exposed need for local control points on long DDR DQS sections; seed subdivision did not move physical copper",
+    "Hard manufacturing-hole constraints plus progressively smaller local shoves repaired all8 factory-category via regressions, restoring zero factory violations",
+    "factory-polished-final:20strict vias/29comparisons, basicCu0,237connected,physicaldrills0,staticpairs0,nearest-reference0hard",
+    "Affected DDR146/native17pair/DPHY/material8/DC/rule suites rerun and pass hard screens; HDMI geometry exactly equals48case-passing clock-common3ps checkpoint"
   ],
   "next_actions": [
-    "Inspect latest strict discrete polish; retain only improvements with connectivity intact",
-    "Resolve strict trapped via pockets with affected-section local rerouting, then restore CSI skew",
-    "Assess coupled/uncoupled PCIe sections against manufacturer 85 ohm target and actual fabrication stackup",
-    "Keep full model limitations visible; do not equate generic positive eyes to whole-board compliance"
+    "Continue from factory-polished-final; clear remaining20 outer-pad via positions, preserving manufacture/basic/static passes",
+    "Review remaining-clearances.csv with stable original via IDs; top BGA/bottom decoupling lands block several continuous moves",
+    "Try discrete local escapes or small rigid passive placement experiments; actual moved pads must propagate through independent checks, native simulation inputs and rendered build/readback before acceptance",
+    "Rerun affected simulations after any change; current full generics still do not qualify vendor PVT, mutual fields, PDN/thermal or prototype",
+    "Finish PCIe85ohm review; earlier0.17mm trial remains separate, not applied",
+    "No push/order/publication; preserve all prior backups and exported checkpoint"
   ],
   "external_signoff_inputs_unverified": [
     "RK3566 and actual Samsung I/O/package/PVT models",
@@ -40,6 +48,10 @@
   "external_stalled_goal_turn_count": 0,
   "last_turn_progress_was_meaningful": true,
   "all_command_sessions_for_current_attempts_finished": true,
-  "latest_strict_polish": "Rejected strict-polish-checked: 39 vias but 90 comparisons, versus 40/69 in ground-contact-checked; 2 copper/2 CSI faults remain",
-  "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip"
+  "latest_strict_polish": "20 outer-pad via violations remain; basic/factory-category DRC, physical drills, net continuity and static pair masks pass",
+  "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip",
+  "latest_strict_manufacturer_rules_pass": true,
+  "latest_strict_manufacturer_affected_vias": 0,
+  "latest_strict_manufacturer_comparisons": 0,
+  "best_fabrication_verified_candidate": "spec-hardening/reference-layer-cleared"
 }

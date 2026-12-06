@@ -1,0 +1,45 @@
+{
+  "classification": "DIAGNOSTIC ONLY. Planes and connectivity excluded; not full DRC acceptance.",
+  "copper_faults": [
+    [
+      "top",
+      0.1,
+      "pad",
+      "U1.1R19",
+      "trace",
+      "MIPI_CSI_RX_D2N",
+      20.75,
+      -22.56
+    ],
+    [
+      "top",
+      0.1,
+      "pad",
+      "U1.1T15",
+      "trace",
+      "MIPI_CSI_RX_D2N",
+      18.15,
+      -23.21
+    ]
+  ],
+  "factory_affected_vias": 2,
+  "factory_comparisons": 2,
+  "factory_rows": [
+    {
+      "via_index": 1338,
+      "net": "GND",
+      "layer": "bottom",
+      "other_kind": "trace",
+      "other_net": "VCC_1V8",
+      "gap_mm": 0.19947378532419308
+    },
+    {
+      "via_index": 1339,
+      "net": "GND",
+      "layer": "bottom",
+      "other_kind": "trace",
+      "other_net": "VCC_1V8",
+      "gap_mm": 0.19666110162314657
+    }
+  ]
+}

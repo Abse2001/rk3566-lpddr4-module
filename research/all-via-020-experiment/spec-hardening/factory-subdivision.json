@@ -1,0 +1,141 @@
+{
+  "physical_copper_shape_changed": false,
+  "via_indices": [
+    896,
+    1133,
+    1282,
+    1289,
+    1299,
+    1345,
+    1346,
+    1347
+  ],
+  "traces": [
+    {
+      "trace_index": 7,
+      "original_trace_index": 9,
+      "net": "DDR_DQS1_t_b",
+      "added_points": 20
+    },
+    {
+      "trace_index": 8,
+      "original_trace_index": 10,
+      "net": "DDR_DQS1_c_b",
+      "added_points": 24
+    },
+    {
+      "trace_index": 150,
+      "original_trace_index": 152,
+      "net": "CM4_GPIO27",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1176,
+      "original_trace_index": 1191,
+      "net": "CM4_SD_DAT3",
+      "added_points": 4
+    },
+    {
+      "trace_index": 1180,
+      "original_trace_index": 1195,
+      "net": "CM4_SD_DAT1",
+      "added_points": 2
+    },
+    {
+      "trace_index": 1210,
+      "original_trace_index": 1227,
+      "net": "SARADC_VIN2",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1212,
+      "original_trace_index": 1229,
+      "net": "SARADC_VIN3",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1232,
+      "original_trace_index": 1249,
+      "net": "CM4_GPIO20",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1279,
+      "original_trace_index": 1297,
+      "net": "CM4_GPIO18",
+      "added_points": 8
+    },
+    {
+      "trace_index": 1297,
+      "original_trace_index": 1315,
+      "net": "CM4_GPIO4",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1427,
+      "original_trace_index": 1448,
+      "net": "VCC_1V8",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1451,
+      "original_trace_index": 1472,
+      "net": "VCC_1V8",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1456,
+      "original_trace_index": 1477,
+      "net": "VCC_1V8",
+      "added_points": 7
+    },
+    {
+      "trace_index": 1498,
+      "original_trace_index": 1519,
+      "net": "CM4_nRPIBOOT",
+      "added_points": 2
+    },
+    {
+      "trace_index": 1503,
+      "original_trace_index": 1524,
+      "net": "EMMC_D6",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1508,
+      "original_trace_index": 1529,
+      "net": "CM4_PCIe_CLK_nREQ",
+      "added_points": 3
+    },
+    {
+      "trace_index": 1515,
+      "original_trace_index": 1536,
+      "net": "CM4_PCIe_nRST",
+      "added_points": 6
+    },
+    {
+      "trace_index": 1520,
+      "original_trace_index": 1541,
+      "net": "EMMC_D3",
+      "added_points": 4
+    },
+    {
+      "trace_index": 1636,
+      "original_trace_index": 1657,
+      "net": "EMMC_D7",
+      "added_points": 10
+    },
+    {
+      "trace_index": 1638,
+      "original_trace_index": 1659,
+      "net": "EMMC_D0",
+      "added_points": 7
+    },
+    {
+      "trace_index": 1651,
+      "original_trace_index": 1672,
+      "net": "EMMC_D1",
+      "added_points": 4
+    }
+  ]
+}

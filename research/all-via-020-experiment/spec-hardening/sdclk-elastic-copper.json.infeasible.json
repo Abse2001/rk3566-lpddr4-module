@@ -1,0 +1,114 @@
+{
+  "classification": "INFEASIBILITY DIAGNOSTIC ONLY. Hard constraints relaxed for identification, never acceptance or output geometry.",
+  "solver_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+  "hard_constraint_slacks": [
+    {
+      "slack_mm": 0.007445104060782082,
+      "line": 149,
+      "required": -0.007445104060782082,
+      "terms": [
+        {
+          "node": 838,
+          "axis": 0,
+          "coefficient": 0.5101230567488785,
+          "xy": [
+            19.911610439990273,
+            -16.384900000000002
+          ],
+          "frozen": false
+        },
+        {
+          "node": 838,
+          "axis": 1,
+          "coefficient": 0.8601014283055113,
+          "xy": [
+            19.911610439990273,
+            -16.384900000000002
+          ],
+          "frozen": false
+        }
+      ]
+    },
+    {
+      "slack_mm": 0.007410071207109681,
+      "line": 149,
+      "required": -0.007410071207109681,
+      "terms": [
+        {
+          "node": 839,
+          "axis": 0,
+          "coefficient": 0.8603620430657507,
+          "xy": [
+            18.4799,
+            -16.516710439990273
+          ],
+          "frozen": false
+        },
+        {
+          "node": 839,
+          "axis": 1,
+          "coefficient": -0.5096833868704445,
+          "xy": [
+            18.4799,
+            -16.516710439990273
+          ],
+          "frozen": false
+        }
+      ]
+    },
+    {
+      "slack_mm": 0.007410071207109681,
+      "line": 149,
+      "required": -0.007410071207109681,
+      "terms": [
+        {
+          "node": 839,
+          "axis": 0,
+          "coefficient": -0.8603620430657507,
+          "xy": [
+            18.4799,
+            -16.516710439990273
+          ],
+          "frozen": false
+        },
+        {
+          "node": 839,
+          "axis": 1,
+          "coefficient": -0.5096833868704445,
+          "xy": [
+            18.4799,
+            -16.516710439990273
+          ],
+          "frozen": false
+        }
+      ]
+    },
+    {
+      "slack_mm": 0.007359089065552105,
+      "line": 149,
+      "required": -0.007359089065552105,
+      "terms": [
+        {
+          "node": 838,
+          "axis": 0,
+          "coefficient": 0.5099594180406335,
+          "xy": [
+            19.911610439990273,
+            -16.384900000000002
+          ],
+          "frozen": false
+        },
+        {
+          "node": 838,
+          "axis": 1,
+          "coefficient": -0.8601984607935884,
+          "xy": [
+            19.911610439990273,
+            -16.384900000000002
+          ],
+          "frozen": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "classification": "Local experiment only. Strict 0.20 mm clearance remains FAIL; generic simulation screens do not establish hardware signoff.",
+  "geometry": {
+    "affected_vias": 26,
+    "applicable_comparisons": 55,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1210,
+    "vias_changed": 933,
+    "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+  },
+  "drills": {
+    "duplicate_logical_vias_at_same_physical_hole": [],
+    "physical_drill_spacing_violations": []
+  },
+  "HDMI_cases": 48,
+  "HDMI_errors": [],
+  "HDMI_all_finite_positive": true,
+  "HDMI_min_eye_mV": 49.48908546818798,
+  "HDMI_min_width_ps": 72.91666666666666,
+  "clock_cases": 9,
+  "clock_min_eye_mV": 872.4574312171662,
+  "DDR_and_DPHY_prior_evidence": "unchanged-input-evidence.json; exact geometry identity to strict-reference-checked, whose DDR146/DPHY/material8 cases passed",
+  "native_rule_levels": {
+    "R1_reference": "WARN",
+    "R2_coupling": "WARN",
+    "R3_group_timing": "WARN",
+    "R4_power_dc": "WARN",
+    "R5_crosstalk": "WARN",
+    "R6_branches": "PASS"
+  },
+  "manufacturer_category_affected_vias": 8,
+  "manufacturer_category_comparisons": 20,
+  "conditional_VDDQ_DC_scenarios": 5,
+  "preserved_board_build_dependency_hashes_verified": 38
+}

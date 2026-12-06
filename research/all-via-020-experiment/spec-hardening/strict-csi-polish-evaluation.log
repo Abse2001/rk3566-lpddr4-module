@@ -1,0 +1,14 @@
+{
+  "affected_vias": 40,
+  "applicable_comparisons": 69,
+  "copper_spacing_faults": 0,
+  "edge_faults": 0,
+  "hole_spacing_faults": 0,
+  "pad_spacing_faults": 0,
+  "reference_trace_conflicts": 0,
+  "open_nets": [],
+  "pair_skew_faults": [],
+  "traces_changed": 1211,
+  "vias_changed": 933,
+  "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+}

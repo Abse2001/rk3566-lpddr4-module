@@ -1,0 +1,4 @@
+nodes 19568 frozen 1234 segments 18540 via-pad contacts 998
+iteration 0 close vias 20 constraints 119980 soft 813 assembly seconds 7.0
+LP failed The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)
+Diagnostic hard slacks 2 [{'slack_mm': 0.01593151233219281, 'line': 130}, {'slack_mm': 0.0067098358901881185, 'line': 123}]

@@ -1,0 +1,4 @@
+{'name': 'operating-clock', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/operating_clock_sim.py'], 'exit_code': 0, 'seconds': 2.45}
+{'name': 'rules', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'source/si/rules_check.py'], 'exit_code': 0, 'seconds': 29.5}
+{'name': 'native-pair-sim', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'source/route/pair_sim.py'], 'exit_code': 0, 'seconds': 51.68}
+{'name': 'hdmi-frequency', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/hdmi_frequency_sweep.py'], 'exit_code': 0, 'seconds': 112.96}

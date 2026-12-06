@@ -1,0 +1,237 @@
+{
+  "classification": "generic periodic clock screening, not HDMI compliance",
+  "rates": "300/680/1200 Mb/s alternating patterns correspond to 150/340/600 MHz clock waveforms. The 600 MHz case is an extra stress case; actual above-3.4Gb/s HDMI clock ratio is negotiated by firmware.",
+  "results": [
+    {
+      "case": "baseline",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 300,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 1029.7303051916647,
+      "positive_eye_width_ps": 3333.3333333333335,
+      "alignment_lag_ps": 846.3541666666667,
+      "best_phase_samples": 191,
+      "common_mode_min_V": 3.038405292476834,
+      "common_mode_max_V": 3.085657504223283,
+      "crossing_skew_ps": 2.110640627488074
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 300,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 1049.2925013804002,
+      "positive_eye_width_ps": 3333.3333333333335,
+      "alignment_lag_ps": 865.8854166666667,
+      "best_phase_samples": 190,
+      "common_mode_min_V": 3.0364417279230214,
+      "common_mode_max_V": 3.087624746845218,
+      "crossing_skew_ps": 13.299794755900741
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 300,
+      "corner": {
+        "name": "clock_high_loading",
+        "C": [
+          0.32,
+          0.32
+        ],
+        "Lg": 2,
+        "pattern": "clock",
+        "sps": 512,
+        "receiver_C": 1,
+        "via_cap": 0.45,
+        "pad_C": 0.08,
+        "connector_L": 1,
+        "connector_C": 0.4,
+        "delay_scale": 1.05,
+        "loss_scale": 1.5,
+        "tan_delta": 0.025
+      },
+      "finite": true,
+      "eye_height_mV": 1064.7610810300062,
+      "positive_eye_width_ps": 3333.3333333333335,
+      "alignment_lag_ps": 950.5208333333334,
+      "best_phase_samples": 204,
+      "common_mode_min_V": 3.0344974396149316,
+      "common_mode_max_V": 3.089569035153308,
+      "crossing_skew_ps": 21.593057939028608
+    },
+    {
+      "case": "baseline",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 680,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 1059.3595108432767,
+      "positive_eye_width_ps": 1470.5882352941176,
+      "alignment_lag_ps": 850.1838235294117,
+      "best_phase_samples": 69,
+      "common_mode_min_V": 3.038014772809209,
+      "common_mode_max_V": 3.086048023890908,
+      "crossing_skew_ps": 3.9326040025593594
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 680,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 1040.621211873803,
+      "positive_eye_width_ps": 1470.5882352941176,
+      "alignment_lag_ps": 867.4172794117646,
+      "best_phase_samples": 245,
+      "common_mode_min_V": 3.0315040492408114,
+      "common_mode_max_V": 3.0925624255274275,
+      "crossing_skew_ps": 15.336664276891932
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 680,
+      "corner": {
+        "name": "clock_high_loading",
+        "C": [
+          0.32,
+          0.32
+        ],
+        "Lg": 2,
+        "pattern": "clock",
+        "sps": 512,
+        "receiver_C": 1,
+        "via_cap": 0.45,
+        "pad_C": 0.08,
+        "connector_L": 1,
+        "connector_C": 0.4,
+        "delay_scale": 1.05,
+        "loss_scale": 1.5,
+        "tan_delta": 0.025
+      },
+      "finite": true,
+      "eye_height_mV": 1015.0366734941465,
+      "positive_eye_width_ps": 1470.5882352941176,
+      "alignment_lag_ps": 950.7123161764705,
+      "best_phase_samples": 457,
+      "common_mode_min_V": 3.0327107628639833,
+      "common_mode_max_V": 3.0913557119042565,
+      "crossing_skew_ps": 20.977897456439127
+    },
+    {
+      "case": "baseline",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 1200,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 938.2040961811366,
+      "positive_eye_width_ps": 833.3333333333334,
+      "alignment_lag_ps": 854.4921875,
+      "best_phase_samples": 376,
+      "common_mode_min_V": 3.0365859447294854,
+      "common_mode_max_V": 3.087476851970631,
+      "crossing_skew_ps": 2.2919691000486
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 1200,
+      "corner": {
+        "name": "clock_nominal",
+        "C": [
+          0.25,
+          0.25
+        ],
+        "Lg": 1,
+        "pattern": "clock",
+        "sps": 512
+      },
+      "finite": true,
+      "eye_height_mV": 953.2192203609013,
+      "positive_eye_width_ps": 833.3333333333334,
+      "alignment_lag_ps": 870.7682291666667,
+      "best_phase_samples": 417,
+      "common_mode_min_V": 3.033552305443963,
+      "common_mode_max_V": 3.090514169324276,
+      "crossing_skew_ps": 11.149471228943554
+    },
+    {
+      "case": "updated",
+      "pair": "HDMI_TX_CLK",
+      "rate_Mbps": 1200,
+      "corner": {
+        "name": "clock_high_loading",
+        "C": [
+          0.32,
+          0.32
+        ],
+        "Lg": 2,
+        "pattern": "clock",
+        "sps": 512,
+        "receiver_C": 1,
+        "via_cap": 0.45,
+        "pad_C": 0.08,
+        "connector_L": 1,
+        "connector_C": 0.4,
+        "delay_scale": 1.05,
+        "loss_scale": 1.5,
+        "tan_delta": 0.025
+      },
+      "finite": true,
+      "eye_height_mV": 872.4574312171662,
+      "positive_eye_width_ps": 833.3333333333334,
+      "alignment_lag_ps": 952.1484375,
+      "best_phase_samples": 389,
+      "common_mode_min_V": 3.028051242370516,
+      "common_mode_max_V": 3.0960152323977237,
+      "crossing_skew_ps": 25.828938946793407
+    }
+  ]
+}

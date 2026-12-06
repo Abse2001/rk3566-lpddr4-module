@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/clock_reduce_vias.py", line 8, in <module>
+    rt=json.load(open(rp))['nets'][net];assert rt['segs'] and not rt['vias'],'no legal bottom link';(P/'change.json').write_text(json.dumps(dict(net=net,removed_traces=remove,removed_vias=removed_vias,new_segments=rt['segs'],note='Skew/geometry/stress-eye validation required before acceptance.'),indent=2)+'\n');print('ROUTED HDMI clock N with two fewer drills')
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: no legal bottom link

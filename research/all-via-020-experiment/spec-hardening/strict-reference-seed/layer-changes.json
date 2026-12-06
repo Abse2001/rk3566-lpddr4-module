@@ -1,0 +1,32 @@
+[
+  {
+    "original_index": 1083,
+    "net": "VCC3V3_PMU",
+    "old": "inner4",
+    "new": "inner2"
+  },
+  {
+    "original_index": 1086,
+    "net": "VCC3V3_PMU",
+    "old": "inner4",
+    "new": "inner2"
+  },
+  {
+    "original_index": 1092,
+    "net": "VCC3V3_PMU",
+    "old": "inner4",
+    "new": "inner2"
+  },
+  {
+    "original_index": 1093,
+    "net": "VCC3V3_PMU",
+    "old": "inner4",
+    "new": "inner2"
+  },
+  {
+    "original_index": 1203,
+    "net": "CM4_GPIO14",
+    "old": "inner4",
+    "new": "inner2"
+  }
+]

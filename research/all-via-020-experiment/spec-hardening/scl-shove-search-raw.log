@@ -1,0 +1,1 @@
+{'via_index': 1137, 'net': 'CM4_SCL0', 'status': 'moved seed', 'old': [24.599670456495545, -26.5], 'new': [23.949670456495543, -26.225000000000005], 'distance_mm': 0.705779710674655, 'hole_deficit_mm': 0.25109371317317475, 'max_basic_copper_deficit_mm': 0.12437241092505194}

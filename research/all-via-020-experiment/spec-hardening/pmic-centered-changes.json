@@ -1,0 +1,185 @@
+{
+  "note": "Coordinate edits only. Acceptance thresholds untouched.",
+  "changes": [
+    {
+      "via_index": 559,
+      "original_index": 562,
+      "net": "VCC_DDR",
+      "pad": "VBUCK3",
+      "axis": "y",
+      "old": -37.5005062,
+      "new": -37.5,
+      "displacement_mm": 0.0005061999999966815
+    },
+    {
+      "via_index": 601,
+      "original_index": 605,
+      "net": "GND",
+      "pad": "HP_SNS",
+      "axis": "x",
+      "old": 13.950247007737056,
+      "new": 13.95,
+      "displacement_mm": 0.0002470077370571033
+    },
+    {
+      "via_index": 880,
+      "original_index": 893,
+      "net": "VDDA0V9_PMU",
+      "pad": "LDO3",
+      "axis": "y",
+      "old": -35.3993938,
+      "new": -35.3999,
+      "displacement_mm": 0.000506200000003787
+    },
+    {
+      "via_index": 892,
+      "original_index": 905,
+      "net": "VCCIO_SD",
+      "pad": "LDO5",
+      "axis": "y",
+      "old": -38.5505062,
+      "new": -38.55,
+      "displacement_mm": 0.000506200000003787
+    },
+    {
+      "via_index": 910,
+      "original_index": 923,
+      "net": "RK809_SPK_HP",
+      "pad": "VCC_SPK_HP",
+      "axis": "y",
+      "old": -39.950606199999996,
+      "new": -39.9501,
+      "displacement_mm": 0.0005061999999966815
+    },
+    {
+      "via_index": 982,
+      "original_index": 995,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC6",
+      "axis": "y",
+      "old": -38.900506199999995,
+      "new": -38.9,
+      "displacement_mm": 0.0005061999999966815
+    },
+    {
+      "via_index": 985,
+      "original_index": 998,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC_RTC",
+      "axis": "x",
+      "old": 15.7005062,
+      "new": 15.7,
+      "displacement_mm": 0.0005062000000002342
+    },
+    {
+      "via_index": 991,
+      "original_index": 1004,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC1",
+      "axis": "x",
+      "old": 14.3005062,
+      "new": 14.3,
+      "displacement_mm": 0.0005061999999984579
+    },
+    {
+      "via_index": 992,
+      "original_index": 1005,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC9",
+      "axis": "y",
+      "old": -39.6006062,
+      "new": -39.6001,
+      "displacement_mm": 0.000506200000003787
+    },
+    {
+      "via_index": 994,
+      "original_index": 1007,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC7",
+      "axis": "x",
+      "old": 16.7495938,
+      "new": 16.7501,
+      "displacement_mm": 0.0005062000000002342
+    },
+    {
+      "via_index": 995,
+      "original_index": 1008,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC4",
+      "axis": "y",
+      "old": -35.4,
+      "new": -35.3999,
+      "displacement_mm": 9.999999999621423e-05
+    },
+    {
+      "via_index": 996,
+      "original_index": 1009,
+      "net": "VCC3V3_SYS",
+      "pad": "VCC4",
+      "axis": "y",
+      "old": -35.4,
+      "new": -35.3999,
+      "displacement_mm": 9.999999999621423e-05
+    },
+    {
+      "via_index": 1021,
+      "original_index": 1034,
+      "net": "VCCA1V8_IMAGE",
+      "pad": "LDO9",
+      "axis": "x",
+      "old": 16.0505062,
+      "new": 16.05,
+      "displacement_mm": 0.0005062000000002342
+    },
+    {
+      "via_index": 1028,
+      "original_index": 1041,
+      "net": "VCC3V3_PMU",
+      "pad": "LDO6",
+      "axis": "y",
+      "old": -39.2505062,
+      "new": -39.2501,
+      "displacement_mm": 0.00040619999999336187
+    },
+    {
+      "via_index": 1149,
+      "original_index": 1162,
+      "net": "PMIC_SLEEP",
+      "pad": "SLEEP",
+      "axis": "x",
+      "old": 17.1,
+      "new": 17.1001,
+      "displacement_mm": 9.999999999976694e-05
+    },
+    {
+      "via_index": 1202,
+      "original_index": 1215,
+      "net": "PMIC_INT_L",
+      "pad": "INT",
+      "axis": "x",
+      "old": 15.6994938,
+      "new": 15.7,
+      "displacement_mm": 0.0005061999999984579
+    },
+    {
+      "via_index": 1235,
+      "original_index": 1248,
+      "net": "VCC_1V8",
+      "pad": "FB5",
+      "axis": "y",
+      "old": -37.849493800000005,
+      "new": -37.85,
+      "displacement_mm": 0.0005061999999966815
+    },
+    {
+      "via_index": 1327,
+      "original_index": 1341,
+      "net": "VCC_3V3",
+      "pad": "SWOUT1",
+      "axis": "y",
+      "old": -39.2505062,
+      "new": -39.2501,
+      "displacement_mm": 0.00040619999999336187
+    }
+  ]
+}

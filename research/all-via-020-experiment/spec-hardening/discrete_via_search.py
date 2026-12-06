@@ -10,6 +10,7 @@ import numpy as np
 from shapely.geometry import Point,LineString,box,Polygon
 from shapely.strtree import STRtree
 G=Path(__file__).resolve().parent;R=G.parents[2];source=Path(sys.argv[1]);dest=Path(sys.argv[2]);case=source.parent;c=json.load(open(source));pd=json.load(open(R/'source/design/pads.json'));pads=pd['pads'];rows=json.load(open(case/'evaluation.json'))['remaining'];limit=int(sys.argv[3]) if len(sys.argv)>3 else 14
+max_cu=float(os.environ.get('SEED_MAX_COPPER_DEFICIT','.001'));max_hole=float(os.environ.get('SEED_MAX_HOLE_DEFICIT','.09'));
 rad=float(os.environ.get('SEARCH_RADIUS','.8'));padstubs=bool(os.environ.get('PAD_STUBS'));only={int(x) for x in os.environ.get('VIA_IDS','').split(',') if x}
 pg=[Point(p['x'],p['y']).buffer(p['w']/2,32) if p['shape']=='circle' else box(p['x']-p['w']/2,p['y']-p['h']/2,p['x']+p['w']/2,p['y']+p['h']/2) for p in pads];pt=STRtree(pg)
 allv=c['vias']+[dict(v,net='GND') for v in pd['footprintVias']];seen=set();records=[]
@@ -75,14 +76,14 @@ for row in sorted(rows,key=lambda r:r['gap_mm']):
     w=allv[j]
     if w['net']==net:continue
     dist=line.distance(vp[j]);maxcu=max(maxcu,w['d']/2+t['w']/2+.1-dist);deficit+=max(0,w['hole']/2+.2005+t['w']/2-dist)
-  if maxcu>.001:continue
-  score=deficit+.002*d
+  if maxcu>max_cu:continue
+  score=deficit+10*max(0,maxcu)+.002*d
   if best is None or score<best[0]:best=(score,q,d,deficit,maxcu)
  if best is None:
   records.append(dict(via_index=vi,net=net,status='no safe direct jump',pad_clear_candidates=len(candidates),own_contacts=len(own)));print(records[-1],flush=True);continue
  score,q,d,deficit,maxcu=best
  # Large unresolved hole deficits need a local reroute rather than another shove.
- if deficit>.09:
+ if deficit>max_hole:
   records.append(dict(via_index=vi,net=net,status='direct jump needs reroute',best_deficit_mm=deficit));print(records[-1],flush=True);continue
  v.update(x=float(q[0]),y=float(q[1]))
  if padstubs:
