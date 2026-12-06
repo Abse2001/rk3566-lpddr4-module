@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: Transform failed with 2 errors:
+/workspace/rk3566-clearance-sim/source/route/rk-check-adapted.ts:7:15: ERROR: Top-level await is currently not supported with the "cjs" output format
+/workspace/rk3566-clearance-sim/source/route/rk-check-adapted.ts:7:58: ERROR: Top-level await is currently not supported with the "cjs" output format
+    at failureErrorWithLog (/workspace/core/node_modules/tsx/node_modules/esbuild/lib/main.js:1752:15)
+    at /workspace/core/node_modules/tsx/node_modules/esbuild/lib/main.js:1019:50
+    at responseCallbacks.<computed> (/workspace/core/node_modules/tsx/node_modules/esbuild/lib/main.js:886:9)
+    at handleIncomingPacket (/workspace/core/node_modules/tsx/node_modules/esbuild/lib/main.js:941:12)
+    at Socket.readFromStdout (/workspace/core/node_modules/tsx/node_modules/esbuild/lib/main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23) {
+  name: 'TransformError'
+}
+
+Node.js v24.19.0

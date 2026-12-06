@@ -1,0 +1,13 @@
+{
+  "classification": "Unchanged original edge-length heuristic applied to actual nearest reference, not a compliance/EM solution",
+  "nearest_reference": "inner4",
+  "nearest_separation_mm": 0.115,
+  "old_reference": "inner2",
+  "old_separation_mm": 0.748,
+  "total_fast_inner3_mm": 623.555103377592,
+  "uncovered_primary_reference_mm": 58.93073380906602,
+  "primary_hard_failures": 0,
+  "primary_warnings": 5,
+  "level": "WARN"
+}
+Worst primary gaps: [{'net': 'MIPI_DSI_TX1_D1P', 'reference_layer': 'inner4', 'reference_separation_mm': 0.1150000000000001, 'gap_length_mm': 0.9251644464961721, 'limit_mm': 1.45, 'hard_limit_exceeded': False, 'midpoint': [22.08, -27.829035975329752]}, {'net': 'MIPI_CSI_RX_D2P', 'reference_layer': 'inner4', 'reference_separation_mm': 0.1150000000000001, 'gap_length_mm': 0.8494718472477087, 'limit_mm': 1.45, 'hard_limit_exceeded': False, 'midpoint': [14.073133007301127, -24.885122040362315]}, {'net': 'PCIE20_REFCLKP', 'reference_layer': 'inner4', 'reference_separation_mm': 0.1150000000000001, 'gap_length_mm': 0.5032346152935664, 'limit_mm': 0.87, 'hard_limit_exceeded': False, 'midpoint': [23.743692365588608, -19.45]}, {'net': 'PCIE20_RXN', 'reference_layer': 'inner4', 'reference_separation_mm': 0.1150000000000001, 'gap_length_mm': 0.4908405471870504, 'limit_mm': 0.87, 'hard_limit_exceeded': False, 'midpoint': [23.57282167989439, -20.348524919787607]}, {'net': 'PCIE20_RXP', 'reference_layer': 'inner4', 'reference_separation_mm': 0.1150000000000001, 'gap_length_mm': 0.47124690124183144, 'limit_mm': 0.87, 'hard_limit_exceeded': False, 'midpoint': [23.466184375675187, -21.06618437567519]}]

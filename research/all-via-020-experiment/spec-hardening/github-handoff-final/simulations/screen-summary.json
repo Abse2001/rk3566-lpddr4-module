@@ -1,0 +1,209 @@
+{
+  "classification": "LOCAL EXPERIMENT. NOT an all-checks-pass board or manufacturing/real-device signoff.",
+  "all_checks_pass": false,
+  "publication_scope": "User authorized experimental GitHub branch with failures documented; no tscircuit publication",
+  "candidate": "spec-hardening/github-handoff-final",
+  "copper_sha256": "72cc727ce72b002695d1b0ee40bbe6cf04f98d9f7926d0dffcf374bd2e4bf391",
+  "strict_via_clearance": {
+    "status": "FAIL",
+    "affected_vias": 7,
+    "comparisons": 10,
+    "required_mm": 0.2,
+    "native_geometry_tolerance_mm": 0.0001,
+    "remaining": [
+      {
+        "original_via_id": 909,
+        "net": "CM4_SD_DAT1",
+        "x_mm": 8.614244754990285,
+        "y_mm": -25.01433770447232,
+        "minimum_gap_mm": 0.18613267866016217,
+        "comparisons": 1,
+        "layers": "top"
+      },
+      {
+        "original_via_id": 1023,
+        "net": "VDDA_0V9",
+        "x_mm": 10.6798,
+        "y_mm": -20.416810439990275,
+        "minimum_gap_mm": 0.19315384349973108,
+        "comparisons": 2,
+        "layers": "top"
+      },
+      {
+        "original_via_id": 1024,
+        "net": "VDDA_0V9",
+        "x_mm": 11.3298,
+        "y_mm": -19.499715188615006,
+        "minimum_gap_mm": 0.1912537934439626,
+        "comparisons": 2,
+        "layers": "top"
+      },
+      {
+        "original_via_id": 1102,
+        "net": "CM4_GPIO14",
+        "x_mm": 18.4980211467291,
+        "y_mm": -23.68434289366994,
+        "minimum_gap_mm": 0.16861728123283368,
+        "comparisons": 1,
+        "layers": "top"
+      },
+      {
+        "original_via_id": 1150,
+        "net": "CM4_SCL0",
+        "x_mm": 24.599670456495545,
+        "y_mm": -26.5,
+        "minimum_gap_mm": 0.1620000000000026,
+        "comparisons": 2,
+        "layers": "bottom"
+      },
+      {
+        "original_via_id": 1224,
+        "net": "VCCA1V8_PMU",
+        "x_mm": 21.09805753442572,
+        "y_mm": -23.03441518360737,
+        "minimum_gap_mm": 0.1685081620035479,
+        "comparisons": 1,
+        "layers": "top"
+      },
+      {
+        "original_via_id": 1295,
+        "net": "CM4_nRPIBOOT",
+        "x_mm": 21.867712614924162,
+        "y_mm": -14.094863965306889,
+        "minimum_gap_mm": 0.18821314945195833,
+        "comparisons": 1,
+        "layers": "top"
+      }
+    ]
+  },
+  "native_geometry": {
+    "affected_vias": 7,
+    "applicable_comparisons": 10,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1212,
+    "vias_changed": 931,
+    "note": "Native DRC masks unchanged; explicit candidate pad geometry supplied. Experimental layout still requires current simulation and fabrication readback."
+  },
+  "physical_drills": {
+    "duplicate_logical_vias_at_same_physical_hole": [],
+    "physical_drill_spacing_violations": []
+  },
+  "fresh_simulation_screens": {
+    "ddr_cases": 146,
+    "ddr_errors": 0,
+    "ddr_all_model_eyes_open": true,
+    "hdmi_cases": 48,
+    "hdmi_minimum_eye_mV": 49.486947420903874,
+    "hdmi_minimum_positive_width_ps": 72.91666666666666,
+    "operating_clock_cases": 9,
+    "native_pairs": 17,
+    "dphy": "PASS",
+    "material_cases": 8,
+    "material_all_pass": true,
+    "ddr_timing": "PASS"
+  },
+  "native_rules": {
+    "R1_reference": {
+      "level": "WARN",
+      "summary": "fast inner3 traces: 624 mm, 58.9 mm without nearest inner4 reference copper; slots over the limit: 0; over half the limit: 5; trace pieces passing between supply islands: 0; length over other-net secondary inner2 copper: 28.4 mm"
+    },
+    "R2_coupling": {
+      "level": "WARN",
+      "summary": "10 pairs run side by side for less than 70 % of their length: PCIE20_TXP 0%, MIPI_DSI_TX1_D0P 4%, MIPI_DSI_TX1_D1P 6%, MIPI_CSI_RX_D2P 14%, MIPI_DSI_TX1_CLKP 41%, MIPI_CSI_RX_CLK1P 45%, PCIE20_TXP_C 54%, PCIE20_RXP 55%, MIPI_CSI_RX_D3P 56%, HDMI_TX_CLKP 59%"
+    },
+    "R3_group_timing": {
+      "level": "WARN",
+      "summary": "MIPI DSI data to clock: worst 32.5 ps (warn 33.3, limit 66.7); MIPI CSI data to clock: worst 5.1 ps (warn 33.3, limit 66.7); HDMI pair to pair: worst 87.8 ps (warn 86, limit 172); eMMC data/cmd to clock: worst 33.7 ps (warn 25, limit 100); SD data/cmd to clock: worst 9.7 ps (warn 25, limit 100)"
+    },
+    "R4_power_dc": {
+      "level": "WARN",
+      "summary": "0 supply nets fail, 11 warn (DC current per trace piece / via): "
+    },
+    "R5_crosstalk": {
+      "level": "WARN",
+      "summary": "11 fast-net / other-net parallel runs longer than 3 mm at < 0.2 mm edge gap"
+    },
+    "R6_branches": {
+      "level": "PASS",
+      "summary": "0 fast nets with a T-branch"
+    }
+  },
+  "independent_rk_check": {
+    "status": "FAIL",
+    "connectivity": "68/68 PASS",
+    "rockchip_length_masks": "PASS",
+    "drc_issue_count": 135,
+    "issue_categories": {
+      "disconnected-trace": 35,
+      "trace-obstacle-clearance": 20,
+      "different-net-trace-clearance": 80
+    },
+    "note": "Modern validator on the legacy route export; via-to-single-pad endpoint representation and strict 1e-6 mm clearance tolerance need reconciliation. Preserve the raw failures; do not equate all reported disconnections with physical opens."
+  },
+  "fabrication_readback": {
+    "status": "PASS for correspondence, native basic gates; strict clearance still FAILS",
+    "correspondence": {
+      "result": "PASS",
+      "traces": 1776,
+      "manual_vias": 1393,
+      "footprint_vias": 9,
+      "planes": 42,
+      "pad_correspondence": {
+        "pads": 1695,
+        "max_position_error_mm": 0.0,
+        "max_size_error_mm": 0.0,
+        "tolerance_mm": 7.5e-05,
+        "scope": "Actual rendered SMD pad bounding boxes and nets; pill bounds are conservative rectangular DRC envelopes"
+      },
+      "plane_symmetric_difference_mm2": {
+        "('VCC_DDR', 'inner2')": 9.013544666322774e-07,
+        "('VDD_NPU', 'inner2')": 1.8427182534436096e-06,
+        "('VDD_CPU', 'inner2')": 6.171788384477523e-07,
+        "('VCC0V6_DDR', 'inner2')": 5.380452484362544e-07,
+        "('VDD_LOGIC', 'inner2')": 4.873902277043528e-07,
+        "('VDD_GPU', 'inner2')": 4.403009403986099e-07,
+        "('GND', 'inner2')": 1.5684292954713845e-07,
+        "('GND', 'top')": 4.832109362857758e-08,
+        "('GND', 'inner3')": 4.88151485184386e-08,
+        "('GND', 'bottom')": 4.88151485184386e-08,
+        "('GND', 'inner1')": 2.772293351760989e-05,
+        "('GND', 'inner4')": 2.7751318190947493e-05
+      },
+      "circuit_json_sha256": "04a6453eea6b1f14d0e541f48badffd6c16f9872062bf8a97f652ea3704d2d78"
+    },
+    "rendered_native_summary": {
+      "affected_vias": 7,
+      "applicable_comparisons": 10,
+      "copper_spacing_faults": 0,
+      "edge_faults": 0,
+      "hole_spacing_faults": 0,
+      "pad_spacing_faults": 0,
+      "reference_trace_conflicts": 0,
+      "open_nets": [],
+      "pair_skew_faults": [],
+      "traces_changed": 1759,
+      "vias_changed": 1351,
+      "note": "Native DRC masks unchanged; explicit candidate pad geometry supplied. Experimental layout still requires current simulation and fabrication readback."
+    },
+    "diagnostic_counts": {
+      "source_refdes_convention_warning": 5,
+      "pcb_courtyard_overlap_error": 65,
+      "source_component_pins_underspecified_warning": 17,
+      "source_no_power_pin_defined_warning": 18,
+      "source_no_ground_pin_defined_warning": 18
+    }
+  },
+  "unverified_signoff_inputs": [
+    "Actual RK3566 and memory I/O/package/PVT models",
+    "Actual connector/ESD/cable/receiver channel and coupled field extraction",
+    "Guaranteed fabricator stackup, Er/Df, copper and drill/registration tolerances",
+    "PCIe nominal 85-ohm impedance review; width trial remains separate",
+    "Dynamic PDN, startup, thermal envelope, firmware/DDR training and physical display/link prototype tests"
+  ]
+}

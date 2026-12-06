@@ -22,6 +22,18 @@ class PlacementPropagation(unittest.TestCase):
     def test_nonlocal_or_chip_moves_are_rejected(self):
         for moves in [{'U1':{'dx':.01,'dy':0}},{'C127':{'dx':.251,'dy':0}},{'C127':{'dx':float('nan'),'dy':0}}]:
             with self.assertRaises(AssertionError):apply_pad_moves(self.pads,{'_component_moves':moves})
+    def test_four_crystal_lands_follow_one_rigid_translation(self):
+        pads = dict(pads=[dict(ref='Y1',net=n,x=x,y=y,w=1.4,h=1.2,
+                    shape='rect',layer='top') for x,y,n in
+                    [(24.5,-22.25,'XIN'),(26.7,-22.25,'GND'),
+                     (26.7,-20.55,'XOUT'),(24.5,-20.55,'GND')]], footprintVias=[])
+        copper = {'_component_moves': {'Y1': {'dx': .04, 'dy': 0}}}
+        moved = apply_pad_moves(pads, copper)
+        placement = apply_placement_moves({'Y1':dict(x=25.6,y=-21.4,rot=0)}, copper)
+        for before, after in zip(pads['pads'], moved['pads']):
+            self.assertAlmostEqual(after['x']-before['x'], placement['Y1']['x']-25.6)
+            self.assertEqual({k:after[k] for k in ['y','w','h','net']},
+                             {k:before[k] for k in ['y','w','h','net']})
     def test_rounded_power_wire_end_follows_via(self):
         via=dict(net='VCC_1V8',x=18.375993,y=-37.85)
         wire=dict(net='VCC_1V8',pts=[dict(x=18.05,y=-37.85),dict(x=18.375993,y=-37.8494938)])

@@ -1,0 +1,15 @@
+{
+  "classification": "Exact DDR copper identity to fully screened 12-via checkpoint; not a substitute for fresh screens",
+  "reference": "bga-passive-balanced-final",
+  "candidate": "github-handoff-final",
+  "groups": {
+    "traces": {
+      "count": 141,
+      "sha256": "ccb0062455552905c514694a0d7cc2c7fdffd894b4a2efe99c9c33299fd54555"
+    },
+    "vias": {
+      "count": 112,
+      "sha256": "5b6448dd0e8ed586efbf4d2c61869f049448c634cbbb621dc9b056b04d4c0665"
+    }
+  }
+}

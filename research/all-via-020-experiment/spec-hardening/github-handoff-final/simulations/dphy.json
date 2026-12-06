@@ -1,0 +1,133 @@
+{
+ "limits": {
+  "vid_min_mV": 70,
+  "cm_hf_rms_mV_tx": 15,
+  "cm_hf_peak_mV_rx": 100,
+  "cm_lf_peak_mV_rx": 50,
+  "data_to_clock_UI": 0.15
+ },
+ "pairs": {
+  "MIPI_CSI_RX_CLK1": {
+   "vid_min_mV": 113.0,
+   "eye_width_ps": 400,
+   "eye_width_UI": 0.6,
+   "cm_hf_rms_mV": 0.32,
+   "cm_hf_peak_mV": 1.2,
+   "cm_lf_peak_mV": 0.1,
+   "vias": [
+    2,
+    3
+   ]
+  },
+  "MIPI_CSI_RX_D2": {
+   "vid_min_mV": 87.7,
+   "eye_width_ps": 380,
+   "eye_width_UI": 0.57,
+   "cm_hf_rms_mV": 0.38,
+   "cm_hf_peak_mV": 1.5,
+   "cm_lf_peak_mV": 0.3,
+   "vias": [
+    5,
+    5
+   ]
+  },
+  "MIPI_CSI_RX_D3": {
+   "vid_min_mV": 113.1,
+   "eye_width_ps": 400,
+   "eye_width_UI": 0.6,
+   "cm_hf_rms_mV": 0.57,
+   "cm_hf_peak_mV": 2.3,
+   "cm_lf_peak_mV": 0.4,
+   "vias": [
+    2,
+    4
+   ]
+  },
+  "MIPI_DSI_TX1_CLK": {
+   "vid_min_mV": 94.0,
+   "eye_width_ps": 387,
+   "eye_width_UI": 0.58,
+   "cm_hf_rms_mV": 0.56,
+   "cm_hf_peak_mV": 2.3,
+   "cm_lf_peak_mV": 0.4,
+   "vias": [
+    4,
+    2
+   ]
+  },
+  "MIPI_DSI_TX1_D0": {
+   "vid_min_mV": 113.6,
+   "eye_width_ps": 400,
+   "eye_width_UI": 0.6,
+   "cm_hf_rms_mV": 0.32,
+   "cm_hf_peak_mV": 1.6,
+   "cm_lf_peak_mV": 0.1,
+   "vias": [
+    2,
+    3
+   ]
+  },
+  "MIPI_DSI_TX1_D1": {
+   "vid_min_mV": 104.5,
+   "eye_width_ps": 393,
+   "eye_width_UI": 0.59,
+   "cm_hf_rms_mV": 0.24,
+   "cm_hf_peak_mV": 1.0,
+   "cm_lf_peak_mV": 0.1,
+   "vias": [
+    3,
+    4
+   ]
+  },
+  "MIPI_DSI_TX1_D2": {
+   "vid_min_mV": 111.4,
+   "eye_width_ps": 400,
+   "eye_width_UI": 0.6,
+   "cm_hf_rms_mV": 0.06,
+   "cm_hf_peak_mV": 0.2,
+   "cm_lf_peak_mV": 0.1,
+   "vias": [
+    2,
+    2
+   ]
+  },
+  "MIPI_DSI_TX1_D3": {
+   "vid_min_mV": 96.2,
+   "eye_width_ps": 387,
+   "eye_width_UI": 0.58,
+   "cm_hf_rms_mV": 0.65,
+   "cm_hf_peak_mV": 2.4,
+   "cm_lf_peak_mV": 0.5,
+   "vias": [
+    4,
+    6
+   ]
+  }
+ },
+ "lanes": {
+  "MIPI_CSI_RX_D2": {
+   "to_clock_ps": 4.9,
+   "to_clock_UI": 0.007
+  },
+  "MIPI_CSI_RX_D3": {
+   "to_clock_ps": 5.1,
+   "to_clock_UI": 0.008
+  },
+  "MIPI_DSI_TX1_D0": {
+   "to_clock_ps": -32.5,
+   "to_clock_UI": -0.049
+  },
+  "MIPI_DSI_TX1_D1": {
+   "to_clock_ps": -15.0,
+   "to_clock_UI": -0.023
+  },
+  "MIPI_DSI_TX1_D2": {
+   "to_clock_ps": -9.8,
+   "to_clock_UI": -0.015
+  },
+  "MIPI_DSI_TX1_D3": {
+   "to_clock_ps": 30.1,
+   "to_clock_UI": 0.045
+  }
+ }
+}

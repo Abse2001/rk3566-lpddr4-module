@@ -1,0 +1,20 @@
+test_every_extreme_point_keeps_real_contact (test_contact_geometry.ContactGeometry.test_every_extreme_point_keeps_real_contact) ... ok
+test_legacy_diagonal_gap_is_rejected (test_contact_geometry.ContactGeometry.test_legacy_diagonal_gap_is_rejected) ... ok
+test_abstract_pad_move_without_rendered_move_is_rejected (test_geometry_inputs.PlacementPropagation.test_abstract_pad_move_without_rendered_move_is_rejected) ... ok
+test_four_crystal_lands_follow_one_rigid_translation (test_geometry_inputs.PlacementPropagation.test_four_crystal_lands_follow_one_rigid_translation) ... ok
+test_nonlocal_or_chip_moves_are_rejected (test_geometry_inputs.PlacementPropagation.test_nonlocal_or_chip_moves_are_rejected) ... ok
+test_rigid_land_and_build_placement_translation (test_geometry_inputs.PlacementPropagation.test_rigid_land_and_build_placement_translation) ... ok
+test_rounded_power_wire_end_follows_via (test_geometry_inputs.PlacementPropagation.test_rounded_power_wire_end_follows_via) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.208s
+
+OK
+test_12mm_uses_ground_below (test_reference_selection.ReferenceSelection.test_12mm_uses_ground_below) ... ok
+test_16mm_uses_closer_plane_above (test_reference_selection.ReferenceSelection.test_16mm_uses_closer_plane_above) ... ok
+test_missing_plane_is_not_pass (test_reference_selection.ReferenceSelection.test_missing_plane_is_not_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

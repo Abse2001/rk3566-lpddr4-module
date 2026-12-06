@@ -1,0 +1,14 @@
+{
+  "classification": "Experimental checkpoint, seven strict clearance failures and independent DDR checker failures remain; not ordering approval",
+  "candidate_copper_sha256": "72cc727ce72b002695d1b0ee40bbe6cf04f98d9f7926d0dffcf374bd2e4bf391",
+  "files": {
+    "gerbers.zip": {
+      "bytes": 2085844,
+      "sha256": "872e912e2165955d96e86b45b79b8de3aafa8167d244d5f7c104675a434340bf"
+    },
+    "board-package.zip": {
+      "bytes": 6643856,
+      "sha256": "778d2c48d5842542d5ca7fefc04cec8285d4370d394203ee5e3a776ba7393b4b"
+    }
+  }
+}

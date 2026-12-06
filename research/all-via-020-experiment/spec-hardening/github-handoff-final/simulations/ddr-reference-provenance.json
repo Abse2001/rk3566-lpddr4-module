@@ -1,0 +1,8 @@
+{
+  "reason": "User explicitly authorized DDR geometry changes for local 0.20 mm clearance experiment. The saved DDR identity comparison is retained, not treated as an electrical failure.",
+  "original_reference_sha256": "ed93cc8815efcf0d9b741b317796f00ec9aa0236e7236025be60c60e3851bc7f",
+  "candidate_copper_sha256": "72cc727ce72b002695d1b0ee40bbe6cf04f98d9f7926d0dffcf374bd2e4bf391",
+  "new_ddr_trace_count": 141,
+  "unchanged_native_script": true,
+  "unchanged_electrical_masks": true
+}

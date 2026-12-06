@@ -1,0 +1,65 @@
+[
+  {
+    "original_via_id": 909,
+    "net": "CM4_SD_DAT1",
+    "x_mm": 8.614244754990285,
+    "y_mm": -25.01433770447232,
+    "minimum_gap_mm": 0.18613267866016217,
+    "comparisons": 1,
+    "layers": "top"
+  },
+  {
+    "original_via_id": 1023,
+    "net": "VDDA_0V9",
+    "x_mm": 10.6798,
+    "y_mm": -20.416810439990275,
+    "minimum_gap_mm": 0.19315384349973108,
+    "comparisons": 2,
+    "layers": "top"
+  },
+  {
+    "original_via_id": 1024,
+    "net": "VDDA_0V9",
+    "x_mm": 11.3298,
+    "y_mm": -19.499715188615006,
+    "minimum_gap_mm": 0.1912537934439626,
+    "comparisons": 2,
+    "layers": "top"
+  },
+  {
+    "original_via_id": 1102,
+    "net": "CM4_GPIO14",
+    "x_mm": 18.4980211467291,
+    "y_mm": -23.68434289366994,
+    "minimum_gap_mm": 0.16861728123283368,
+    "comparisons": 1,
+    "layers": "top"
+  },
+  {
+    "original_via_id": 1150,
+    "net": "CM4_SCL0",
+    "x_mm": 24.599670456495545,
+    "y_mm": -26.5,
+    "minimum_gap_mm": 0.1620000000000026,
+    "comparisons": 2,
+    "layers": "bottom"
+  },
+  {
+    "original_via_id": 1224,
+    "net": "VCCA1V8_PMU",
+    "x_mm": 21.09805753442572,
+    "y_mm": -23.03441518360737,
+    "minimum_gap_mm": 0.1685081620035479,
+    "comparisons": 1,
+    "layers": "top"
+  },
+  {
+    "original_via_id": 1295,
+    "net": "CM4_nRPIBOOT",
+    "x_mm": 21.867712614924162,
+    "y_mm": -14.094863965306889,
+    "minimum_gap_mm": 0.18821314945195833,
+    "comparisons": 1,
+    "layers": "top"
+  }
+]

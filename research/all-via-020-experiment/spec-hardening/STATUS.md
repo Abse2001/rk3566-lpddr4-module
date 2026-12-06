@@ -1,6 +1,7 @@
 # Continued full-spec validation — local work in progress
 
-The current local geometry/screening candidate is `factory-polished-final/copper.json` plus `planes.json`: 20 strict outer-pad via clearances remain. `reference-layer-cleared` is still the most recent fabrication-export/readback checkpoint; its archive does not contain these newer trace changes. The previously delivered `si-fix-d` archive and public/saved board remain unchanged. No new ordering approval is implied.
+Current experimental GitHub handoff: `github-handoff-final`, seven strict vias / ten comparisons, native/readback basic geometry and physical drills passing, fresh generic suites complete. Independent RK DRC fails and other warnings remain. See repository-root `HANDOFF.md`; not order-approved. Saved/public board unchanged. Historical checkpoints follow.
+
 
 ## Completed improvements
 

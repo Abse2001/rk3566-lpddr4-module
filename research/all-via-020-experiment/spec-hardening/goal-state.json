@@ -1,11 +1,11 @@
 {
   "goal_complete": false,
-  "scope": "LOCAL ONLY. Preserve si-fix-d archive and saved/public v0.1.33. Do not push/order.",
-  "best_manufacturer_category_passing_candidate": "spec-hardening/pmic-redundant-checked",
-  "latest_strict_attempt": "spec-hardening/pmic-redundant-checked",
+  "scope": "Experimental GitHub branch publication authorized. No tscircuit push or order. Preserve saved/public board.",
+  "best_manufacturer_category_passing_candidate": "spec-hardening/github-handoff-final",
+  "latest_strict_attempt": "spec-hardening/github-handoff-final",
   "strict_baseline_affected_vias": 202,
-  "latest_strict_affected_vias": 9,
-  "latest_strict_comparisons": 13,
+  "latest_strict_affected_vias": 7,
+  "latest_strict_comparisons": 10,
   "latest_strict_basic_copper_faults": 0,
   "latest_strict_pair_failures": [],
   "completed_new_work": [
@@ -39,10 +39,9 @@
     "Latest SD-data three-via cluster shove is infeasible with hard clearances; PMU bottom bridge has no free exit at original width and requested fast-signal spacing. Both rejected; corrected nine-via checkpoint preserved."
   ],
   "next_actions": [
-    "Use fast local geometry checks to reject candidates before full native evaluation; batch independent local reroutes where direct moves fail",
-    "Finish remaining 9 strict outer-pad vias without new basic/hole/connectivity/pair failures",
-    "Regenerate planes, build/render/readback and full screening on combined accepted result",
-    "No push/order/publication; preserve original backup and published board"
+    "Finish seven strict outer-pad vias without transferring violations or disconnecting power planes",
+    "Reconcile independent RK checker route/pad inputs and strict nominal gaps without waiving failures",
+    "Resolve/review native/CAD warnings, PCIe impedance and actual device/fabricator/PDN/thermal/prototype qualification"
   ],
   "external_signoff_inputs_unverified": [
     "RK3566 and actual Samsung I/O/package/PVT models",
@@ -54,12 +53,12 @@
   "external_stalled_goal_turn_count": 0,
   "last_turn_progress_was_meaningful": true,
   "all_command_sessions_for_current_attempts_finished": true,
-  "latest_strict_polish": "9 strict outer-pad vias remain. Basic/native/static and physical same-net drill checks pass, fresh rules have no hard failures; full render/readback remains at 12.",
+  "latest_strict_polish": "7 strict vias remain. Native/readback basic gates, drills and fresh generic eyes pass; independent RK checker fails135 and native/CAD/model warnings remain. User authorized experimental GitHub publication with full handoff.",
   "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip",
   "latest_strict_manufacturer_rules_pass": true,
   "latest_strict_manufacturer_affected_vias": 0,
   "latest_strict_manufacturer_comparisons": 0,
   "best_fabrication_verified_candidate": "spec-hardening/reference-layer-cleared",
-  "latest_fabricated_readback_candidate": "spec-hardening/bga-passive-balanced-final",
-  "latest_fabricated_readback_strict_affected_vias": 12
+  "latest_fabricated_readback_candidate": "spec-hardening/github-handoff-final",
+  "latest_fabricated_readback_strict_affected_vias": 7
 }

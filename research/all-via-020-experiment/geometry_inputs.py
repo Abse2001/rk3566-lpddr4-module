@@ -14,7 +14,7 @@ def component_moves(copper):
     moves = copper.get('_component_moves', {})
     assert isinstance(moves, dict)
     for ref, move in moves.items():
-        assert ref.startswith(('C', 'R')) and ref[1:].isdigit(), ref
+        assert ref.startswith(('C', 'R', 'Y')) and ref[1:].isdigit(), ref
         assert set(move) == {'dx', 'dy'}, (ref, move)
         assert all(isinstance(move[k], (float, int)) and math.isfinite(move[k]) for k in ['dx', 'dy'])
         assert math.hypot(move['dx'], move['dy']) <= .25, (ref, 'local passive translation exceeds 0.25 mm')

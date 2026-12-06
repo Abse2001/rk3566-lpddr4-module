@@ -1,0 +1,20 @@
+{
+  "classification": "Original repository DDR checker; not a waiver of failures",
+  "source_sha256": "8787b3903ca3ec4b590a6262488acba5bc401a25a3e2c11812cde766e07294ae",
+  "adapted_sha256": "7d3fba6c03875511740fa67e4ab1bedc8c0fa58078e6dd5c4c903b61b1de1130",
+  "adapter_changes": [
+    "absolute import path",
+    "Bun.file JSON loader",
+    "DRC issue capture"
+  ],
+  "thresholds_and_validation_logic_unchanged": true,
+  "validator_package": "@tscircuit/fanout-solver@0.0.81",
+  "command": [
+    "/workspace/core/node_modules/.bin/tsx",
+    "/workspace/rk3566-clearance-sim/source/route/rk-check-adapted.mts",
+    "/workspace/rk3566-clearance-sim/research/hdmi-eco/si/ddr-board-precision.json",
+    "/workspace/rk3566-clearance-sim/source/route/ddr.input.json"
+  ],
+  "process_exit_code": 0,
+  "checker_result": "FAIL"
+}

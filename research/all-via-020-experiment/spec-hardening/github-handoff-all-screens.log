@@ -1,0 +1,7 @@
+{'name': 'operating-clock', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/operating_clock_sim.py'], 'exit_code': 0, 'seconds': 3.4}
+{'name': 'native-pair-sim', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'source/route/pair_sim.py'], 'exit_code': 0, 'seconds': 98.74}
+{'name': 'hdmi-frequency', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/hdmi_frequency_sweep.py'], 'exit_code': 0, 'seconds': 115.88}
+{'name': 'ddr-all-nets', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/ddr_all_nets.py'], 'exit_code': 0, 'seconds': 140.92}
+{'name': 'material-carrier', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'research/hdmi-eco/board_validation_checks.py', '/workspace/cm4-compatibility/audit/cm4io.zip'], 'exit_code': 0, 'seconds': 1.0}
+{'name': 'dphy', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'source/si/dphy_check.py'], 'exit_code': 0, 'seconds': 44.27}
+{'name': 'rules', 'command': ['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', 'source/si/rules_check.py'], 'exit_code': 0, 'seconds': 37.21}

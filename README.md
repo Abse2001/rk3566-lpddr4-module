@@ -1,5 +1,8 @@
 # RK3566 + LPDDR4 compute module (CM4 compatible)
 
+> **Experimental branch:** seven strict 0.20 mm via-clearance failures and independent DDR-checker discrepancies remain. See [HANDOFF.md](HANDOFF.md) for the exact candidate, ready-built experimental package, test results and remaining work. The repository-root circuit build remains the saved design.
+
+
 **HDMI protection and local power ECO: under review, not approved for ordering.** See [the current SI review](research/hdmi-eco/SI-REVIEW.md). The original status statements and fabrication outputs below predate this change. Use `python scripts/package-circuit.py` to export only board/build/fabrication source dependencies; simulation and solver files remain in GitHub. `npm run fabricate` writes the current Gerber/drill outputs to `dist/fabrication/gerbers/`.
 
 A 6-layer compute module built around the Rockchip RK3566 (U1, LCSC C2943786) and 2 GB of Samsung

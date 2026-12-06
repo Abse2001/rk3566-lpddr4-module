@@ -36,6 +36,13 @@ def partner(n):
 
 def geoms(layer, skip, raw_vias=False):
     out = []
+    if os.environ.get('PRESERVE_FAST_REFERENCES') and layer in ('inner1', 'inner4'):
+        signal_layer, separation = ('top', .111) if layer == 'inner1' else ('bottom', .091)
+        for t in cu['traces']:
+            if t['layer'] == signal_layer and t['net'] != skip and FAST.match(t['net']):
+                # GAP and half the new wire width are added by the router.
+                out.append(LineString([(q['x'], q['y']) for q in t['pts']]).buffer(
+                    t['w']/2 + 3*separation - GAP, 16))
     for p in pads:
         if p["layer"] == layer and p["net"] != skip:
             out.append(Point(p["x"], p["y"]).buffer(p["w"] / 2, 16) if p["shape"] == "circle" and not os.environ.get("SQUARE_PADS") else box(p["x"] - p["w"] / 2, p["y"] - p["h"] / 2, p["x"] + p["w"] / 2, p["y"] + p["h"] / 2))
@@ -90,8 +97,13 @@ def route(net):
         vu = unary_union(vobs) if vobs else None
         if vu is not None: viaok &= ~shapely.contains_xy(vu.buffer((max(GAP + VD / 2, 0.2 + 0.15 / 2) if os.environ.get("HOLE_RULE") else GAP + VD / 2) + M, 8), X, Y)  # hole 0.2 mm from copper
     # via holes keep 0.2 mm from other holes (edge to edge)
-    hs = [Point(v["x"], v["y"]) for v in cu["vias"] + fvias if v["net"] != net]
+    reuse_enabled = bool(os.environ.get('REUSE_EXISTING_VIAS'))
+    hs = [Point(v["x"], v["y"]) for v in cu["vias"] + fvias
+          if v["net"] != net or reuse_enabled]
     if hs: viaok &= ~shapely.contains_xy(unary_union(hs).buffer(0.2 + 0.15 + M), X, Y)
+    existing = [v for v in cu['vias'] if v['net'] == net] if reuse_enabled else []
+    reusable = (shapely.contains_xy(unary_union([Point(v['x'], v['y']).buffer(.06, 24)
+                 for v in existing]), X, Y) if existing else np.zeros_like(outside))
     for l in LAY: viaok &= free[l] | ~free[l]  # (shape only)
     # partner attraction: cells at pair pitch from the partner's trace on the same layer
     pn = partner(net); near = {}
@@ -132,6 +144,17 @@ def route(net):
     # PAIR_VIA: the second member must use exactly as many vias as its partner: the search state carries the via
     # count k and a goal counts only at k == target (without PAIR_VIA, k stays 0 and the search is the plain A*)
     target = int(os.environ["VIA_TARGET"]) if os.environ.get("VIA_TARGET") else (len(pvias) if (os.environ.get("PAIR_VIA") and pvias) else None)
+    plane_cost = {}
+    if os.environ.get('POWER_PLANES_COST'):
+        plane_input = json.load(open(os.environ['POWER_PLANES_COST']))
+        penalty = float(os.environ.get('PLANE_PENALTY', 30))
+        for layer in LAY:
+            polys = [Polygon([(q['x'], q['y']) for q in p['outer']],
+                              [[(q['x'], q['y']) for q in h] for h in p['holes']]).buffer(0)
+                     for p in plane_input if p['layer'] == layer and p['net'] not in (net, 'GND')]
+            if polys:
+                mask = shapely.contains_xy(unary_union(polys).buffer(W/2 + GAP + M, 16), X, Y)
+                plane_cost[layer] = np.where(mask, penalty, 1.)
     dist = {}; prev = {}; pq = []
     for s in S: s = s + (0,); dist[s] = 0.0; heapq.heappush(pq, (h(s[1], s[2]), 0.0, s))
     goal = set(T); D8 = [(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)]
@@ -149,14 +172,16 @@ def route(net):
             # channels between balls; check.py verifies the exact clearance afterwards)
             if dj and di and not (fl[j, ii] or fl[jj, i]) and not os.environ.get("DIAG"): continue
             c = G * (1.414 if dj and di else 1.0) * (1.0 if near[LAY[l]][jj, ii] or not pn else 1.6)
+            if LAY[l] in plane_cost:
+                c *= plane_cost[LAY[l]][jj, ii]
             ns = (l, jj, ii, k); nd = g_ + c
             if nd < dist.get(ns, 1e9): dist[ns] = nd; prev[ns] = s; heapq.heappush(pq, (nd + h(jj, ii), nd, ns))
         # no second layer change on the cell of the previous one (that is one through via, not two)
         pv = prev.get(s)
-        if viaok[j, i] and (target is None or k < target) and not (pv is not None and pv[1] == j and pv[2] == i and pv[0] != l):
+        if (viaok[j, i] or reusable[j, i]) and (target is None or k < target or reusable[j, i]) and not (pv is not None and pv[1] == j and pv[2] == i and pv[0] != l):
             for l2 in range(len(LAY)):
                 if l2 != l and free[LAY[l2]][j, i]:
-                    ns = (l2, j, i, k + 1 if target is not None else 0); nd = g_ + VIA_COST
+                    ns = (l2, j, i, k + (0 if reusable[j, i] else 1) if target is not None else 0); nd = g_ + (G if reusable[j, i] else VIA_COST)
                     if nd < dist.get(ns, 1e9): dist[ns] = nd; prev[ns] = s; heapq.heappush(pq, (nd + h(j, i), nd, ns))
     if not found:
         reach = {}
@@ -196,6 +221,8 @@ def route(net):
                 if s["layer"] == p["layer"] and abs(q["x"] - p["x"]) < G and abs(q["y"] - p["y"]) < G: s["pts"][e] = {"x": p["x"], "y": p["y"]}
     rv = []
     for v in vias:
+        if reusable[v[1], v[2]]:
+            continue
         q = {"x": round(x0 + v[2] * G, 4), "y": round(y0 + v[1] * G, 4), "d": VD, "hole": 0.15, "net": net}
         if not any(abs(q["x"] - r["x"]) < 1e-6 and abs(q["y"] - r["y"]) < 1e-6 for r in rv): rv.append(q)
     rt["nets"][net] = {"segs": rsegs, "vias": rv}
