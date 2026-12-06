@@ -1,0 +1,205 @@
+{
+  "classification": "Actual module topology with assumed 85-ohm differential source/load ports and capacitor ESL, generic pad/via parasitics; uncoupled model, no vendor transmitter/receiver/package models or carrier/endpoint link. Not PCIe compliance.",
+  "results": [
+    {
+      "case": "reference-layer-cleared",
+      "corner": "nominal",
+      "rate_Mbps": 5000,
+      "finite": true,
+      "crossing_skew_ps": 2.319374949932282,
+      "paths": {
+        "PCIE20_TXP": {
+          "before_cap": {
+            "wire_mm": 4.092760239680837,
+            "pad_mm": 0.1692719005675634,
+            "barrel_mm": 1.181,
+            "propagation_ps": 37.76406352556711,
+            "edges": 8,
+            "network_edges": 13
+          },
+          "after_cap": {
+            "wire_mm": 11.258264365683331,
+            "pad_mm": 0.30499712854406325,
+            "barrel_mm": 2.362,
+            "propagation_ps": 84.1405768687236,
+            "edges": 14,
+            "network_edges": 14
+          }
+        },
+        "PCIE20_TXN": {
+          "before_cap": {
+            "wire_mm": 3.8941324241485415,
+            "pad_mm": 0.18371081953986762,
+            "barrel_mm": 1.181,
+            "propagation_ps": 32.11269515407155,
+            "edges": 8,
+            "network_edges": 17
+          },
+          "after_cap": {
+            "wire_mm": 11.150685533107344,
+            "pad_mm": 0.285708217460007,
+            "barrel_mm": 2.362,
+            "propagation_ps": 83.3967853940697,
+            "edges": 14,
+            "network_edges": 14
+          }
+        }
+      },
+      "eye_height_mV": 2139.2069007541845,
+      "positive_eye_width_ps": 193.75,
+      "alignment_lag_ps": 181.25,
+      "best_phase_samples": 20,
+      "eye_fraction_of_ideal_2200mV": 0.9723667730700839
+    },
+    {
+      "case": "reference-layer-cleared",
+      "corner": "high_loading",
+      "rate_Mbps": 5000,
+      "finite": true,
+      "crossing_skew_ps": 2.2876870989805016,
+      "paths": {
+        "PCIE20_TXP": {
+          "before_cap": {
+            "wire_mm": 4.092760239680837,
+            "pad_mm": 0.1692719005675634,
+            "barrel_mm": 1.181,
+            "propagation_ps": 37.76406352556711,
+            "edges": 8,
+            "network_edges": 13
+          },
+          "after_cap": {
+            "wire_mm": 11.258264365683331,
+            "pad_mm": 0.30499712854406325,
+            "barrel_mm": 2.362,
+            "propagation_ps": 84.1405768687236,
+            "edges": 14,
+            "network_edges": 14
+          }
+        },
+        "PCIE20_TXN": {
+          "before_cap": {
+            "wire_mm": 3.8941324241485415,
+            "pad_mm": 0.18371081953986762,
+            "barrel_mm": 1.181,
+            "propagation_ps": 32.11269515407155,
+            "edges": 8,
+            "network_edges": 17
+          },
+          "after_cap": {
+            "wire_mm": 11.150685533107344,
+            "pad_mm": 0.285708217460007,
+            "barrel_mm": 2.362,
+            "propagation_ps": 83.3967853940697,
+            "edges": 14,
+            "network_edges": 14
+          }
+        }
+      },
+      "eye_height_mV": 2035.2345580671467,
+      "positive_eye_width_ps": 193.75,
+      "alignment_lag_ps": 203.125,
+      "best_phase_samples": 30,
+      "eye_fraction_of_ideal_2200mV": 0.9251066173032485
+    },
+    {
+      "case": "pcie-width-checked",
+      "corner": "nominal",
+      "rate_Mbps": 5000,
+      "finite": true,
+      "crossing_skew_ps": 1.5015232654824668,
+      "paths": {
+        "PCIE20_TXP": {
+          "before_cap": {
+            "wire_mm": 3.887427964131119,
+            "pad_mm": 0.1692719005675634,
+            "barrel_mm": 1.181,
+            "propagation_ps": 36.33411649555825,
+            "edges": 8,
+            "network_edges": 13
+          },
+          "after_cap": {
+            "wire_mm": 11.258264365683331,
+            "pad_mm": 0.30499712854406325,
+            "barrel_mm": 2.362,
+            "propagation_ps": 84.1405768687236,
+            "edges": 14,
+            "network_edges": 14
+          }
+        },
+        "PCIE20_TXN": {
+          "before_cap": {
+            "wire_mm": 3.8633224288902155,
+            "pad_mm": 0.18371081953986762,
+            "barrel_mm": 1.181,
+            "propagation_ps": 32.35731628189017,
+            "edges": 8,
+            "network_edges": 17
+          },
+          "after_cap": {
+            "wire_mm": 11.150685533107344,
+            "pad_mm": 0.285708217460007,
+            "barrel_mm": 2.362,
+            "propagation_ps": 83.3967853940697,
+            "edges": 14,
+            "network_edges": 14
+          }
+        }
+      },
+      "eye_height_mV": 2014.1245046391464,
+      "positive_eye_width_ps": 193.75,
+      "alignment_lag_ps": 178.125,
+      "best_phase_samples": 23,
+      "eye_fraction_of_ideal_2200mV": 0.9155111384723392
+    },
+    {
+      "case": "pcie-width-checked",
+      "corner": "high_loading",
+      "rate_Mbps": 5000,
+      "finite": true,
+      "crossing_skew_ps": 1.8859444228420839,
+      "paths": {
+        "PCIE20_TXP": {
+          "before_cap": {
+            "wire_mm": 3.887427964131119,
+            "pad_mm": 0.1692719005675634,
+            "barrel_mm": 1.181,
+            "propagation_ps": 36.33411649555825,
+            "edges": 8,
+            "network_edges": 13
+          },
+          "after_cap": {
+            "wire_mm": 11.258264365683331,
+            "pad_mm": 0.30499712854406325,
+            "barrel_mm": 2.362,
+            "propagation_ps": 84.1405768687236,
+            "edges": 14,
+            "network_edges": 14
+          }
+        },
+        "PCIE20_TXN": {
+          "before_cap": {
+            "wire_mm": 3.8633224288902155,
+            "pad_mm": 0.18371081953986762,
+            "barrel_mm": 1.181,
+            "propagation_ps": 32.35731628189017,
+            "edges": 8,
+            "network_edges": 17
+          },
+          "after_cap": {
+            "wire_mm": 11.150685533107344,
+            "pad_mm": 0.285708217460007,
+            "barrel_mm": 2.362,
+            "propagation_ps": 83.3967853940697,
+            "edges": 14,
+            "network_edges": 14
+          }
+        }
+      },
+      "eye_height_mV": 1882.549565595716,
+      "positive_eye_width_ps": 187.5,
+      "alignment_lag_ps": 200.0,
+      "best_phase_samples": 33,
+      "eye_fraction_of_ideal_2200mV": 0.8557043479980527
+    }
+  ]
+}

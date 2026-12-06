@@ -1,9 +1,9 @@
 """Compare rendered fabrication inputs to the candidate, then extract for DRC."""
 from pathlib import Path
-import json,collections,hashlib
+import json,collections,hashlib,sys,os
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
-E=Path(__file__).resolve().parent;C=E/'si-fix-d';P=Path('/workspace/rk3566-experimental-board');data=json.load(open(P/'index.circuit.json'));cu=json.load(open(C/'copper.json'));planes=json.load(open(C/'planes.json'));parts=collections.defaultdict(list)
+E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-d');P=Path(os.environ.get('BOARD_PACKAGE','/workspace/rk3566-experimental-board'));data=json.load(open(P/'index.circuit.json'));cu=json.load(open(C/'copper.json'));planes=json.load(open(C/'planes.json'));parts=collections.defaultdict(list)
 for x in data:parts[x['type']].append(x)
 assert not parts['source_failed_to_create_component_error']
 names={x['source_net_id']:x['name'] for x in parts['source_net']};tracenet={x['source_trace_id']:names[x['connected_source_net_ids'][0]] for x in parts['source_trace'] if x.get('connected_source_net_ids')}

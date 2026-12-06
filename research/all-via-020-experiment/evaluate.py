@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent
 ap=argparse.ArgumentParser();ap.add_argument('input');ap.add_argument('label');a=ap.parse_args();O=E/a.label;O.mkdir(exist_ok=True)
-cu=json.loads(Path(a.input).read_text());(O/'copper.json').write_text(json.dumps(cu)+'\n');p=json.loads((R/'source/design/pads.json').read_text());pls=json.loads((E/'planes-start.json').read_text())+cu.get('_extra_pours',[]);cuts={l:[] for l in ['top','inner1','inner2','inner3','inner4','bottom']}
+cu=json.loads(Path(a.input).read_text());(O/'copper.json').write_text(json.dumps(cu)+'\n');p=json.loads((R/'source/design/pads.json').read_text());pls=(json.load(open(os.environ['BASE_PLANES'])) if os.environ.get('BASE_PLANES') else json.loads((E/'planes-start.json').read_text())+cu.get('_extra_pours',[]));cuts={l:[] for l in ['top','inner1','inner2','inner3','inner4','bottom']}
 for t in cu['traces']:
  cuts[t['layer']].append((t['net'],LineString([(p['x'],p['y']) for p in t['pts']]).buffer(t['w']/2+.101,12)))
 for v in cu['vias']+[dict(v,net='GND') for v in p['footprintVias']]:

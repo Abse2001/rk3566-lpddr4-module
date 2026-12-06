@@ -23,7 +23,7 @@ class Network:
         self.port_mode=port_mode;self.driver=node('driver') if not port_mode else self.tx
         self.extra_caps=[]
         for ch in [m,c]:
-            cap=corner.get('via_cap',.3) if ch is m else .3
+            cap=corner.get('via_cap',.3) if ch is m else corner.get('secondary_via_cap',.3)
             for ns in ch.via_nodes:
                 for n in ns:self.extra_caps.append((node(n),cap/len(ns)*1e-12))
         self.esd=[node(n) for ref,n in m.pads.items() if ref.startswith('D')]
@@ -63,7 +63,9 @@ class Network:
                 series(a,b,ys);shunt(a,yg);shunt(b,yg)
         for a,cap in self.extra_caps:shunt(a,w*cap)
         conn_l=0 if self.reference else co.get('connector_L',.3)*1e-9
-        series(self.ma,self.cb,1/(.03+w*conn_l))
+        series_z=.03+w*conn_l
+        if co.get('series_cap_nF'):series_z+=1/(w*co['series_cap_nF']*1e-9)
+        series(self.ma,self.cb,1/series_z)
         if not self.reference:
             for a in [self.ma,self.cb]:shunt(a,w*co.get('connector_C',.2)*1e-12/2)
         for a in self.esd:
@@ -72,7 +74,8 @@ class Network:
             shunt(a,w*co.get('pad_C',.05)*1e-12)
         rhs=np.zeros(n,dtype=complex)
         if self.port_mode:
-            shunt(self.tx,1/50);shunt(self.rx,1/50);rhs[self.tx]=1/50
+            port_z=co.get('port_impedance',50)
+            shunt(self.tx,1/port_z);shunt(self.rx,1/port_z);rhs[self.tx]=1/port_z
         else:
             shunt(self.driver,1/1000);series(self.driver,self.tx,1/(w*.5e-9+.001))
             shunt(self.tx,w*.3e-12);shunt(self.rx,1/50+w*co.get('receiver_C',.5)*1e-12)

@@ -1,0 +1,62 @@
+{
+  "result": "PASS consistency checks",
+  "limitations": "Not manufacturer calibration. Etch/trapezoid, actual mask/material tolerances and full routed coupling are not characterized.",
+  "checks": [
+    {
+      "check": "homogeneous permittivity",
+      "result": {
+        "model": "2D quasi-static PEC nominal local section; no packages, vias, loss, dispersion or whole-board coupling",
+        "layer": "inner",
+        "width_mm": 0.1,
+        "edge_gap_mm": 0.1,
+        "dielectric_height_mm": 0.1,
+        "copper_thickness_mm": 0.0152,
+        "er": 4.36,
+        "mask_mm": 0.0,
+        "mesh_step_mm": 0.0025,
+        "lateral_half_extent_mm": 1.5,
+        "nodes": 410742,
+        "capacitance_F_per_m": 1.626260514846814e-10,
+        "vacuum_capacitance_F_per_m": 3.729955309281608e-11,
+        "effective_er": 4.360000000000088,
+        "single_or_odd_Z_ohm": 42.828456602651954,
+        "differential_Z_ohm": 85.65691320530391
+      },
+      "mesh_relative_change": 0.005220642503821038
+    },
+    {
+      "check": "outer mesh refinement",
+      "mesh_relative_change": 0.008153352974325179,
+      "result": {
+        "model": "2D quasi-static PEC nominal local section; no packages, vias, loss, dispersion or whole-board coupling",
+        "layer": "outer",
+        "width_mm": 0.1,
+        "edge_gap_mm": 0.1,
+        "dielectric_height_mm": 0.0764,
+        "copper_thickness_mm": 0.035,
+        "er": 3.91,
+        "mask_mm": 0.0152,
+        "mesh_step_mm": 0.0025,
+        "lateral_half_extent_mm": 1.5,
+        "nodes": 348290,
+        "capacitance_F_per_m": 1.2356527383013085e-10,
+        "vacuum_capacitance_F_per_m": 4.5082427815929243e-11,
+        "effective_er": 2.7408744341508333,
+        "single_or_odd_Z_ohm": 44.69175724427313,
+        "differential_Z_ohm": 89.38351448854625
+      }
+    },
+    {
+      "check": "matched old openEMS reference geometry",
+      "layer": "outer",
+      "reference_Z_ohm": 68.8,
+      "relative_difference": 0.022018771407158244
+    },
+    {
+      "check": "matched old openEMS reference geometry",
+      "layer": "inner",
+      "reference_Z_ohm": 59.34,
+      "relative_difference": 0.031012652201201307
+    }
+  ]
+}

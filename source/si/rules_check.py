@@ -1,7 +1,7 @@
 # Interface-level rule audit of the routed module (things check.py does not cover). Reads route/final copper,
 # planes, pads. Each rule prints PASS / WARN / FAIL with its numbers; writes si/out/rules.json.
-#  R1 reference continuity: every fast trace on inner3 lies over one inner2 island (no split crossing) and has no
-#     other-net copper under it on inner4 within w/2 + 3h; outer layers are covered by check.py
+#  R1 reference continuity: fast inner3 traces are screened against the nearest reference layer in Z;
+#     uncovered slots use the existing rise-length limit. Secondary reference coverage is reported too.
 #  R2 pair coupling: share of each pair's length where P and N run side by side (same layer, <= 0.45 mm apart)
 #  R3 group timing (calibrated delay model): MIPI data lane to clock (AMD UG863: +-8 ps), HDMI lane to lane
 #     (HDMI: 0.2 Tcharacter = 588 ps at 340 MHz; guideline 25 ps), eMMC HS200 / SD SDR104 data+cmd to clock
@@ -27,12 +27,13 @@ def tline(t): return LineString([(q["x"], q["y"]) for q in t["pts"]])
 def report(rule, level, msg, data=None):
     status[rule] = level; out[rule] = {"level": level, "summary": msg, "data": data}; print(f"{level:4s} {rule}: {msg}")
 # ---------- R1 reference continuity on inner3 ----------
-# A fast inner3 trace references inner2, 0.114 mm above it. What matters is how long it runs with no inner2 copper
-# over it (a slot in its return path): a slot much shorter than the signal's edge is invisible, so the limit per
-# interface is one tenth of the edge length, 0.1 x rise time x 145 mm/ns (stripline in FR-4). FAIL above the limit,
-# WARN above half. Also reported (WARN only): passes from one supply island to another (the return current changes
-# plane there and closes through the decoupling capacitors), and other-net copper under the trace on inner4 (the far
-# plane, 0.6 mm below: it carries only a small share of the return current).
+# Use the nearest reference in the selected stackup. In the 1.2 mm stackup,
+# inner4 GND is 0.115 mm away; inner2 is 0.748 mm away. The older 1.6 mm
+# stackup had inner2 closer. Keep the existing rise-length mask unchanged;
+# this remains a geometric return-path screen, not coupled EM compliance.
+from reference_planes import nearest_reference_layer
+PRIMARY = nearest_reference_layer("inner3", Z, ["inner2", "inner4"])
+SECONDARY = next(l for l in ["inner2", "inner4"] if l != PRIMARY)
 TR_PS = {"HDMI_TX": 75, "PCIE20": 60, "MIPI": 100, "USB_OTG0": 500, "EMMC": 400, "CM4_SD": 400}  # fastest 20-80 % edges
 def slot_limit(net):
     for k, tr in TR_PS.items():
@@ -42,9 +43,9 @@ isl = collections.defaultdict(list)
 for q in pl:
     g = Polygon([(a["x"], a["y"]) for a in q["outer"]], [[(a["x"], a["y"]) for a in h] for h in q["holes"]]).buffer(0)
     isl[(q["layer"], q["net"])].append(g)
-inner2 = {n: unary_union(gs) for (l, n), gs in isl.items() if l == "inner2"}
+inner2 = {n: unary_union(gs) for (l, n), gs in isl.items() if l == PRIMARY}
 i2all = unary_union(list(inner2.values()))
-in4 = [(t["net"], tline(t).buffer(t["w"] / 2)) for t in cu["traces"] if t["layer"] == "inner4" and t["net"] != "GND" and len(t["pts"]) > 1]
+in4 = [(t["net"], tline(t).buffer(t["w"] / 2)) for t in cu["traces"] if t["layer"] == SECONDARY and t["net"] != "GND" and len(t["pts"]) > 1]
 in4t = STRtree([g for _, g in in4]) if in4 else None
 slots, cross, under4, flen, unc = [], [], collections.defaultdict(float), 0.0, 0.0
 for t in cu["traces"]:
@@ -63,9 +64,9 @@ for t in cu["traces"]:
             if x > 0: under4[in4[i][0]] += x
 bad1 = [x for x in slots if x[1] > x[2]]
 report("R1_reference", "FAIL" if bad1 else ("WARN" if slots or cross or under4 else "PASS"),
-       f"fast inner3 traces: {flen:.0f} mm, {unc:.1f} mm without inner2 copper above; slots over the limit: {len(bad1)}" + (" " + str(bad1[:4]) if bad1 else "") +
-       f"; over half the limit: {len(slots) - len(bad1)}; trace pieces passing between supply islands: {len(cross)}; length over other-net inner4 copper: {sum(under4.values()):.1f} mm",
-       {"slots": slots, "island_crossings": cross, "inner4_under_mm": {k: round(v, 1) for k, v in under4.items()}})
+       f"fast inner3 traces: {flen:.0f} mm, {unc:.1f} mm without nearest {PRIMARY} reference copper; slots over the limit: {len(bad1)}" + (" " + str(bad1[:4]) if bad1 else "") +
+       f"; over half the limit: {len(slots) - len(bad1)}; trace pieces passing between supply islands: {len(cross)}; length over other-net secondary {SECONDARY} copper: {sum(under4.values()):.1f} mm",
+       {"primary_layer": PRIMARY, "primary_distance_mm": abs(Z["inner3"]-Z[PRIMARY]), "secondary_layer": SECONDARY, "slots": slots, "island_crossings": cross, "secondary_under_mm": {k: round(v, 1) for k, v in under4.items()}})
 # ---------- R2 pair coupling ----------
 names = {t["net"] for t in cu["traces"]}
 pairs = []

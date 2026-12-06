@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "net": "HDMI_TX_CLKP",
+      "frequency_Hz": 100000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_CLKP",
+      "frequency_Hz": 1000000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_CLKP",
+      "frequency_Hz": 3000000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_CLKP",
+      "frequency_Hz": 6000000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_D1N",
+      "frequency_Hz": 100000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_D1N",
+      "frequency_Hz": 1000000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_D1N",
+      "frequency_Hz": 3000000000.0,
+      "absolute_error": 0.0
+    },
+    {
+      "net": "HDMI_TX_D1N",
+      "frequency_Hz": 6000000000.0,
+      "absolute_error": 0.0
+    }
+  ]
+}

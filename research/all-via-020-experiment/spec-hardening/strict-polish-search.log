@@ -1,0 +1,40 @@
+{'via_index': 1144, 'net': 'PMIC_SLEEP', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1137, 'net': 'CM4_SCL0', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1003, 'net': 'XOUT24M_R', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1260, 'net': 'VCC_1V8', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1211, 'net': 'VCCA1V8_PMU', 'status': 'no safe direct jump', 'pad_clear_candidates': 24, 'own_contacts': 0}
+{'via_index': 1089, 'net': 'CM4_GPIO14', 'status': 'no safe direct jump', 'pad_clear_candidates': 24, 'own_contacts': 0}
+{'via_index': 1314, 'net': 'EMMC_D4', 'status': 'moved seed', 'old': [20.663232784824043, -12.568940505950836], 'new': [20.638232784824044, -12.593940505950837], 'distance_mm': 0.03535533905932741, 'hole_deficit_mm': 0.05395929511543002, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1345, 'net': 'GND', 'status': 'moved seed', 'old': [20.889286551632015, -2.334215748319919], 'new': [20.889286551632015, -2.309215748319919], 'distance_mm': 0.024999999999999967, 'hole_deficit_mm': 0.01614192205147491, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1147, 'net': 'PMIC_SLEEP', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1115, 'net': 'SARADC_VIN3', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 895, 'net': 'VCCIO_SD', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1322, 'net': 'VCC_3V3', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 896, 'net': 'CM4_SD_DAT1', 'status': 'moved seed', 'old': [8.615098324291155, -24.99989835648705], 'new': [8.640098324291156, -24.974898356487053], 'distance_mm': 0.03535533905932733, 'hole_deficit_mm': 0.047010777406239046, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1133, 'net': 'CM4_GPIO20', 'status': 'direct jump needs reroute', 'best_deficit_mm': 0.09933900443858668}
+{'via_index': 1282, 'net': 'CM4_nRPIBOOT', 'status': 'moved seed', 'old': [21.8569455126396, -14.087031833461799], 'new': [21.8569455126396, -14.062031833461798], 'distance_mm': 0.024999999999999967, 'hole_deficit_mm': 0.058972816270424944, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1299, 'net': 'CM4_PCIe_CLK_nREQ', 'status': 'moved seed', 'old': [21.63999707338143, -13.765399877083622], 'new': [21.68999707338143, -13.740399877083622], 'distance_mm': 0.05590169943749469, 'hole_deficit_mm': 0.07317014994344939, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1011, 'net': 'VDDA_0V9', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1289, 'net': 'EMMC_D6', 'status': 'moved seed', 'old': [21.75455, -5.105000000000004], 'new': [21.75455, -5.130000000000004], 'distance_mm': 0.025000000000000022, 'hole_deficit_mm': 0.007616591150725827, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 838, 'net': 'CM4_SD_CLK', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 839, 'net': 'CM4_SD_CLK', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1010, 'net': 'VDDA_0V9', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1116, 'net': 'SARADC_VIN3', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 969, 'net': 'VCCA_1V8', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 0}
+{'via_index': 1347, 'net': 'GND', 'status': 'moved seed', 'old': [20.907286551632016, -7.643464007375712], 'new': [20.907286551632016, -7.618464007375712], 'distance_mm': 0.024999999999999967, 'hole_deficit_mm': 0.00016006970982013202, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 1346, 'net': 'GND', 'status': 'moved seed', 'old': [20.659440240913312, -8.406396448173181], 'new': [20.659440240913312, -8.431396448173182], 'distance_mm': 0.025000000000000022, 'hole_deficit_mm': 0.039447109065463504, 'max_basic_copper_deficit_mm': 0.0}
+{'via_index': 844, 'net': 'VCC3V3_SD', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 880, 'net': 'VDDA0V9_PMU', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 892, 'net': 'VCCIO_SD', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 992, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1021, 'net': 'VCCA1V8_IMAGE', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 985, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1202, 'net': 'PMIC_INT_L', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 559, 'net': 'VCC_DDR', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 910, 'net': 'RK809_SPK_HP', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1235, 'net': 'VCC_1V8', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 994, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1028, 'net': 'VCC3V3_PMU', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 1327, 'net': 'VCC_3V3', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 982, 'net': 'VCC3V3_SYS', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}
+{'via_index': 601, 'net': 'GND', 'status': 'no safe direct jump', 'pad_clear_candidates': 0, 'own_contacts': 1}

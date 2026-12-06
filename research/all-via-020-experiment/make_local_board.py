@@ -1,8 +1,8 @@
 """Build a separate reviewable circuit package from the final experimental geometry."""
 from pathlib import Path
-import json,math,shutil,sys
+import json,math,shutil,sys,os
 from shapely.geometry import Polygon,LineString
-R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-d');P=Path('/workspace/rk3566-experimental-board');P.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-d');P=Path(os.environ.get('BOARD_PACKAGE','/workspace/rk3566-experimental-board'));P.mkdir(exist_ok=True)
 manifest=json.loads((R/'research/hdmi-eco/si/circuit-package-manifest.json').read_text())
 for name in set(manifest)|{'tscircuit.config.json'}:
  f=P/name;f.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(R/name,f)
@@ -29,8 +29,8 @@ for i,p in enumerate(planes):
 # Remove unused old board-data chunks from the isolated package only.
 for f in (P/'board-data').glob('*.ts'):
  if f.name!='index.ts':f.unlink()
-pkg=json.loads((P/'package.json').read_text());pkg['name']='rk3566-lpddr4-module-local-via020-experiment';pkg['version']='0.1.33-experiment-via020';(P/'package.json').write_text(json.dumps(pkg,indent=2)+'\n');cfg=json.loads((P/'tscircuit.config.json').read_text());cfg.pop('buildCommand',None);(P/'tscircuit.config.json').write_text(json.dumps(cfg,indent=2)+'\n')
-(P/'README.md').write_text('Local experiment only. Not published or approved for ordering. Run npm run fabricate. Geometry and simulation evidence: /workspace/rk3566-upstream-si/research/all-via-020-experiment/REPORT.md\n')
+pkg=json.loads((P/'package.json').read_text());pkg['name']='rk3566-lpddr4-module-local-via020-experiment';pkg['version']='0.1.33-experiment-via020';pkg['scripts']['fabricate']='npm run build && node --stack-size=4096 --import tsx export-gerbers.mts';(P/'package.json').write_text(json.dumps(pkg,indent=2)+'\n');cfg=json.loads((P/'tscircuit.config.json').read_text());cfg.pop('buildCommand',None);(P/'tscircuit.config.json').write_text(json.dumps(cfg,indent=2)+'\n')
+(P/'README.md').write_text(f'Local experiment only. Not published or approved for ordering. Run npm run fabricate. Exact geometry and evidence directory: {C}\n')
 (C/'experimental-board-data.json').write_text(json.dumps(d,separators=(',',':'))+'\n');print('Prepared local board package',P,flush=True)
 
 # Stop fabrication if a manual trace or via is dropped by the circuit renderer.

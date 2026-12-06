@@ -4,6 +4,7 @@ Keeps trace topology, widths, layers, drill sizes and pads fixed. Never writes p
 from pathlib import Path
 import json,math,sys,os,time
 from collections import defaultdict
+from contact_geometry import contact_halfplanes
 import numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
@@ -16,6 +17,7 @@ cu=json.loads(Path(sys.argv[1]).read_text());dest=Path(sys.argv[2]);pd=json.load
 for pi,pl in enumerate(cu.get('_extra_pours',[])):
  xs=[v['x'] for v in pl['outer']];ys=[v['y'] for v in pl['outer']];pads.append(dict(net=pl['net'],layer=pl['layer'],shape='circle',x=(min(xs)+max(xs))/2,y=(min(ys)+max(ys))/2,w=max(xs)-min(xs),h=max(ys)-min(ys),ref='EXTRA_COPPER_'+str(pi),names=[]))
 coords=[];keys={};frozen=set();via_nodes=[];node_half=defaultdict(float)
+MOVABLE={n for n in os.environ.get('MOVABLE_NETS','').split(',') if n}
 def node(key,x,y):
  if key not in keys:keys[key]=len(coords);coords.append([x,y])
  return keys[key]
@@ -24,7 +26,7 @@ via_at={}
 for i,v in enumerate(vias):
  k=node(('v',v['net'],round(v['x'],3),round(v['y'],3)),v['x'],v['y']);via_nodes.append(k);node_half[k]=max(node_half[k],v['d']/2)
  for l in ['top','inner1','inner2','inner3','inner4','bottom']:via_at[(v['net'],round(v['x'],3),round(v['y'],3),l)]=k
- if v.get('_fp') or v.get('_lock_position'):frozen.add(k)
+ if v.get('_fp') or v.get('_lock_position') or (MOVABLE and v['net'] not in MOVABLE):frozen.add(k)
 trace_nodes=[]
 for t in cu['traces']:
  ns=[]
@@ -32,6 +34,7 @@ for t in cu['traces']:
   key=(t['net'],round(q['x'],3),round(q['y'],3),t['layer']);k=via_at.get(key)
   if k is None:k=node(('t',)+key,q['x'],q['y'])
   ns.append(k);node_half[k]=max(node_half[k],t['w']/2)
+  if MOVABLE and t['net'] not in MOVABLE:frozen.add(k)
  trace_nodes.append(ns)
 xy=np.array(coords);origin=xy.copy();N=len(coords);padg=[]
 if os.environ.get('LOCAL_BOX'):
@@ -59,6 +62,9 @@ for it in range(rounds):
  start=time.monotonic();row=[];col=[];val=[];rhs=[];soft=[];hard=[];closevias=set();violations=0
  def constraint(terms,required,penalty=None):
   # terms are coefficients of coordinate deltas; evaluate RHS externally.
+  # This local mode optimizes only selected nets. Unchanged background is
+  # validated by the independent full-board gate, not adjusted to solver margins.
+  if MOVABLE and not any(k not in frozen and abs(c)>1e-12 for k,axis,c in terms):return
   idx=len(rhs)
   for k,axis,c in terms:
    if abs(c)>1e-12:row.append(idx);col.append(2*k+axis);val.append(c)
@@ -132,13 +138,9 @@ for it in range(rounds):
  # Retain every original via-in-pad contact using a conservative inner overlap region.
  for vi,pi in padcontact:
   v=vias[vi];p=pads[pi];k=via_nodes[vi];r=v['d']/2-.006
-  if p['shape']=='circle':
-   rr=(r+p['w']/2)*math.cos(math.pi/16)
-   for ang in np.linspace(0,2*math.pi,16,endpoint=False):
-    n=np.array([math.cos(ang),math.sin(ang)]);constraint([(k,j,n[j]) for j in (0,1)],rr-float(n@(xy[k]-[p['x'],p['y']])))
-  else:
-   for axis,center,half in [(0,p['x'],p['w']/2+r),(1,p['y'],p['h']/2+r)]:
-    constraint([(k,axis,1)],center+half-xy[k,axis]);constraint([(k,axis,-1)],xy[k,axis]-center+half)
+  if k in frozen:continue
+  for nx,ny,support in contact_halfplanes(p,r):
+   constraint([(k,0,nx),(k,1,ny)],support-nx*(xy[k,0]-p['x'])-ny*(xy[k,1]-p['y']))
  # Hard board and mounting-hole bounds.
  bounds=[]
  for k in range(N):

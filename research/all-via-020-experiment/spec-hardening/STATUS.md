@@ -1,6 +1,6 @@
 # Continued full-spec validation — local work in progress
 
-The current improved candidate is `ddr-checked/copper.json` plus `planes.json`. It supersedes `checked/` for DDR timing. The previously delivered `si-fix-d` archive and public/saved board remain unchanged. No new ordering approval is implied.
+The current manufacturer-category passing candidate is `reference-layer-cleared/copper.json` plus `planes.json`. It supersedes `ddr-checked` for return-path geometry. The previously delivered `si-fix-d` archive and public/saved board remain unchanged. No new ordering approval is implied.
 
 ## Completed improvements
 
@@ -52,3 +52,23 @@ Two eMMC vias were trapped between four unused BGA lands: at 0.5 mm pitch, a cen
 The LP's soft hole targets are optimization/diagnostic slack, not relaxed acceptance rules. Independent strict DRC remains the hard acceptance gate. No strict experiment has replaced `ddr-checked` or the archived si-fix-d board. Next work: identify other trapped via placements, test discrete moves to legal source-pad/escape positions, locally reroute only the affected segments when necessary, then restore pair timing and rerun the complete geometry/electrical checks.
 
 JLC's current impedance-calculator guide still explicitly bases 4–8-layer calculations on NP-155F. The selected TG135 description alone does not establish that construction: [official calculator guide](https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator). No fabrication material was silently changed.
+
+## Corrected 1.2 mm return-reference audit and checked fabrication checkpoint
+
+The old R1 audit retained the 1.6 mm stackup's choice of inner2 as the primary reference. At the selected 1.2 mm Z coordinates, inner4 GND is 0.115 mm from inner3; inner2 is 0.748 mm away. Correcting that choice, without changing the original rise-length mask, exposed five over-limit uncovered slots in the prior candidate. Regenerating ground from the current copper removed obsolete holes, but did not clear those five slots.
+
+Five slow trace pieces (four VCC3V3_PMU pieces forming one tree, and one GPIO14 piece) were moved from inner4 to inner2. Their XY coordinates and widths are unchanged; no vias were added. Every DDR and high-speed trace geometry remains identical to `ddr-checked`. The planes were rebuilt and power islands re-cut around current copper. The resulting `reference-layer-cleared` has zero manufacturer-category clearance/basic DRC faults, all 237 nets connected, zero physical drill-spacing faults, all 17 static pair masks passing and zero corrected primary-reference hard failures. Five reference warnings remain. This is geometric screening, not EM compliance.
+
+All 146 DDR, 48 HDMI, nine operating-clock, 17 native pair and D-PHY simulations were rerun; eight material/channel sensitivity cases pass. The five VDDQ conditional DC loads were rerun too. Native R2/R3/R4/R5 warnings are retained. Models remain generic and the material envelope remains assumed.
+
+The separate `/workspace/rk3566-reference-fixed-board` package was rendered and exported successfully to 15 fabrication files. A Node stack-size flag resolved exporter recursion on large pours without changing/simplifying geometry. Rendered readback passes correspondence and independent manufacturer-category DRC/connectivity. The local `rk3566-reference-fixed-local-experiment.zip` contains only board/build/fabrication inputs and outputs; simulation/solver files stay outside it. See `reference-layer-cleared/package-manifest.json` for hashes. It is not order approval.
+
+## Strict blanket clearance experiments and PCIe impedance screening
+
+The best strict branch before the latest polish is `ground-contact-checked`: 40 affected vias / 69 comparisons, two basic copper faults, two CSI skew failures, all nets connected. It is NOT accepted. Two connector escape transitions needed explicit off-pad connections; one GND via was relocated with short local routes. Those changes require renewed return-path qualification. A discovered LP diagonal via-pad contact approximation was replaced with conservative rounded-rectangle halfplanes; two regression tests pass. The latest eight small discrete moves are being evaluated separately and cannot replace the passing candidate without the full gates.
+
+Rockchip's RK3566 Hardware Design Guide V1.1 table 2-37 specifies PCIe TX/RX 85 ohm differential +/-10%, refclk 100 ohm +/-10%. Finite-copper 2D cross-section screening found the mostly uncoupled 0.10 mm pre-cap sections may be too high in impedance. A separate 0.17 mm width trial passes geometric rules, but is not accepted into the fabricated checkpoint. Nominal uncoupled outer/inner single-ended estimates are 41.69/42.92 ohm; widths 0.15–0.19 mm give 39.18–45.63 ohm across these layers. This width sweep is an assumption, not a guaranteed etch/material range. Close coupled pairs must not blindly receive the same width.
+
+The cross-section solver passed mesh refinement and homogeneous-dielectric consistency checks and agrees within 2.2–3.1% with the repository's older zero-thickness openEMS reference geometries. Actual fabrication impedance, 3D transitions and device compliance remain unverified. A full-module generic PCIe topology model now includes both sides of the existing 100 nF 0201 AC caps. Both candidates have positive synthetic eyes at nominal/high assumed loading; widening reduces modeled crossing skew but also reduces eye height, so no blanket improvement is claimed. New optional network model parameters preserve existing HDMI responses exactly at eight comparison points.
+
+The eight-move `strict-polish-checked` trial finished with 39 affected vias but 90 comparisons (worse than 69), two copper faults and the same two CSI skew failures; connectivity remains intact. It was rejected as an overall improvement. The best strict branch remains `ground-contact-checked`.

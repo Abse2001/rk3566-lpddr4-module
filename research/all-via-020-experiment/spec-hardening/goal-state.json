@@ -1,16 +1,15 @@
 {
   "goal_complete": false,
   "scope": "LOCAL ONLY. Preserve si-fix-d archive and saved/public v0.1.33. Do not push/order.",
-  "best_manufacturer_category_passing_candidate": "spec-hardening/ddr-checked",
-  "latest_strict_attempt": "spec-hardening/emmc-escape-checked",
+  "best_manufacturer_category_passing_candidate": "spec-hardening/reference-layer-cleared",
+  "latest_strict_attempt": "spec-hardening/ground-contact-checked",
   "strict_baseline_affected_vias": 202,
-  "latest_strict_affected_vias": 46,
-  "latest_strict_comparisons": 82,
-  "latest_strict_basic_copper_faults": 4,
+  "latest_strict_affected_vias": 40,
+  "latest_strict_comparisons": 69,
+  "latest_strict_basic_copper_faults": 2,
   "latest_strict_pair_failures": [
     "MIPI_CSI_RX_D2P",
-    "MIPI_CSI_RX_D3P",
-    "MIPI_DSI_TX1_D3P"
+    "MIPI_CSI_RX_D3P"
   ],
   "completed_new_work": [
     "HDMI D1 and DSI D2 static matching improved to near zero",
@@ -19,14 +18,17 @@
     "146 generic DDR and48 HDMI cases positive; native17pair andDPHY rerun",
     "Selected Samsung LPDDR4X voltage compatibility confirmed from actual rendered MPN",
     "Previously omitted VDDQ DC rail tested for five explicit load scenarios",
-    "Strict blanket clearance diagnostics and two discrete eMMC escape moves"
+    "Strict blanket clearance diagnostics and two discrete eMMC escape moves",
+    "Corrected nearest-reference selection for 1.2 mm stackup; five slow trace layer changes clear five return-path hard failures without changing fast trace geometry",
+    "Full native suites and fabrication readback rerun on reference-layer-cleared",
+    "Conservative via-pad LP contact geometry and regression checks",
+    "Nominal PCIe cross-section and full-module AC-cap topology screening; width trial separate"
   ],
   "next_actions": [
-    "Inspect remaining strict via-to-pad pockets; try legal source-pad-centre/discrete local placements",
-    "Use local A* only for affected trace sections when continuous shoves cannot escape",
-    "Retune three pair failures only after strict geometry stabilizes",
-    "Rerun DDR timing/material/eyes for changed geometry; never reuse old inputs silently",
-    "Generate and verify a new fabrication package only for an accepted final candidate"
+    "Inspect latest strict discrete polish; retain only improvements with connectivity intact",
+    "Resolve strict trapped via pockets with affected-section local rerouting, then restore CSI skew",
+    "Assess coupled/uncoupled PCIe sections against manufacturer 85 ohm target and actual fabrication stackup",
+    "Keep full model limitations visible; do not equate generic positive eyes to whole-board compliance"
   ],
   "external_signoff_inputs_unverified": [
     "RK3566 and actual Samsung I/O/package/PVT models",
@@ -37,5 +39,7 @@
   ],
   "external_stalled_goal_turn_count": 0,
   "last_turn_progress_was_meaningful": true,
-  "all_command_sessions_for_current_attempts_finished": true
+  "all_command_sessions_for_current_attempts_finished": true,
+  "latest_strict_polish": "Rejected strict-polish-checked: 39 vias but 90 comparisons, versus 40/69 in ground-contact-checked; 2 copper/2 CSI faults remain",
+  "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip"
 }

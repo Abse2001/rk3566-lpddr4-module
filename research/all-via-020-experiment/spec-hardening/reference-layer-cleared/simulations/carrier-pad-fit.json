@@ -1,0 +1,53 @@
+{
+  "source": "Official CM4IOv5 Module1 footprint",
+  "matched_numbered_pads": 200,
+  "connector_axis_result": "PASS",
+  "max_connector_axis_error_mm": 4.123597286862522e-13,
+  "max_longitudinal_grid_residual_mm": 1.4210854715202004e-14,
+  "solder_tail_center_difference_mm": 0.18500000000040018,
+  "row_offsets": {
+    "connector_1_parity_0": {
+      "mean_solder_tail_offset_mm": [
+        0.18500000000040018,
+        -1.4210854715202004e-14
+      ],
+      "max_pitch_grid_residual_mm": 1.4210854715202004e-14
+    },
+    "connector_1_parity_1": {
+      "mean_solder_tail_offset_mm": [
+        -0.18499999999960437,
+        -1.4210854715202004e-14
+      ],
+      "max_pitch_grid_residual_mm": 1.4210854715202004e-14
+    },
+    "connector_2_parity_0": {
+      "mean_solder_tail_offset_mm": [
+        0.18500000000040018,
+        -1.4210854715202004e-14
+      ],
+      "max_pitch_grid_residual_mm": 1.4210854715202004e-14
+    },
+    "connector_2_parity_1": {
+      "mean_solder_tail_offset_mm": [
+        -0.18499999999957595,
+        -1.4210854715202004e-14
+      ],
+      "max_pitch_grid_residual_mm": 1.4210854715202004e-14
+    }
+  },
+  "transform": [
+    [
+      -1.0,
+      1.905549805405956e-17
+    ],
+    [
+      -1.905549805405956e-17,
+      -1.0
+    ]
+  ],
+  "translation": [
+    195.5000000000004,
+    -121.50000000000001
+  ],
+  "limits": "Module plug and carrier receptacle solder-pad row spacings differ (2.71 vs 3.08 mm). Their pad centers must not be compared as identical land patterns. Mating height, housing tolerances, retention, board warpage and assembly clearance still require supplier/CAD or hardware confirmation."
+}
