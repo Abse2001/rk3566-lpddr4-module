@@ -21,5 +21,5 @@ assert all(not v for v in json.load(open(C/'rendered-checked/drill-spacing.json'
 summary['rendered_geometry_checks']='PASS';summary['fabrication_file_count']=15
 (C/'results-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 files={str(p.relative_to(E)):hashlib.sha256(p.read_bytes()).hexdigest() for root in [C] for p in root.rglob('*') if p.is_file() and p.name!='evidence-hashes.json'}
-for n in ['REPORT.md','saved-board-preservation.log','evaluate.py','drill_count.py','prepare_simulation.py','fix_skew_local.py','fix_pcie_local.py','fix_hdmi_clock_local.py','tune_pairs_experiment.py','global_nudge.py','verify_rendered.py','finalize_evidence.py']:files[n]=hashlib.sha256((E/n).read_bytes()).hexdigest()
+for n in ['REPORT.md','saved-board-preservation.log','evaluate.py','drill_count.py','prepare_simulation.py','fix_skew_local.py','fix_pcie_local.py','fix_hdmi_clock_local.py','tune_pairs_experiment.py','global_nudge.py','make_local_board.py','verify_rendered.py','finalize_evidence.py']:files[n]=hashlib.sha256((E/n).read_bytes()).hexdigest()
 (C/'evidence-hashes.json').write_text(json.dumps(files,indent=2)+'\n');print(json.dumps(summary,indent=2))

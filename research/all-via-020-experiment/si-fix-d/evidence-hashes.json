@@ -52,9 +52,10 @@
   "prepare_simulation.py": "a7b4fec55bd867687a669e493193e8ec65a51e350f3ff476d4d1c0b1e18d8b4f",
   "fix_skew_local.py": "f4436523d2b8c1d1c6934d1b14595fa5b44ce0bc91e36a1e26470bfe58121739",
   "fix_pcie_local.py": "9ad3b1e6431f0d5c28bfd75ebbbf4f5f338423d69d356c8a6c2b6bb86cd6642a",
-  "fix_hdmi_clock_local.py": "75ad0e1ae5f720a0a5dccfc7221edaf63a4eb667049a35f1ebf385bc5e9b6cb2",
+  "fix_hdmi_clock_local.py": "feb4caf8ea1c09b86918d094f11e0e8b9542309d145f6d387bf946d37c1d0b43",
   "tune_pairs_experiment.py": "b1c2082fe16e880a65ebbb556a7d36ccc2632851ac3833f9db9cb4c4189bdaa7",
   "global_nudge.py": "a7d3fc1591263e15313e56945acc913abf117a566daedac4860e20ada8198731",
+  "make_local_board.py": "25b35b1117bb272d4c22fd5eec7f59fea09c55d9e12735135edb2457a33b021a",
   "verify_rendered.py": "d400223d8d6888f67f4af35d1701d4a60663c3c649965c0b7f7867b40a7d8df2",
-  "finalize_evidence.py": "65678c192bf4a8e2d78ff12fc215dd2c16bfe042976c64f9da77fda99867f807"
+  "finalize_evidence.py": "3a4972a6c4564523b32d374762490a8c11e13f8507372290dbf4174da333e746"
 }

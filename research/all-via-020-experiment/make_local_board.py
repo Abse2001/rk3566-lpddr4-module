@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,math,shutil,sys
 from shapely.geometry import Polygon,LineString
-R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-b');P=Path('/workspace/rk3566-experimental-board');P.mkdir(exist_ok=True)
+R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-d');P=Path('/workspace/rk3566-experimental-board');P.mkdir(exist_ok=True)
 manifest=json.loads((R/'research/hdmi-eco/si/circuit-package-manifest.json').read_text())
 for name in set(manifest)|{'tscircuit.config.json'}:
  f=P/name;f.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(R/name,f)
