@@ -1,0 +1,2 @@
+FAILED VCCA1V8_PMU reached cells per layer: {'bottom': 1} start free: [True, True] goal via ok: [False, False, False, False, False, False, False]
+FAILED: not all nets routed

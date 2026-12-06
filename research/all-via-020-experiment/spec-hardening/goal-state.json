@@ -35,10 +35,11 @@
     "Removed trapped PMIC_SLEEP via using existing transitions and a local inner2 connection; 11 strict vias remain and no hard fresh power/reference failures",
     "Centered SD supply via and adjusted two local 1V8 power neck endpoints by 6 micrometres; native 10 strict vias remain; newest not yet full build/simulation validated",
     "Removed redundant parallel VCC_1V8 via1273 and its 21 micrometre top stub, preserving the existing wide paths and via1274. Final planes refilled; 9 strict vias, native geometry/static gates pass, fresh power/rules have zero hard failures and unchanged maximum VCC_1V8 drop66.4mV/current0.7A under the declared load model.",
-    "Independent same-net physical drill check rejected initial 9-via stage (one 0.194499mm gap). Moving the left via transferred faults and was rejected. Removed that redundant PMIC FB5 transition and duplicate tiny stubs instead; all existing 0.3mm paths through via1248 remain. pmic-redundant-checked: 9 strict vias/13comparisons, basic0, open0, static0, physical drill0, fresh rules0hardfail; VCC_1V8 generic DC drop66.4mV and max via0.7A unchanged."
+    "Independent same-net physical drill check rejected initial 9-via stage (one 0.194499mm gap). Moving the left via transferred faults and was rejected. Removed that redundant PMIC FB5 transition and duplicate tiny stubs instead; all existing 0.3mm paths through via1248 remain. pmic-redundant-checked: 9 strict vias/13comparisons, basic0, open0, static0, physical drill0, fresh rules0hardfail; VCC_1V8 generic DC drop66.4mV and max via0.7A unchanged.",
+    "Latest SD-data three-via cluster shove is infeasible with hard clearances; PMU bottom bridge has no free exit at original width and requested fast-signal spacing. Both rejected; corrected nine-via checkpoint preserved."
   ],
   "next_actions": [
-    "Batch independent local fixes with fast rejection before full screening",
+    "Use fast local geometry checks to reject candidates before full native evaluation; batch independent local reroutes where direct moves fail",
     "Finish remaining 9 strict outer-pad vias without new basic/hole/connectivity/pair failures",
     "Regenerate planes, build/render/readback and full screening on combined accepted result",
     "No push/order/publication; preserve original backup and published board"
@@ -52,7 +53,7 @@
   ],
   "external_stalled_goal_turn_count": 0,
   "last_turn_progress_was_meaningful": true,
-  "all_command_sessions_for_current_attempts_finished": false,
+  "all_command_sessions_for_current_attempts_finished": true,
   "latest_strict_polish": "9 strict outer-pad vias remain. Basic/native/static and physical same-net drill checks pass, fresh rules have no hard failures; full render/readback remains at 12.",
   "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip",
   "latest_strict_manufacturer_rules_pass": true,
