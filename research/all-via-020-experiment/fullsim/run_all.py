@@ -51,7 +51,9 @@ def hdmi_io(rate, src_term_low=False):
         'weak_heavy': (0.4, 75, 60 if rate > 3400 else 100, 1.2, 1.0, 0.32, 2.0, 1.0, 0.4),
         'strong_light': (0.6, 37.5, 42.5 if rate > 3400 else 75, 0.6, 0.5, 0.25, 1.0, 0.3, 0.2)}.items():
         if rate <= 3400 and not src_term_low: rsrc = 10000.0; I = swing / 50
-        else: rsrc = rs; I = swing / (rs * 50 / (rs + 50))
+        else:
+            rs = float(os.environ.get('HDMI_RS', rs)) if rate <= 3400 else rs   # per-leg source termination override
+            rsrc = rs; I = swing / (rs * 50 / (rs + 50))
         out.append((c, dict(current_mode=True, iamp=I, rsrc=rsrc, tr=tr, cpad_tx=cp, lpkg=1.0, lpkg_rx=0.2, cin=cin, rterm=50,
                             c_esd=cesd, l_esd=lesd, l_conn=lc, c_conn=cc, c_jack=0.3, l_jack=0.5, gamma_src=0.3)))
     return out
@@ -148,6 +150,8 @@ def init():
     global XT
     os.environ['FIELD_RO'] = '1'; XT = engine.Xtalk(CU)
 
+if os.environ.get('ONLY'):
+    JOBS[:] = [j for j in JOBS if os.environ['ONLY'] in j['iface']]; NAME = NAME + '-' + os.environ.get('TAG', 'only')
 if __name__ == '__main__':
     t0 = time.time()
     # warm the field-solver cache single-process (workers only read it)
