@@ -1,0 +1,2 @@
+0 pairs below JLCPCB's recommended spacing; Counter()
+0 pad pairs of different parts closer than 0.15 mm (any net): []

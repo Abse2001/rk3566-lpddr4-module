@@ -1,5 +1,7 @@
 # Experimental 0.20 mm clearance handoff
 
+**Update: the fixed board (`research/all-via-020-experiment/local-fix/copper-g5.json`) clears the seven 0.20 mm failures below and is ready for a small prototype order. Order files and the review of the remaining items: [local-fix/g5-order/ORDER-READINESS.md](research/all-via-020-experiment/local-fix/g5-order/ORDER-READINESS.md). The text below describes the earlier github-handoff-final candidate.**
+
 **Not an all-checks-pass board and not approved for ordering.** The user authorized publishing this experimental GitHub branch with all remaining work recorded. Do not publish it to tscircuit or replace the saved board merely because fabrication export succeeded.
 
 ## Which board this is

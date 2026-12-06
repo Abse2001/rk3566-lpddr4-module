@@ -1,0 +1,1078 @@
+{
+  "valid": false,
+  "checkedTraceCount": 68,
+  "checkedSegmentCount": 4277,
+  "checkedViaCount": 112,
+  "issues": [
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CK_c_b",
+      "connectionName": "CK_c_b",
+      "message": "Trace ddr_lane_DDR_CK_c_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQS0_t_a",
+      "connectionName": "DQS0_t_a",
+      "message": "Trace ddr_lane_DDR_DQS0_t_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQS1_t_a",
+      "connectionName": "DQS1_t_a",
+      "message": "Trace ddr_lane_DDR_DQS1_t_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CA4_a",
+      "connectionName": "CA4_a",
+      "message": "Trace ddr_lane_DDR_CA4_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CA2_a",
+      "connectionName": "CA2_a",
+      "message": "Trace ddr_lane_DDR_CA2_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ7_a",
+      "connectionName": "DQ7_a",
+      "message": "Trace ddr_lane_DDR_DQ7_a reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DMI0_a",
+      "connectionName": "DMI0_a",
+      "message": "Trace ddr_lane_DDR_DMI0_a reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ13_a",
+      "connectionName": "DQ13_a",
+      "message": "Trace ddr_lane_DDR_DQ13_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ14_a",
+      "connectionName": "DQ14_a",
+      "message": "Trace ddr_lane_DDR_DQ14_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CKE0_a",
+      "connectionName": "CKE0_a",
+      "message": "Trace ddr_lane_DDR_CKE0_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ6_a",
+      "connectionName": "DQ6_a",
+      "message": "Trace ddr_lane_DDR_DQ6_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ4_a",
+      "connectionName": "DQ4_a",
+      "message": "Trace ddr_lane_DDR_DQ4_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DMI1_a",
+      "connectionName": "DMI1_a",
+      "message": "Trace ddr_lane_DDR_DMI1_a reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ15_a",
+      "connectionName": "DQ15_a",
+      "message": "Trace ddr_lane_DDR_DQ15_a reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ15_a",
+      "connectionName": "DQ15_a",
+      "message": "Trace ddr_lane_DDR_DQ15_a does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "net_DDR_RZQ_0",
+      "connectionName": "RZQ",
+      "message": "Trace net_DDR_RZQ_0 does not continue from its via on bottom"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CKE0_b",
+      "connectionName": "CKE0_b",
+      "message": "Trace ddr_lane_DDR_CKE0_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CKE0_b",
+      "connectionName": "CKE0_b",
+      "message": "Trace ddr_lane_DDR_CKE0_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CA4_b",
+      "connectionName": "CA4_b",
+      "message": "Trace ddr_lane_DDR_CA4_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ3_b",
+      "connectionName": "DQ3_b",
+      "message": "Trace ddr_lane_DDR_DQ3_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ2_b",
+      "connectionName": "DQ2_b",
+      "message": "Trace ddr_lane_DDR_DQ2_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ2_b",
+      "connectionName": "DQ2_b",
+      "message": "Trace ddr_lane_DDR_DQ2_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ7_b",
+      "connectionName": "DQ7_b",
+      "message": "Trace ddr_lane_DDR_DQ7_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ5_b",
+      "connectionName": "DQ5_b",
+      "message": "Trace ddr_lane_DDR_DQ5_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ5_b",
+      "connectionName": "DQ5_b",
+      "message": "Trace ddr_lane_DDR_DQ5_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CS0_b",
+      "connectionName": "CS0_b",
+      "message": "Trace ddr_lane_DDR_CS0_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DMI0_b",
+      "connectionName": "DMI0_b",
+      "message": "Trace ddr_lane_DDR_DMI0_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DMI0_b",
+      "connectionName": "DMI0_b",
+      "message": "Trace ddr_lane_DDR_DMI0_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ6_b",
+      "connectionName": "DQ6_b",
+      "message": "Trace ddr_lane_DDR_DQ6_b reaches a via without a matching top wire endpoint"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ6_b",
+      "connectionName": "DQ6_b",
+      "message": "Trace ddr_lane_DDR_DQ6_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ9_b",
+      "connectionName": "DQ9_b",
+      "message": "Trace ddr_lane_DDR_DQ9_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_CA1_b",
+      "connectionName": "CA1_b",
+      "message": "Trace ddr_lane_DDR_CA1_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ4_b",
+      "connectionName": "DQ4_b",
+      "message": "Trace ddr_lane_DDR_DQ4_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ15_b",
+      "connectionName": "DQ15_b",
+      "message": "Trace ddr_lane_DDR_DQ15_b does not continue from its via on top"
+    },
+    {
+      "code": "disconnected-trace",
+      "traceId": "ddr_lane_DDR_DQ8_b",
+      "connectionName": "DQ8_b",
+      "message": "Trace ddr_lane_DDR_DQ8_b does not continue from its via on top"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQS0_t_b",
+      "connectionName": "DQS0_t_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQS0_t_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQS0_t_a",
+      "connectionName": "DQS0_t_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQS0_t_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_c_a",
+      "connectionName": "DQS1_c_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQS1_c_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA5_a",
+      "connectionName": "CA5_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA5_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CS0_a",
+      "connectionName": "CS0_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CS0_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQ10_a",
+      "connectionName": "DQ10_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQ10_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQ1_a",
+      "connectionName": "DQ1_a",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQ1_a on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CS0_b",
+      "connectionName": "CS0_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CS0_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CS0_b",
+      "connectionName": "CS0_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CS0_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CS0_b",
+      "connectionName": "CS0_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CS0_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA3_b",
+      "connectionName": "CA3_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA3_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA3_b",
+      "connectionName": "CA3_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA3_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA3_b",
+      "connectionName": "CA3_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA3_b on top is 0.1550mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA3_b",
+      "connectionName": "CA3_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA3_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA3_b",
+      "connectionName": "CA3_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA3_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA5_b",
+      "connectionName": "CA5_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA5_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_CA5_b",
+      "connectionName": "CA5_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_CA5_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQ1_b",
+      "connectionName": "DQ1_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQ1_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_b",
+      "connectionName": "DQ13_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQ13_b on top is 0.1550mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "trace-obstacle-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_b",
+      "connectionName": "DQ13_b",
+      "layer": "top",
+      "message": "Trace ddr_lane_DDR_DQ13_b on top is 0.1549mm from different-net obstacle undefined; 0.1550mm is required"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQS1_t_b",
+      "connectionName": "DQS1_t_b",
+      "otherTraceId": "ddr_lane_DDR_DQS1_c_b",
+      "otherConnectionName": "DQS1_c_b",
+      "layer": "top",
+      "message": "Different-net traces ddr_lane_DDR_DQS1_t_b and ddr_lane_DDR_DQS1_c_b intersect or violate clearance on top"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_a",
+      "connectionName": "DQ13_a",
+      "otherTraceId": "ddr_lane_DDR_DQ4_a",
+      "otherConnectionName": "DQ4_a",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ13_a and ddr_lane_DDR_DQ4_a intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_a",
+      "connectionName": "DQ13_a",
+      "otherTraceId": "ddr_lane_DDR_DQ4_a",
+      "otherConnectionName": "DQ4_a",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ13_a and ddr_lane_DDR_DQ4_a intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_a",
+      "connectionName": "DQ13_a",
+      "otherTraceId": "ddr_lane_DDR_DQ4_a",
+      "otherConnectionName": "DQ4_a",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ13_a and ddr_lane_DDR_DQ4_a intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ13_a",
+      "connectionName": "DQ13_a",
+      "otherTraceId": "ddr_lane_DDR_DQ4_a",
+      "otherConnectionName": "DQ4_a",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ13_a and ddr_lane_DDR_DQ4_a intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DMI1_b",
+      "connectionName": "DMI1_b",
+      "otherTraceId": "ddr_lane_DDR_DQ0_b",
+      "otherConnectionName": "DQ0_b",
+      "layer": "inner3",
+      "message": "Different-net traces ddr_lane_DDR_DMI1_b and ddr_lane_DDR_DQ0_b intersect or violate clearance on inner3"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DMI1_b",
+      "connectionName": "DMI1_b",
+      "otherTraceId": "ddr_lane_DDR_DQ0_b",
+      "otherConnectionName": "DQ0_b",
+      "layer": "inner3",
+      "message": "Different-net traces ddr_lane_DDR_DMI1_b and ddr_lane_DDR_DQ0_b intersect or violate clearance on inner3"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ6_b",
+      "connectionName": "DQ6_b",
+      "otherTraceId": "ddr_lane_DDR_DQ8_b",
+      "otherConnectionName": "DQ8_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ6_b and ddr_lane_DDR_DQ8_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ6_b",
+      "connectionName": "DQ6_b",
+      "otherTraceId": "ddr_lane_DDR_DQ8_b",
+      "otherConnectionName": "DQ8_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ6_b and ddr_lane_DDR_DQ8_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_DQ6_b",
+      "connectionName": "DQ6_b",
+      "otherTraceId": "ddr_lane_DDR_DQ8_b",
+      "otherConnectionName": "DQ8_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_DQ6_b and ddr_lane_DDR_DQ8_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_RESET",
+      "connectionName": "RESET",
+      "otherTraceId": "ddr_lane_DDR_DQ1_b",
+      "otherConnectionName": "DQ1_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_RESET and ddr_lane_DDR_DQ1_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_RESET",
+      "connectionName": "RESET",
+      "otherTraceId": "ddr_lane_DDR_DQ1_b",
+      "otherConnectionName": "DQ1_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_RESET and ddr_lane_DDR_DQ1_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_RESET",
+      "connectionName": "RESET",
+      "otherTraceId": "ddr_lane_DDR_DQ1_b",
+      "otherConnectionName": "DQ1_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_RESET and ddr_lane_DDR_DQ1_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_RESET",
+      "connectionName": "RESET",
+      "otherTraceId": "ddr_lane_DDR_DQ1_b",
+      "otherConnectionName": "DQ1_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_RESET and ddr_lane_DDR_DQ1_b intersect or violate clearance on bottom"
+    },
+    {
+      "code": "different-net-trace-clearance",
+      "traceId": "ddr_lane_DDR_RESET",
+      "connectionName": "RESET",
+      "otherTraceId": "ddr_lane_DDR_DQ1_b",
+      "otherConnectionName": "DQ1_b",
+      "layer": "bottom",
+      "message": "Different-net traces ddr_lane_DDR_RESET and ddr_lane_DDR_DQ1_b intersect or violate clearance on bottom"
+    }
+  ]
+}

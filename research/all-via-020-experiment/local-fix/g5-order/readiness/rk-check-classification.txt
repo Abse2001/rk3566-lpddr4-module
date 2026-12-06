@@ -1,0 +1,8 @@
+disconnected-trace 35
+  ['CA1_b', 'CA2_a', 'CA4_a', 'CA4_b', 'CKE0_a', 'CKE0_b', 'CK_c_b', 'CS0_b', 'DMI0_a', 'DMI0_b', 'DMI1_a', 'DQ13_a', 'DQ14_a', 'DQ15_a', 'DQ15_b', 'DQ2_b', 'DQ3_b', 'DQ4_a', 'DQ4_b', 'DQ5_b', 'DQ6_a', 'DQ6_b', 'DQ7_a', 'DQ7_b', 'DQ8_b', 'DQ9_b', 'DQS0_t_a', 'DQS1_t_a', 'RZQ']
+trace-obstacle-clearance 20
+  min actual gap (0.0999, 'DDR_CA3_b', 'top', '0.1549')  count <0.10: 0  count <0.09: 0
+  smallest 5 [(0.0999, 'DDR_CA3_b', 'top', '0.1549'), (0.0999, 'DDR_CA3_b', 'top', '0.1549'), (0.0999, 'DDR_CA3_b', 'top', '0.1549'), (0.0999, 'DDR_CA3_b', 'top', '0.1549'), (0.0999, 'DDR_CA3_b', 'top', '0.1550')]
+different-net-trace-clearance 80
+  min actual gap (0.0999, 'DDR_DQ6_b', 'DDR_DQ8_b', 'bottom')  count <0.10: 0  count <0.09: 0
+  smallest 5 [(0.0999, 'DDR_DQ6_b', 'DDR_DQ8_b', 'bottom'), (0.0999, 'DDR_DQ6_b', 'DDR_DQ8_b', 'bottom'), (0.0999, 'DDR_DQ6_b', 'DDR_DQ8_b', 'bottom'), (0.0999, 'DDR_DQS1_t_b', 'DDR_DQS1_c_b', 'top'), (0.0999, 'DDR_DQS1_t_b', 'DDR_DQS1_c_b', 'top')]
