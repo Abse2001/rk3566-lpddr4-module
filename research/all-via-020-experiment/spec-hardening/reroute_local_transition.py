@@ -41,7 +41,7 @@ def geoms(layer, skip, raw_vias=False):
             out.append(Point(p["x"], p["y"]).buffer(p["w"] / 2, 16) if p["shape"] == "circle" and not os.environ.get("SQUARE_PADS") else box(p["x"] - p["w"] / 2, p["y"] - p["h"] / 2, p["x"] + p["w"] / 2, p["y"] + p["h"] / 2))
     for t in cu["traces"]:
         if t["layer"] == layer and t["net"] != skip and len(t["pts"]) > 1:
-            out.append(LineString([(q["x"], q["y"]) for q in t["pts"]]).buffer(t["w"] / 2, 8))
+            out.append(LineString([(q["x"], q["y"]) for q in t["pts"]]).buffer(t["w"] / 2 + (float(os.environ.get('ADJACENT_FAST_EXTRA',0)) if FAST.match(t["net"]) and not FAST.match(skip) else 0), 8))
     for v in cu["vias"] + fvias:
         if v["net"] != skip: out.append(Point(v["x"], v["y"]).buffer(v["d"] / 2 + (max(0, 0.2 - (v["d"] - v["hole"]) / 2 - GAP) if os.environ.get("HOLE_RULE") and not raw_vias else 0), 12))  # hole rule
     for p in cu.get('_extra_pours',[]):

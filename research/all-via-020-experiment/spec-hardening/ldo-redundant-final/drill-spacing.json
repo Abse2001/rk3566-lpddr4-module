@@ -1,0 +1,20 @@
+{
+  "duplicate_logical_vias_at_same_physical_hole": [],
+  "physical_drill_spacing_violations": [
+    {
+      "a": 1225,
+      "b": 1226,
+      "gap_mm": 0.19449926805638582,
+      "net_a": "VCC_1V8",
+      "net_b": "VCC_1V8",
+      "a_xy": [
+        18.0254945,
+        -37.85024891457444
+      ],
+      "b_xy": [
+        18.369993686592466,
+        -37.850012
+      ]
+    }
+  ]
+}

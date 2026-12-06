@@ -1,0 +1,20 @@
+{
+  "trace_via_components_unchanged": true,
+  "clearance_mm": 0.202,
+  "ground_changes": [
+    {
+      "layer": "inner1",
+      "added_ground_mm2": 0.20960048920311916,
+      "removed_ground_mm2": 1.7751865587302607e-18,
+      "kept_pieces": 1,
+      "dropped_unanchored_area_mm2": 0.0729932428823425
+    },
+    {
+      "layer": "inner4",
+      "added_ground_mm2": 0.2096004892031196,
+      "removed_ground_mm2": 3.159724197296643e-17,
+      "kept_pieces": 1,
+      "dropped_unanchored_area_mm2": 0.21314056042539145
+    }
+  ]
+}

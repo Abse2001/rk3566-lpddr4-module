@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "traces": 1780,
+  "manual_vias": 1396,
+  "footprint_vias": 9,
+  "planes": 39,
+  "pad_correspondence": {
+    "pads": 1695,
+    "max_position_error_mm": 0.0,
+    "max_size_error_mm": 0.0,
+    "tolerance_mm": 7.5e-05,
+    "scope": "Actual rendered SMD pad bounding boxes and nets; pill bounds are conservative rectangular DRC envelopes"
+  },
+  "plane_symmetric_difference_mm2": {
+    "('VCC_DDR', 'inner2')": 9.013555719746838e-07,
+    "('VDD_NPU', 'inner2')": 1.6959740374175014e-06,
+    "('VDD_CPU', 'inner2')": 6.131748274820421e-07,
+    "('VCC0V6_DDR', 'inner2')": 5.380444233347712e-07,
+    "('VDD_LOGIC', 'inner2')": 4.873907903771146e-07,
+    "('VDD_GPU', 'inner2')": 4.4030080827836786e-07,
+    "('GND', 'inner2')": 1.5684292954714157e-07,
+    "('GND', 'top')": 4.8321093628577584e-08,
+    "('GND', 'inner3')": 4.88151485184386e-08,
+    "('GND', 'bottom')": 4.88151485184386e-08,
+    "('GND', 'inner1')": 2.7804730097890822e-05,
+    "('GND', 'inner4')": 2.7806755572792515e-05
+  },
+  "circuit_json_sha256": "08a50d447ae8825f91c3407875318ddd6b2c5a8c4dca1a6af4084396cd62fa5e"
+}

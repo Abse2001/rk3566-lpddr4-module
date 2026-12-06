@@ -104,3 +104,32 @@ Fresh results: all **146 DDR** cases finite/complete/open, all **eight** assumed
 The original DDR identity comparison was rerun and its expected mismatch retained. A separate candidate identity fixture locks the 141 authorized new trace objects and passes the unchanged native pair-delay checker. This is bookkeeping, not a substitute for the independent timing/material/eye runs.
 
 `factory-polished-final/remaining-clearances.csv` lists all 20 remaining positions with stable original via IDs. PMIC_SLEEP near the crystal is worst at about 0.150 mm; the others include SCL0, oscillator, LDO/feedback, eMMC, GPIO, SD and supply escapes. Several are blocked by opposing top BGA and bottom passive lands. The next work is local escape or rigid small-passive placement experimentation with real pad/build propagation, not abstract obstacle movement. PCIe impedance work and accurate vendor/fabricator models remain unresolved. The exported archive is still the older separately preserved reference-layer-cleared board; no newer build has been published or ordered.
+
+
+## Local progress: 10 strict vias remain, full readback checkpoint at 12
+
+The latest `sd-supply-neck-checked` native result has **10 affected vias / 15 comparisons**, zero basic copper/edge/pad/reference-trace faults, no open nets and no static pair failures. This is still a strict-clearance failure and has not had full fabrication readback or simulation. The saved/public board remains unchanged.
+
+`bga-passive-balanced-final` is the latest fully built and actual-copper/pad/plane-readback checkpoint: 12 strict vias remain, all 1695 pad coordinates agree exactly, 15 fabrication outputs were generated and full generic screening was rerun (146 DDR, 48 HDMI, 9 operating clocks, D-PHY and 8 material/channel scenarios). The 65 courtyard warnings remain recorded. Generic simulations do not establish real-device or fabrication-tolerance compliance.
+
+Eight capacitors moved rigidly with their actual placement data. Precise rendered pad coordinates replaced rounded research pad coordinates; the newly exposed 0.4 micrometre local ground defect was fixed. No pad dimensions, drill sizes or DRC thresholds changed. A PMIC_SLEEP middle connection moved to inner2 using existing transitions, removing the trapped via (11 remaining). The latest SD supply fix centers one via and shifts two adjacent power neck boundaries by 6 micrometres (10 remaining).
+
+To accelerate further work, independent candidate fixes are screened in batches before rendering and full simulation. Failed boot-region shoves and direct VDDA junction moves are retained as rejected experiments; none replaced the accepted candidate.
+
+
+## Latest local checkpoint: 9 strict vias remain
+
+`ldo-redundant-final` removes redundant VCC_1V8 transition orig1273 and the 21 micrometre narrow top stub orig1457. The existing inner3 rail and 0.3 mm top connection through via1274 remain unchanged. Ground planes were regenerated. Independent native checks report **9 affected vias / 13 comparisons**, no basic copper/edge/pad/reference-trace faults, no open nets and no static pair failures.
+
+Fresh native rules report zero hard failures. The VCC_1V8 declared-load screen retains 66.4 mV maximum drop and 0.7 A maximum via current; existing warnings remain (11 power nets WARN). This is not dynamic PDN or actual-device qualification. Full fabrication readback and all fresh eye simulations remain at the preserved 12-via checkpoint. The rejected SD-data shove has 11 affected vias and was not adopted. Boot-cluster shoves were infeasible or transferred violations and were rejected. The broad direct-move batch found no clean direct jumps for the remaining vias.
+
+All 38 original board/build hashes still match. A board-only ZIP of the fully built 12-via checkpoint is preserved locally, including fabrication outputs and excluding solver/test code. Nothing was pushed, published or ordered.
+
+
+## Accepted geometry/power checkpoint corrected: pmic-redundant-checked
+
+A separate same-net drill audit found that the SD power adjustment in the initial 10- and 9-via stages put orig1247/1248 only 0.194499 mm apart at the drill edges. Those earlier stages are **not all-clearance passes**. Moving via1247 left by 6.5 micrometres repaired drill spacing but created foreign-pad/track holes and was rejected.
+
+The replacement `pmic-redundant-checked` removes redundant via1247 and duplicate narrow top stubs1410/1413, keeping the existing 0.3 mm inner3 and top connections through via1248. It passes physical drill spacing (zero faults/duplicates), basic/native connectivity/static gates, and fresh native power/reference rules (zero hard failures, existing warnings remain). All 237 nets are connected. **9 strict outer-land vias / 13 comparisons remain**. The existing declared-load VCC_1V8 DC estimates remain 66.4 mV maximum drop and 0.7 A maximum via current. This supersedes the initial 9-via stage and its rejected 6.5 micrometre repair.
+
+Full fabrication readback and all fresh eye screens still refer to `bga-passive-balanced-final` (12 remaining). The newer local result is not fabrication approval and has not been pushed.

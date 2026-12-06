@@ -6,7 +6,8 @@ The native resistor network is reused unchanged, with an explicit U1/U2 split.
 from pathlib import Path
 import sys,json,math,os
 E=Path(__file__).resolve().parents[1];R=E.parents[1];G=E/'spec-hardening';sys.path.insert(0,str(R/'source/si'));import power_dc as P
-case=G/os.environ.get('SOURCE_CASE','ddr-checked');c=json.load(open(case/'copper.json'));pl=json.load(open(case/'planes.json'));pads=json.load(open(R/'source/design/pads.json'))['pads'];rows=[]
+sys.path.insert(0,str(E));from geometry_inputs import load_pads
+case=G/os.environ.get('SOURCE_CASE','ddr-checked');c=json.load(open(case/'copper.json'));pl=json.load(open(case/'planes.json'));pads=load_pads(R,c)['pads'];rows=[]
 # 1% resistors and 1% output-reference accuracy. FB current is not included here.
 vnom=.55*(1+1800/20000);vmin=.55*.99*(1+1800*.99/(20000*1.01));vmax=.55*1.01*(1+1800*1.01/(20000*.99))
 for amps in [.185,.25,.3,.4,.5]:

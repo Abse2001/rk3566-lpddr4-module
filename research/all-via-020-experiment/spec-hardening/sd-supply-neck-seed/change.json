@@ -1,0 +1,16 @@
+{
+  "left_via_original_id": 1248,
+  "left_shift_total_mm": 0.006,
+  "right_width_junction_shift_mm": 0.006,
+  "changed_right_vertices": [
+    [
+      1408,
+      1
+    ],
+    [
+      1409,
+      0
+    ]
+  ],
+  "note": "Make room around the centred SD supply via by moving both wide1V8 wire ends away. No signal route or component move."
+}

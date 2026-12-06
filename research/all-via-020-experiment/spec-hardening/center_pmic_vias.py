@@ -5,7 +5,8 @@ Independent DRC still uses its original 0.20 mm rule and 0.0001 mm tolerance.
 """
 from pathlib import Path
 import json,math,sys
-G=Path(__file__).resolve().parent;R=G.parents[2];c=json.load(open(Path(sys.argv[1]) if len(sys.argv)>1 else G/'strict-csi-polish-copper.json'));pads=json.load(open(R/'source/design/pads.json'))['pads'];records=[]
+G=Path(__file__).resolve().parent;R=G.parents[2];c=json.load(open(Path(sys.argv[1]) if len(sys.argv)>1 else G/'strict-csi-polish-copper.json'));sys.path.insert(0,str(G.parent));from geometry_inputs import load_pads
+pads=load_pads(R,c)['pads'];records=[]
 for i,v in enumerate(c['vias']):
  candidates=[p for p in pads if p['ref']=='U3' and p['net']==v['net'] and abs(v['x']-p['x'])<=p['w']/2 and abs(v['y']-p['y'])<=p['h']/2]
  if len(candidates)!=1:continue

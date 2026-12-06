@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "affected_vias": 12,
+    "applicable_comparisons": 17,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1211,
+    "vias_changed": 933,
+    "note": "Native DRC masks unchanged; explicit candidate pad geometry supplied. Experimental layout still requires current simulation and fabrication readback."
+  },
+  "remaining": [
+    {
+      "via_index": 836,
+      "x": 18.612619459132045,
+      "y": -38.20312990360098,
+      "via_net": "VCC3V3_SD",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "VCC3V3_SYS",
+      "gap_mm": 0.1968998963990174
+    },
+    {
+      "via_index": 888,
+      "x": 8.614244754990285,
+      "y": -25.01433770447232,
+      "via_net": "CM4_SD_DAT1",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": null,
+      "gap_mm": 0.18613267866016217
+    },
+    {
+      "via_index": 995,
+      "x": 24.026170374850683,
+      "y": -21.388792523843914,
+      "via_net": "XOUT24M_R",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "XIN24M",
+      "gap_mm": 0.18621967615608173
+    },
+    {
+      "via_index": 995,
+      "x": 24.026170374850683,
+      "y": -21.388792523843914,
+      "via_net": "XOUT24M_R",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.16380472384391354
+    },
+    {
+      "via_index": 1002,
+      "x": 10.6798,
+      "y": -20.416810439990275,
+      "via_net": "VDDA_0V9",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.19318114132516337
+    },
+    {
+      "via_index": 1002,
+      "x": 10.6798,
+      "y": -20.416810439990275,
+      "via_net": "VDDA_0V9",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.19315384349973108
+    },
+    {
+      "via_index": 1003,
+      "x": 11.3298,
+      "y": -19.499715188615006,
+      "via_net": "VDDA_0V9",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.1912572397840845
+    },
+    {
+      "via_index": 1003,
+      "x": 11.3298,
+      "y": -19.499715188615006,
+      "via_net": "VDDA_0V9",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.1912537934439626
+    },
+    {
+      "via_index": 1081,
+      "x": 18.4980211467291,
+      "y": -23.68434289366994,
+      "via_net": "CM4_GPIO14",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "HDMI_TX_REXT",
+      "gap_mm": 0.16861728123283368
+    },
+    {
+      "via_index": 1136,
+      "x": 26.438240501257532,
+      "y": -21.4250512,
+      "via_net": "PMIC_SLEEP",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.14996099999999757
+    },
+    {
+      "via_index": 1203,
+      "x": 21.09805753442572,
+      "y": -23.03441518360737,
+      "via_net": "VCCA1V8_PMU",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": "CLK32K",
+      "gap_mm": 0.1685081620035479
+    },
+    {
+      "via_index": 1274,
+      "x": 21.867712614924162,
+      "y": -14.094863965306889,
+      "via_net": "CM4_nRPIBOOT",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": null,
+      "gap_mm": 0.18821314945195833
+    },
+    {
+      "via_index": 1306,
+      "x": 20.663232784824043,
+      "y": -12.568940505950836,
+      "via_net": "EMMC_D4",
+      "layer": "top",
+      "other_kind": "pad",
+      "other_net": null,
+      "gap_mm": 0.18213489335457292
+    },
+    {
+      "via_index": 1129,
+      "x": 24.599670456495545,
+      "y": -26.5,
+      "via_net": "CM4_SCL0",
+      "layer": "bottom",
+      "other_kind": "pad",
+      "other_net": "VCC3V3_PMU",
+      "gap_mm": 0.16799999999999923
+    },
+    {
+      "via_index": 1129,
+      "x": 24.599670456495545,
+      "y": -26.5,
+      "via_net": "CM4_SCL0",
+      "layer": "bottom",
+      "other_kind": "pad",
+      "other_net": "CM4_SDA0",
+      "gap_mm": 0.1620000000000026
+    },
+    {
+      "via_index": 1252,
+      "x": 0.929,
+      "y": -14.45,
+      "via_net": "VCC_1V8",
+      "layer": "bottom",
+      "other_kind": "pad",
+      "other_net": "GND",
+      "gap_mm": 0.16500000000000092
+    },
+    {
+      "via_index": 1252,
+      "x": 0.929,
+      "y": -14.45,
+      "via_net": "VCC_1V8",
+      "layer": "bottom",
+      "other_kind": "pad",
+      "other_net": "VDDQ_FB",
+      "gap_mm": 0.16500000000000092
+    }
+  ],
+  "native_checker_sha256": "f32616c0dfe9d2f78b8c112c068a1c51428fd4b0ff77741594a0e808a88fd10a",
+  "pad_input_sha256": "ecff6de369d28a0927759b470f053dcab9f748b708b691a9ec6d5515e318552f"
+}

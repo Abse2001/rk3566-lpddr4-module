@@ -10,8 +10,9 @@ from shapely.geometry import Point, LineString, box, Polygon
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
 D = os.path.dirname(os.path.abspath(__file__))
-pads = json.load(open(D + "/design/pads.json"))["pads"]
-fvias = json.load(open(D + "/design/pads.json"))["footprintVias"]
+pad_input = json.load(open(os.environ.get("PADS", D + "/design/pads.json")))
+pads = pad_input["pads"]
+fvias = pad_input["footprintVias"]
 cu = json.load(open(os.environ.get("COPPER", D + "/route/copper.json")))
 PL = os.environ.get("PLANES", D + "/route/planes.json")
 planes = json.load(open(PL)) if os.path.exists(PL) else []

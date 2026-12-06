@@ -1,0 +1,15 @@
+{
+  "classification": "Repository generic screening; not full hardware compliance",
+  "candidate": "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/pmic-redundant-checked",
+  "runs": [
+    {
+      "name": "rules",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "source/si/rules_check.py"
+      ],
+      "exit_code": 0,
+      "seconds": 23.5
+    }
+  ]
+}

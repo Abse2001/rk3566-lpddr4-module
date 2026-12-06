@@ -5,6 +5,7 @@ from pathlib import Path
 import json,math,sys,os,time
 from collections import defaultdict
 from contact_geometry import contact_halfplanes
+from geometry_inputs import load_pads
 import numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import coo_matrix
@@ -12,7 +13,7 @@ from shapely.geometry import Point,LineString,box
 from shapely.ops import nearest_points
 from shapely.strtree import STRtree
 R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent
-cu=json.loads(Path(sys.argv[1]).read_text());dest=Path(sys.argv[2]);pd=json.loads((R/'source/design/pads.json').read_text());pads=pd['pads'];vias=cu['vias']+[dict(v,net='GND',_fp=True) for v in pd['footprintVias']]
+cu=json.loads(Path(sys.argv[1]).read_text());dest=Path(sys.argv[2]);pd=load_pads(R,cu);pads=pd['pads'];vias=cu['vias']+[dict(v,net='GND',_fp=True) for v in pd['footprintVias']]
 # Retained copper pads from merged ground drills are real fixed copper, not components.
 for pi,pl in enumerate(cu.get('_extra_pours',[])):
  xs=[v['x'] for v in pl['outer']];ys=[v['y'] for v in pl['outer']];pads.append(dict(net=pl['net'],layer=pl['layer'],shape='circle',x=(min(xs)+max(xs))/2,y=(min(ys)+max(ys))/2,w=max(xs)-min(xs),h=max(ys)-min(ys),ref='EXTRA_COPPER_'+str(pi),names=[]))
@@ -20,7 +21,7 @@ coords=[];keys={};frozen=set();via_nodes=[];node_half=defaultdict(float)
 MOVABLE={n for n in os.environ.get('MOVABLE_NETS','').split(',') if n}
 # Optional targeted hard outer-hole constraints; all other outer candidates
 # stay optimization slack and still face unchanged independent acceptance.
-HARD_OUTER={int(n) for n in os.environ.get('HARD_OUTER_ORIG_VIAS','').split(',') if n}
+HARD_OUTER={int(n) for n in os.environ.get('HARD_OUTER_ORIG_VIAS','').split(',') if n} | set(cu.get('_hard_outer_orig_vias',[]))
 def node(key,x,y):
  if key not in keys:keys[key]=len(coords);coords.append([x,y])
  return keys[key]
@@ -190,8 +191,9 @@ for it in range(rounds):
   break
  delta=result.x[:M].reshape(-1,2);xy+=delta
  for ti,t in enumerate(cu['traces']):
-  t['pts']=[dict(x=float(xy[k,0]),y=float(xy[k,1])) for k in trace_nodes[ti]]
- for vi,v in enumerate(cu['vias']):v.update(x=float(xy[via_nodes[vi],0]),y=float(xy[via_nodes[vi],1]))
+  t['pts']=[dict(p) if k in frozen else dict(x=float(xy[k,0]),y=float(xy[k,1])) for p,k in zip(t['pts'],trace_nodes[ti])]
+ for vi,v in enumerate(cu['vias']):
+  if via_nodes[vi] not in frozen:v.update(x=float(xy[via_nodes[vi],0]),y=float(xy[via_nodes[vi],1]))
  temp=dest.with_suffix('.tmp');temp.write_text(json.dumps(cu)+'\n');temp.replace(dest)
  print('solved iteration',it,'max move',round(float(np.max(np.abs(delta))),6),'hole slack sum',round(float(sum(result.x[2*M:])),6),'seconds',round(time.monotonic()-start,1),flush=True)
  if np.max(np.abs(delta))<1e-6:break

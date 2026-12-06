@@ -1,11 +1,11 @@
 {
   "goal_complete": false,
   "scope": "LOCAL ONLY. Preserve si-fix-d archive and saved/public v0.1.33. Do not push/order.",
-  "best_manufacturer_category_passing_candidate": "spec-hardening/factory-polished-final",
-  "latest_strict_attempt": "spec-hardening/factory-polished-final",
+  "best_manufacturer_category_passing_candidate": "spec-hardening/pmic-redundant-checked",
+  "latest_strict_attempt": "spec-hardening/pmic-redundant-checked",
   "strict_baseline_affected_vias": 202,
-  "latest_strict_affected_vias": 20,
-  "latest_strict_comparisons": 29,
+  "latest_strict_affected_vias": 9,
+  "latest_strict_comparisons": 13,
   "latest_strict_basic_copper_faults": 0,
   "latest_strict_pair_failures": [],
   "completed_new_work": [
@@ -28,15 +28,20 @@
     "Elastic infeasibility diagnostic exposed need for local control points on long DDR DQS sections; seed subdivision did not move physical copper",
     "Hard manufacturing-hole constraints plus progressively smaller local shoves repaired all8 factory-category via regressions, restoring zero factory violations",
     "factory-polished-final:20strict vias/29comparisons, basicCu0,237connected,physicaldrills0,staticpairs0,nearest-reference0hard",
-    "Affected DDR146/native17pair/DPHY/material8/DC/rule suites rerun and pass hard screens; HDMI geometry exactly equals48case-passing clock-common3ps checkpoint"
+    "Affected DDR146/native17pair/DPHY/material8/DC/rule suites rerun and pass hard screens; HDMI geometry exactly equals48case-passing clock-common3ps checkpoint",
+    "Rigid movement of eight passive components and attached power vias; actual build/readback confirms all 1695 pad coordinates exactly",
+    "Corrected baseline pad extraction precision; repaired real 0.4 micrometre ground spacing shortfall without relaxing DRC",
+    "Fresh full generic DDR146/HDMI48/clock9/DPHY/material8 on bga-passive-balanced-final; zero basic faults, 12 strict vias remain",
+    "Removed trapped PMIC_SLEEP via using existing transitions and a local inner2 connection; 11 strict vias remain and no hard fresh power/reference failures",
+    "Centered SD supply via and adjusted two local 1V8 power neck endpoints by 6 micrometres; native 10 strict vias remain; newest not yet full build/simulation validated",
+    "Removed redundant parallel VCC_1V8 via1273 and its 21 micrometre top stub, preserving the existing wide paths and via1274. Final planes refilled; 9 strict vias, native geometry/static gates pass, fresh power/rules have zero hard failures and unchanged maximum VCC_1V8 drop66.4mV/current0.7A under the declared load model.",
+    "Independent same-net physical drill check rejected initial 9-via stage (one 0.194499mm gap). Moving the left via transferred faults and was rejected. Removed that redundant PMIC FB5 transition and duplicate tiny stubs instead; all existing 0.3mm paths through via1248 remain. pmic-redundant-checked: 9 strict vias/13comparisons, basic0, open0, static0, physical drill0, fresh rules0hardfail; VCC_1V8 generic DC drop66.4mV and max via0.7A unchanged."
   ],
   "next_actions": [
-    "Continue from factory-polished-final; clear remaining20 outer-pad via positions, preserving manufacture/basic/static passes",
-    "Review remaining-clearances.csv with stable original via IDs; top BGA/bottom decoupling lands block several continuous moves",
-    "Try discrete local escapes or small rigid passive placement experiments; actual moved pads must propagate through independent checks, native simulation inputs and rendered build/readback before acceptance",
-    "Rerun affected simulations after any change; current full generics still do not qualify vendor PVT, mutual fields, PDN/thermal or prototype",
-    "Finish PCIe85ohm review; earlier0.17mm trial remains separate, not applied",
-    "No push/order/publication; preserve all prior backups and exported checkpoint"
+    "Batch independent local fixes with fast rejection before full screening",
+    "Finish remaining 9 strict outer-pad vias without new basic/hole/connectivity/pair failures",
+    "Regenerate planes, build/render/readback and full screening on combined accepted result",
+    "No push/order/publication; preserve original backup and published board"
   ],
   "external_signoff_inputs_unverified": [
     "RK3566 and actual Samsung I/O/package/PVT models",
@@ -47,11 +52,13 @@
   ],
   "external_stalled_goal_turn_count": 0,
   "last_turn_progress_was_meaningful": true,
-  "all_command_sessions_for_current_attempts_finished": true,
-  "latest_strict_polish": "20 outer-pad via violations remain; basic/factory-category DRC, physical drills, net continuity and static pair masks pass",
+  "all_command_sessions_for_current_attempts_finished": false,
+  "latest_strict_polish": "9 strict outer-pad vias remain. Basic/native/static and physical same-net drill checks pass, fresh rules have no hard failures; full render/readback remains at 12.",
   "local_fabrication_package": "rk3566-reference-fixed-local-experiment.zip",
   "latest_strict_manufacturer_rules_pass": true,
   "latest_strict_manufacturer_affected_vias": 0,
   "latest_strict_manufacturer_comparisons": 0,
-  "best_fabrication_verified_candidate": "spec-hardening/reference-layer-cleared"
+  "best_fabrication_verified_candidate": "spec-hardening/reference-layer-cleared",
+  "latest_fabricated_readback_candidate": "spec-hardening/bga-passive-balanced-final",
+  "latest_fabricated_readback_strict_affected_vias": 12
 }

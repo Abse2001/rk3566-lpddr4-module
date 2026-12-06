@@ -1,0 +1,32 @@
+{
+  "original_via_id": 1247,
+  "dx_mm": -0.0065,
+  "dy_mm": 0,
+  "affected_trace_vertices": [
+    {
+      "original_trace_index": 1410,
+      "vertices": [
+        1
+      ]
+    },
+    {
+      "original_trace_index": 1411,
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "original_trace_index": 1413,
+      "vertices": [
+        0
+      ]
+    },
+    {
+      "original_trace_index": 1415,
+      "vertices": [
+        0
+      ]
+    }
+  ],
+  "note": "Repair independently detected same-net physical drill gap after local power-neck adjustment; no signal route changed."
+}

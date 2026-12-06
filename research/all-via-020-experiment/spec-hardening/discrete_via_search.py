@@ -9,7 +9,8 @@ from collections import defaultdict
 import numpy as np
 from shapely.geometry import Point,LineString,box,Polygon
 from shapely.strtree import STRtree
-G=Path(__file__).resolve().parent;R=G.parents[2];source=Path(sys.argv[1]);dest=Path(sys.argv[2]);case=source.parent;c=json.load(open(source));pd=json.load(open(R/'source/design/pads.json'));pads=pd['pads'];rows=json.load(open(case/'evaluation.json'))['remaining'];limit=int(sys.argv[3]) if len(sys.argv)>3 else 14
+G=Path(__file__).resolve().parent;R=G.parents[2];source=Path(sys.argv[1]);dest=Path(sys.argv[2]);case=source.parent;c=json.load(open(source));sys.path.insert(0,str(G.parent));from geometry_inputs import load_pads
+pd=load_pads(R,c);pads=pd['pads'];rows=json.load(open(case/'evaluation.json'))['remaining'];limit=int(sys.argv[3]) if len(sys.argv)>3 else 14
 max_cu=float(os.environ.get('SEED_MAX_COPPER_DEFICIT','.001'));max_hole=float(os.environ.get('SEED_MAX_HOLE_DEFICIT','.09'));
 rad=float(os.environ.get('SEARCH_RADIUS','.8'));padstubs=bool(os.environ.get('PAD_STUBS'));only={int(x) for x in os.environ.get('VIA_IDS','').split(',') if x}
 pg=[Point(p['x'],p['y']).buffer(p['w']/2,32) if p['shape']=='circle' else box(p['x']-p['w']/2,p['y']-p['h']/2,p['x']+p['w']/2,p['y']+p['h']/2) for p in pads];pt=STRtree(pg)

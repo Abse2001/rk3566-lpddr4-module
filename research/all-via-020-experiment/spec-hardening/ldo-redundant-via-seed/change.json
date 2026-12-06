@@ -1,0 +1,28 @@
+{
+  "removed_via": {
+    "x": 0.929,
+    "y": -14.45,
+    "net": "VCC_1V8",
+    "d": 0.25,
+    "hole": 0.15,
+    "_orig_via_index": 1273
+  },
+  "removed_short_top_stub": {
+    "net": "VCC_1V8",
+    "layer": "top",
+    "w": 0.1,
+    "pts": [
+      {
+        "x": 0.929,
+        "y": -14.45
+      },
+      {
+        "x": 0.95,
+        "y": -14.45
+      }
+    ],
+    "_orig_trace_index": 1457
+  },
+  "remaining_transition_original_via_id": 1274,
+  "note": "Redundant parallel VCC_1V8 transition removed; existing inner3 and wide top paths to via1274 unchanged. Must verify continuity, pad connectivity and power screening."
+}

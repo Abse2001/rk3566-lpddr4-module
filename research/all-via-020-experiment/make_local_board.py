@@ -2,12 +2,15 @@
 from pathlib import Path
 import json,math,shutil,sys,os
 from shapely.geometry import Polygon,LineString
+from geometry_inputs import apply_placement_moves
 R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent;C=E/(sys.argv[1] if len(sys.argv)>1 else 'si-fix-d');P=Path(os.environ.get('BOARD_PACKAGE','/workspace/rk3566-experimental-board'));P.mkdir(exist_ok=True)
 manifest=json.loads((R/'research/hdmi-eco/si/circuit-package-manifest.json').read_text())
 for name in set(manifest)|{'tscircuit.config.json'}:
  f=P/name;f.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(R/name,f)
 if not (P/'node_modules').exists():(P/'node_modules').symlink_to('/workspace/core/node_modules',target_is_directory=True)
 base=json.loads((R/'research/hdmi-eco/eco-routed.json').read_text());cu=json.loads((C/'copper.json').read_text());planes=json.loads((C/'planes.json').read_text());st={t['net']:t['st'] for t in base['traces'] if t.get('st')}
+placement_file=P/'source/design/placement.json'
+placement_file.write_text(json.dumps(apply_placement_moves(json.loads(placement_file.read_text()),cu),indent=2)+'\n')
 # Source trace IDs follow the stable port-to-net trace declaration order in index.tsx.
 # CEC_PORT lacked st in the old fixture; never emit null, which silently drops copper.
 for i,port in enumerate(base['ports']):st.setdefault(port['net'],f'source_trace_{i}')

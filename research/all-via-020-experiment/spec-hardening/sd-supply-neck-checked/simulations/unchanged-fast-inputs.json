@@ -1,0 +1,20 @@
+{
+  "classification": "Input identity for uncoupled generic signal model reuse only; not coupled field or whole-board SI equivalence",
+  "reference_case": "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/bga-passive-balanced-final",
+  "candidate": "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/sd-supply-neck-checked",
+  "identical_input_groups": {
+    "traces": {
+      "count": 322,
+      "sha256": "3b07fb4bc528a44c9ca61a0ebbc6d876fac1c8c0a396eceaf50476cd4f84ac9f"
+    },
+    "vias": {
+      "count": 274,
+      "sha256": "4e86590b026bf025ee6bb3d59c84ceae35d0f44656a233c75a02a3adf7373861"
+    },
+    "pads": {
+      "count": 258,
+      "sha256": "d164f5dfb8bdc0e38d97d77fd5aa8ac423a3b0984c0ef928f215d88c8d20fadf"
+    }
+  },
+  "excluded": "Reference-plane geometry, slow control copper, power traces and drill removals require separate checks"
+}

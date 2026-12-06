@@ -1,0 +1,8 @@
+{
+  "archive": "/workspace/rk3566-upstream-si/research/all-via-020-experiment/spec-hardening/rk3566-passive-balanced-local-experiment.zip",
+  "sha256": "7aaeec056ad87b69217e8228890ff1f3a12a5face8633ff7328ddfc13476885a",
+  "source_package": "/workspace/rk3566-passive-balanced-board",
+  "classification": "LOCAL experiment, 12 strict via clearances remain; no order approval",
+  "includes_fabrication_outputs": true,
+  "excludes_simulation_and_solver_code": true
+}

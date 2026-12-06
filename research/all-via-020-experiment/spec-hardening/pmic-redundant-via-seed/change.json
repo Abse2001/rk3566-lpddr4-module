@@ -1,0 +1,50 @@
+{
+  "removed_via": {
+    "x": 18.0254945,
+    "y": -37.85024891457444,
+    "net": "VCC_1V8",
+    "d": 0.25,
+    "hole": 0.15,
+    "_orig_via_index": 1247
+  },
+  "removed_duplicate_top_stubs": [
+    {
+      "net": "VCC_1V8",
+      "layer": "top",
+      "w": 0.1,
+      "pts": [
+        {
+          "x": 18.05,
+          "y": -37.85
+        },
+        {
+          "x": 18.0254945,
+          "y": -37.85024891457444
+        }
+      ],
+      "_orig_trace_index": 1410
+    },
+    {
+      "net": "VCC_1V8",
+      "layer": "top",
+      "w": 0.1,
+      "pts": [
+        {
+          "x": 18.0254945,
+          "y": -37.85024891457444
+        },
+        {
+          "x": 18.05,
+          "y": -37.85
+        }
+      ],
+      "_orig_trace_index": 1413
+    }
+  ],
+  "preserved_original_via_id": 1248,
+  "preserved_wide_top_and_inner_connections": [
+    1414,
+    1415
+  ],
+  "note": "Remove parallel redundant FB5 transition; retain existing wide top and inner3 path through via1248. No new routing. Native connectivity, drill and power checks required."
+}

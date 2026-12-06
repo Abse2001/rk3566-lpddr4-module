@@ -3,6 +3,7 @@ from pathlib import Path
 import json,sys,shutil,math,hashlib
 from collections import Counter
 from shapely.geometry import LineString
+from geometry_inputs import load_pads
 R=Path(__file__).resolve().parents[2];E=Path(__file__).resolve().parent
 case=Path(sys.argv[1]).resolve();S=Path('/workspace/rk3566-clearance-sim');(S/'source/route').mkdir(parents=True,exist_ok=True);(S/'source/si').mkdir(exist_ok=True);(S/'source/si/out').mkdir(exist_ok=True);(S/'source/design').mkdir(exist_ok=True)
 for directory in ['source/route','source/si']:
@@ -18,6 +19,9 @@ for name in ['baseline-copper.json','baseline-pads.json','updated-pads.json','up
 shutil.copy2(R/'research/hdmi-eco/validation/carrier-hdmi.json',OUT/'carrier-hdmi.json')
 shutil.copy2(case/'copper.json',IN/'updated-copper.json');shutil.copy2(case/'planes.json',IN/'updated-planes.json')
 base=json.loads((E/'copper-start.json').read_text());cu=json.loads((case/'copper.json').read_text());ordered=json.loads((R/'research/hdmi-eco/si/ddr-board-precision.json').read_text());used=set();maxerror=0
+actual_pads=load_pads(R,cu)
+(S/'source/design/pads.json').write_text(json.dumps(actual_pads)+'\n')
+(IN/'updated-pads.json').write_text(json.dumps(actual_pads)+'\n')
 current_traces={t.get('_orig_trace_index',i):t for i,t in enumerate(cu['traces'])};current_vias={v.get('_orig_via_index',i):v for i,v in enumerate(cu['vias'])}
 # Preserve original route order, replacing each uniform-width/layer wire chunk by its actual edited copper.
 for t in ordered['traces']:
