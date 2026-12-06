@@ -1,0 +1,25 @@
+{
+ "package": "abse/rk3566-lpddr4-module@0.1.35",
+ "url": "https://tscircuit.com/abse/rk3566-lpddr4-module",
+ "is_latest": true,
+ "cloud_build": "buildCommand staged the prebuilt circuit and BOM/CPL; job completed without error",
+ "files_checked_byte_for_byte": {
+  "dist/index/circuit.json": {
+   "sha256": "322a428b1cc6ec0c1af78c15ce112c4bbc8413e2cfc454c9a82d87c1d52b4d40",
+   "match": true
+  },
+  "dist/fabrication/bom.csv": {
+   "sha256": "8d355c99ff821edd102ba0b81d2e75b61d54585889deeed0973d9281dcf5c91a",
+   "match": true
+  },
+  "dist/fabrication/cpl.csv": {
+   "sha256": "ed4e30212a5c4be8d13c224d29d6c360287d059770e13ddbb6fb27ffd07ad8a7",
+   "match": true
+  },
+  "board-data/index.ts": {
+   "sha256": "50e871ead372c14808adb93c4b0c097d6392e70663092f06e70b186bea3f7e95",
+   "match": true
+  }
+ },
+ "note": "0.1.34 is an incomplete release from a first push whose archive exceeded the registry size limit (board data and circuit missing); 0.1.35 supersedes it. Board data is split into 76 files under 240 kB that load identical to the single experiment.json. Gerbers are not uploaded to the registry (size limit); verified Gerbers are gerbers-g5.zip in this folder."
+}

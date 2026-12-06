@@ -1,6 +1,7 @@
 # Order readiness: fixed 0.20 mm board (g5)
 
 Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routing was changed for this review.
+Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.35** (latest; see `publication/`).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
 ## Order files (this folder)

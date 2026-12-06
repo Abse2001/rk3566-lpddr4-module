@@ -1,0 +1,10 @@
+{
+  "mainEntrypoint": "index.tsx",
+  "alwaysUseLatestTscircuitOnCloud": false,
+  "ignoredFiles": [
+    "node_modules/**",
+    "**/*.py",
+    "**/*.pyc"
+  ],
+  "buildCommand": "mkdir -p dist/index dist/fabrication && cp index.circuit.json dist/index/circuit.json && cp fab/bom.csv fab/cpl.csv fab/cm4-pinmap.csv dist/fabrication/"
+}
