@@ -19,3 +19,11 @@ The original review and simulation history remains in GitHub under `research/hdm
 Republished with `tsci push index.tsx --include-dist` at the user's request. The registry accepted the archive but the CLI timed out; its fallback encountered existing-file conflicts. The registry also discards `dist/circuit.json` during archive upload. The already-built circuit was therefore uploaded compressed at the supported `dist/index/circuit.json` path, and `ready_to_build` was set to false to avoid an automatic cloud rebuild.
 
 All **16** remote distribution files (compiled circuit plus 15 fabrication files) were fetched directly and verified byte-for-byte against local output. The compiled circuit contains the same 24,360 elements. No routing changed. `dist-publication-v0.1.33.json` records the artifact hashes and verified release setting. The existing v0.1.32 source/fabrication archives remain the geometry checkpoint; v0.1.33 changes publication metadata and adds prebuilt distribution only.
+
+## Publication status repaired on the same v0.1.33 release
+
+The first automatic cloud job failed because the installed core package could not resolve `@tscircuit/schematic-trace-solver`. The original include-dist upload alone did not provide a successful publication job.
+
+The published configuration now uses the supported `buildCommand` override to stage the existing compiled `index.circuit.json` and Gerber files into `dist`. This does not run the PCB renderer, autorouter or any simulation. The exact publication-only configuration is saved as `tscircuit-publication.config.json`; it belongs with the prebuilt package containing `index.circuit.json`, not a source-only checkout lacking that ignored artifact.
+
+Retried publication on release `4157aae3-3aa2-44a5-8474-fe9cee10de4c`: build `0efca123-4f01-44c0-a068-2d09b12270e9` completed successfully, exit code 0, uploading all 16 output files. `publication-retry-success.json` retains the completion evidence. Earlier failed build history is retained; the latest build has no error. Manufacturing readiness is unchanged.
