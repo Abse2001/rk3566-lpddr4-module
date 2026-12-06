@@ -1,0 +1,47 @@
+{
+  "candidate": "si-fix-d",
+  "scope": "LOCAL experiment only; no publication or order authorization",
+  "connected_nets": 237,
+  "geometry": {
+    "affected_vias": 0,
+    "applicable_comparisons": 0,
+    "copper_spacing_faults": 0,
+    "edge_faults": 0,
+    "hole_spacing_faults": 0,
+    "pad_spacing_faults": 0,
+    "reference_trace_conflicts": 0,
+    "open_nets": [],
+    "pair_skew_faults": [],
+    "traces_changed": 1141,
+    "vias_changed": 869,
+    "note": "Experimental geometry only; original check scripts unchanged. Full simulation must use this changed geometry."
+  },
+  "drill": {
+    "duplicate_logical_vias_at_same_physical_hole": [],
+    "physical_drill_spacing_violations": []
+  },
+  "static_pair_checks": 17,
+  "ddr_cases": 146,
+  "ddr_min_eye_mV": 351.69087443,
+  "hdmi_cases": 48,
+  "hdmi_experimental_cases": 40,
+  "hdmi_min_experimental_eye_mV": 7.0691102662348015,
+  "periodic_clock_cases": 9,
+  "periodic_clock_min_eye_mV": 885.361887314148,
+  "rule_levels": {
+    "R1_reference": "WARN",
+    "R2_coupling": "WARN",
+    "R3_group_timing": "WARN",
+    "R4_power_dc": "WARN",
+    "R5_crosstalk": "WARN",
+    "R6_branches": "PASS"
+  },
+  "limitations": [
+    "Generic I/O and assumed stackup, no verified device/connector models or coupled field extraction",
+    "HDMI extreme 6 Gb/s clock PRBS eye only about 7.1 mV, not robust margin; not the negotiated clock waveform",
+    "Coupling, reference, power and crosstalk warnings remain",
+    "Original DDR geometry-identity guard fails as expected after explicitly authorized changes; original log and reference retained, candidate identity is not electrical proof",
+    "Independent PCIe topology model reports approximately 4.52 ps crossing skew despite static mask pass; model metrics are distinct",
+    "No hardware boot/display qualification or ordering signoff"
+  ]
+}

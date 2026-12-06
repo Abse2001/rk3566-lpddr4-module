@@ -1,0 +1,21 @@
+
+> rk3566-lpddr4-module-local-via020-experiment@0.1.33-experiment-via020 fabricate
+> npm run build && tsx export-gerbers.mts
+
+
+> rk3566-lpddr4-module-local-via020-experiment@0.1.33-experiment-via020 build
+> tsx build.mts
+
+trace: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to access the same value within the child component, you should pass it as a different prop. (https://react.dev/link/special-props)
+Built 24335 circuit elements; 65 diagnostics. Review diagnostics before ordering.
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Wrote 15 Gerber/drill files to dist/fabrication/gerbers. Export success is not manufacturing approval.
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
