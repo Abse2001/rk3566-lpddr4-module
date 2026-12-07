@@ -53,6 +53,13 @@ The checker's input (`source/route/ddr.input.json`) and its centre-line model da
 
 ## Changes made for ordering
 
+- **Q2 to a JLC basic part** (fewer extended-part fees): 2SK3018 (C194460, extended) replaced by **2N7002W** (C7420322,
+  basic). Same SOT-323 footprint and pinout (1 gate, 2 source, 3 drain), no copper change. Q2 is the CEC isolation FET
+  (gate 5 V, source SoC CEC, drain HDMI CEC); 60 V / 115 mA is ample. This was the only extended part with an exact
+  same-footprint, same-value basic replacement: the other extended lines are chips, connectors, 0201 capacitors (JLC has
+  no basic 0201 capacitors), 1008 inductors, HDMI-grade ESD parts, or resistor values (240R ZQ, 1.62k, 1.8k) that are not
+  in JLC's basic list.
+
 - **R13 part number**: C5140756 (120 kOhm 0402) no longer exists at LCSC. Replaced by **C25750** (UNI-ROYAL 0402WGF1203TCE, 120 kOhm 1 % 0402, same footprint and value). R13 sets the 1.1 V RAM supply, so the 1 % tolerance is kept.
 - **CPL**: positions and rotations come from the rendered board, not the raw placement file (the raw file uses footprint origins; U1 would be 0.03 mm off).
 
