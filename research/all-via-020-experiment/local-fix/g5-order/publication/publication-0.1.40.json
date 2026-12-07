@@ -1,0 +1,14 @@
+{
+ "package": "abse/rk3566-lpddr4-module@0.1.40",
+ "url": "https://tscircuit.com/abse/rk3566-lpddr4-module",
+ "is_latest": true,
+ "change": "Silkscreen only: tscircuit logo and module name on both sides, pin-1 / polarity marks (see ORDER-READINESS.md). Copper, mask, paste and drills identical to 0.1.35.",
+ "build": "Prebuilt dist/index/circuit.json uploaded (--include-dist); no fab files uploaded, tscircuit generates them in the cloud.",
+ "files_checked_byte_for_byte": {
+  "dist/index/circuit.json": {"sha256": "529325aeeabadb589e793e93a644561777bc1b8fa6db7e9160a1551803ce1545", "match": true},
+  "index.tsx": {"sha256": "289d47a83baec11feffcfaadad4da2133a1b3673cf0f16f71e9bc24e086be5bc", "match": true},
+  "board-data/silkscreen.json": {"sha256": "088dd5dc1ca814c43d3874be6ad5f03de60a3b158cce21f6ca20b5f7072f34c0", "match": true}
+ },
+ "circuit_note": "Port, component, 3D-model and courtyard coordinates are rounded to 1e-6 mm to fit the registry upload limit; Gerbers exported from this file are byte-identical to gerbers-g5.zip.",
+ "superseded": "0.1.36, 0.1.37 and 0.1.39 are incomplete uploads (circuit file over the per-file size limit); 0.1.38 is a source-only cloud build. 0.1.40 supersedes them."
+}

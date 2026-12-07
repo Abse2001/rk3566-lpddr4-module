@@ -1,19 +1,35 @@
 # Order readiness: fixed 0.20 mm board (g5)
 
 Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routing was changed for this review.
-Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.35** (latest; see `publication/`).
+Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.40** (latest; adds silkscreen only, see `publication/` and the Silkscreen section).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
 ## Order files (this folder)
 
 | File | What |
 |---|---|
-| `gerbers-g5.zip` | 15 Gerber/drill files built from the g5 circuit (`make_local_board.py local-fix/g5`, `npm run fabricate`) |
+| `gerbers-g5.zip` | 15 Gerber/drill files built from the g5 circuit plus the silkscreen in `silkscreen/` (`make_local_board.py local-fix/g5`, `npm run fabricate`) |
 | `bom.csv` | JLC BOM, 48 lines / 236 parts, includes the HDMI protection parts (D1-D8, U8, Q2) |
 | `cpl.csv` | Placement with positions and rotations verified against JLC footprints by `source/fix-pnp.ts`: 236/236 parts |
 | `cm4-pinmap.csv` | CM4 pin map; identical to the saved board except pin 151 (CEC now through the Q2 isolation transistor, intended) |
 
 Order settings: JLCPCB, 6 layers, 1.2 mm, stackup JLC06121H-1080A, ENIG, via-in-pad filled and capped.
+
+## Silkscreen (v0.1.40)
+
+Added on top of the checked board; copper, mask, paste and drills are unchanged (`silkscreen/`).
+
+- Branding on both sides: tscircuit logo (5.4 mm top, 6.4 mm bottom) and "RK3566 COMPUTE MODULE" (1.5 / 1.8 mm text).
+  The bottom logo is mirrored in the data so it reads correctly from below; bottom text is mirrored by the Gerber export.
+  No personal names.
+- Pin-1 dots where the footprint had no usable mark: U4, U6 (eMMC; its old mark was 0.08 mm), U7, U8, Q2.
+- Polarity dots on the signal pin (cathode, pin 1) of the HDMI ESD diodes D1-D8.
+- Pin-1 arrows on J1 and J2 (CM4 connectors, bottom), plus a "1" label beside J2 (no room beside J1).
+- Existing marks on U1, U2, U3, U5, Y1 and Q1 were checked to sit at pin 1.
+- Rules: all new silkscreen >= 0.15 mm from every pad and >= 0.1 mm from other silkscreen, lines >= 0.15 mm, no new
+  silkscreen on exposed copper. Each mark sits closer to its own pin than to any other pad on the board.
+- Re-checked on the new Gerbers: copper, mask and paste geometry identical to v0.1.35 (shape XOR 0 mm2 on every layer);
+  Gerber short check: 0 shorts on all 6 layers, 1,399 drills = 1,399 design vias.
 
 ## Checks on this board
 
