@@ -70,3 +70,23 @@ The checker's input (`source/route/ddr.input.json`) and its centre-line model da
 - **CM4 connector fit**: connector positions and pin map are unchanged from the saved board. Check the XYECONN connector mates with the CM4 IO board on the first prototype.
 - Simulations use spec-range models, not Rockchip/Samsung chip models; power-up, PDN noise and firmware memory training are only testable on hardware.
 - Native warning classes (pair coupling, parallel runs, eMMC timing guideline) remain as listed in `HANDOFF.md`; none is a hard failure.
+
+## Test points and power LEDs (v0.1.41)
+
+Added without rerouting: only new copper, plus 0.4 mm clearance holes cut in other-net inner planes around each new via
+(`testpoints/eco.py` applies it to the v0.1.40 circuit; `testpoints/check-results.txt` has the checks).
+
+- 11 test points, 1.0 mm round pads. Row at the bottom edge on a 2.54 mm grid for a standard clamp/header:
+  5V, GND, 1V1 (VCC_DDR), GND, (empty), NPU, 3V3. Standalone: CPU, LOGIC, 0V6 (DDR VDDQ), 1V8, 3V3S. No legal spot
+  for VDD_GPU or RESETn (RESET is on CM4 pin 92). Use a clamp with 7 pins or fewer on the row.
+- D9 red 0603 LED (C2286) + R49 1k from VCC_3V3: on whenever the module is powered, no firmware needed.
+  Cathode via-in-pad (filled). Check the LED polarity mark in JLC's placement preview: cathode is the left pad (-X).
+- R50 1k pull-down on CM4 pin 95 (LED_nPWR, GPIO4_C1): the carrier's power LED lights without firmware; firmware can
+  still drive the pin high (off) or low (on). Pin 21 (activity LED, GPIO3_B2, VCCIO5 3.3 V) stays firmware-driven.
+  Note: GPIO4_C1 is in VCCIO6, supplied by the carrier's GPIO_VREF (pin 78), not a fixed 3.3 V bank.
+- Mechanical: new top parts >= 3.08 mm from every mounting-hole centre (M2.5 head radius 2.5); new bottom-side copper
+  is only filled, masked vias, >= 3.53 mm from hole centres (standoff ~2.9) and outside J1/J2.
+- Checks: copper clearance min 0.110 mm, via hole to copper min 0.210 mm, 0 shorts on all 6 layers, 1408/1408 drills
+  match vias (9 new, 0.3 mm), existing copper changed only inside the new clearance holes, new silk >= 0.15 mm from
+  pads. Moved: module name text to the top edge; R45 and C23 designators off the new pads.
+- BOM/CPL: R49, R50 added to the 1k line (C11702); D9 added (C2286, basic).

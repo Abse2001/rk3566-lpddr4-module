@@ -1,0 +1,22 @@
+added 144 elements; vias 9 antipad cuts 14 moved text 3
+== copper rules
+violations 0 min copper clr 0.1099 min hole clr 0.2099
+== layer diff vs shipped
+F_Cu.gbr     added  12.0836 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+In1_Cu.gbr   added   0.0003 mm2  removed  1.5304 mm2  removed outside antipads 0.000308
+In2_Cu.gbr   added   0.0117 mm2  removed  1.2242 mm2  removed outside antipads 0.000142
+In3_Cu.gbr   added   1.7664 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+In4_Cu.gbr   added   0.0003 mm2  removed  1.5304 mm2  removed outside antipads 0.000320
+B_Cu.gbr     added   1.7664 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+F_Mask.gbr   added  11.5383 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+B_Mask.gbr   added   0.0000 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+F_Paste.gbr  added   1.4222 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+B_Paste.gbr  added   0.0000 mm2  removed  0.0000 mm2  removed outside antipads 0.000000
+== shorts
+plated drills 1408 design vias 1408 drills not matching a design via 0 sizes Counter({0.15: 1390, 0.3: 18})
+TOTAL SHORTS 0
+== silk
+final silk vs new pad openings: 0.150 mm (rule 0.15)
+silk on any pad opening: final 2.1271 mm2 (base had 2.1271)
+
+[exited with code 0]
