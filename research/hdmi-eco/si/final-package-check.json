@@ -1,0 +1,9 @@
+{
+  "board_source_file_count": 39,
+  "source_matches_validated_build_dependencies": true,
+  "source_zip_sha256": "8cac0557798f7d35444a397c634c299d44e92618ec31cea465dd83492bf339e5",
+  "zip_size_bytes": 432560,
+  "built_circuit_sha256": "4a71e41d1239f9373594dd36523b7480db8dab1c4bc93a4fdf6d69eb0f300b68",
+  "gerber_count": 15,
+  "rendered_errors": 65
+}

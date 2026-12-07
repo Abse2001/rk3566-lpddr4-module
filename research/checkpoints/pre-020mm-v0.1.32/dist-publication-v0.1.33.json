@@ -1,0 +1,24 @@
+{
+  "package": "abse/rk3566-lpddr4-module@0.1.33",
+  "dist_files_sha256": {
+    "dist/index/circuit.json": "4a71e41d1239f9373594dd36523b7480db8dab1c4bc93a4fdf6d69eb0f300b68",
+    "dist/fabrication/gerbers/In2_Cu.gbr": "6ce2d37afa60165b2df0537fd1b4cef5f6b3678b2a714f0c697e6f287d377731",
+    "dist/fabrication/gerbers/B_Mask.gbr": "461e8902e067c5a8de1793b9414d2280ec393ec5ab25ba37dc8e9216f65faf76",
+    "dist/fabrication/gerbers/B_SilkScreen.gbr": "86a4e1b3180432ec8355bb0df33e78de1e6e169fad39e36ed9779bbc43fc4544",
+    "dist/fabrication/gerbers/F_Paste.gbr": "41177dfa04a48108d511c1a376f0ef5bb3520b7fbef3f9b4ea5ca55a0ec150ea",
+    "dist/fabrication/gerbers/F_Cu.gbr": "9eff470f7b21ed1c9e8718a54f715f47f2873736469c5b3e96b130e5201ce93c",
+    "dist/fabrication/gerbers/In3_Cu.gbr": "8fc7ac1b862ced520637e98efbb396f8ab5555bd2b5e93389405764865c768e6",
+    "dist/fabrication/gerbers/Edge_Cuts.gbr": "19cfe2a2223da4a1112a2b2afcf2c849b1425bc00654a9d74efcb4e16baa7970",
+    "dist/fabrication/gerbers/drill-L1-L6.drl": "29af4130a852d9c69368a0f9c646d8e1d9f5b1ce552f0fa1509dcc70b56a2227",
+    "dist/fabrication/gerbers/In4_Cu.gbr": "79ad8311f232753aa1899daf84aca6fa85b8c22f89e16d16560d55db47d377f0",
+    "dist/fabrication/gerbers/F_Mask.gbr": "b1ba643790d397ef4515789c0f06ac32f906c8632a06a8e80796799962b47afc",
+    "dist/fabrication/gerbers/F_SilkScreen.gbr": "83e284b6a844b16c8af0ea5f06d470386d38203fb58b91efe067cdec4b0b8415",
+    "dist/fabrication/gerbers/B_Cu.gbr": "b7e5bb024e7ce5e747d460469870c2719a0e046a807a19b77387d36f324294b5",
+    "dist/fabrication/gerbers/B_Paste.gbr": "728e9ecb7ce3738a613638b4f96ad125abcbf8797f1fd64893254702949b4be1",
+    "dist/fabrication/gerbers/In1_Cu.gbr": "42742df6bcd5ff5fe120bd57fb71a1e07eddd7b8e3517c8dbe049601a3b2e035",
+    "dist/fabrication/gerbers/drill_npth.drl": "7ab512f9fb1c48a6940e9bf0ed814818a7e14a6ba17949b926daa6475a4ec754"
+  },
+  "ready_to_build": false,
+  "geometry_changed": false,
+  "verification": "Each remote dist file retrieved directly and compared byte-for-byte to local output. Filesystem-map endpoint omits dist files."
+}

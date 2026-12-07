@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "net": "DDR_RZQ",
+      "resistor": "R2",
+      "value": "120R",
+      "rail": "VCC_DDR",
+      "role": "R_120R_1%",
+      "result": "PASS topology/value"
+    },
+    {
+      "net": "LPDDR4_ZQ0",
+      "resistor": "R1",
+      "value": "240R",
+      "rail": "VCC0V6_DDR",
+      "role": "R_240R_1%",
+      "result": "PASS topology/value"
+    }
+  ],
+  "limits": "Checks declared netlist values/topology, not resistor measurement or calibrated PHY behavior."
+}

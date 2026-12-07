@@ -1,0 +1,94 @@
+{
+  "status": "screening model only; not a compliance pass",
+  "limits": "No RK3566 transmitter/receiver IBIS, connector/channel S-parameters, measured parasitics or HDMI mask test. Capacitance mismatch, coupling and ESD clamping are not certified. Existing routed channel is not re-simulated.",
+  "results": [
+    {
+      "ref": "D1",
+      "net": "HDMI_TX_D2P",
+      "added_signal_trace_mm": 0,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.23913248193333053,
+      "additional_group_delay_ps_at_3GHz": 17.676838877656134,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000001500983537
+    },
+    {
+      "ref": "D2",
+      "net": "HDMI_TX_D2N",
+      "added_signal_trace_mm": 0,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.23913248193333053,
+      "additional_group_delay_ps_at_3GHz": 17.676838877656134,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000001500983537
+    },
+    {
+      "ref": "D3",
+      "net": "HDMI_TX_D1P",
+      "added_signal_trace_mm": 0.3807886552931936,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.2964533761497553,
+      "additional_group_delay_ps_at_3GHz": 19.693182594236095,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000001858453516
+    },
+    {
+      "ref": "D4",
+      "net": "HDMI_TX_D1N",
+      "added_signal_trace_mm": 0.5147815070493494,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.31876372621518534,
+      "additional_group_delay_ps_at_3GHz": 20.451254448568097,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 0.9999996660785251
+    },
+    {
+      "ref": "D5",
+      "net": "HDMI_TX_D0P",
+      "added_signal_trace_mm": 0.45276925690687003,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.3082925627347076,
+      "additional_group_delay_ps_at_3GHz": 20.09706450247766,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000000025302203
+    },
+    {
+      "ref": "D6",
+      "net": "HDMI_TX_D0N",
+      "added_signal_trace_mm": 0.41231056256176457,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.30159684574577533,
+      "additional_group_delay_ps_at_3GHz": 19.869107805198226,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.000000113283025
+    },
+    {
+      "ref": "D7",
+      "net": "HDMI_TX_CLKP",
+      "added_signal_trace_mm": 0.30023990407672047,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.28359641102802235,
+      "additional_group_delay_ps_at_3GHz": 19.250170042411195,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000003026111797
+    },
+    {
+      "ref": "D8",
+      "net": "HDMI_TX_CLKN",
+      "added_signal_trace_mm": 0,
+      "assumed_max_device_C_pF": 0.32,
+      "assumed_pad_C_pF": 0.05,
+      "assumed_ground_and_package_L_nH": 2,
+      "nyquist_insertion_loss_dB": 0.23913248193333053,
+      "additional_group_delay_ps_at_3GHz": 17.676838877656134,
+      "normalized_best_sampled_eye_opening_at_6Gbps": 1.0000001500983537
+    }
+  ]
+}

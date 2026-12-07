@@ -1,0 +1,7 @@
+{
+  "overall": "BLOCKED: full-board hardware validation incomplete",
+  "hdmi_cases": 48,
+  "periodic_clock_cases": 9,
+  "ddr_cases": 146,
+  "simulator_checks": 7
+}

@@ -222,5 +222,23 @@
  "LDO_VDDQ": {
   "lcsc": "C2877852",
   "import": "TLV75801PDBVR"
+ },
+ "ESD_SINGLE": {
+  "lcsc": "C41409262",
+  "mpn": "ESD5311N-2/TR-ES",
+  "eco": true,
+  "package": "DFN1006-2L"
+ },
+ "ESD_CONTROL": {
+  "lcsc": "C138714",
+  "mpn": "TPD4E05U06DQAR",
+  "eco": true,
+  "package": "USON-10"
+ },
+ "CEC_ISOLATION": {
+  "lcsc": "C194460",
+  "mpn": "2SK3018",
+  "eco": true,
+  "package": "SOT-323"
  }
 }

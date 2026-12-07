@@ -1,0 +1,45 @@
+{
+  "componentModelEn": "2SK3018",
+  "componentBrandEn": "Jiangsu Changjing Electronics Technology Co., Ltd.",
+  "shopShowForeignPriceFlag": true,
+  "encapsulationNumber": 3000,
+  "canPresaleNumber": 155968,
+  "overseasStockCount": 160503,
+  "fullReelPrice": null,
+  "initialPrice": 0.0267,
+  "priceList": "$undefined",
+  "prices": "$5b",
+  "buyPrices": null,
+  "lossNumber": 5,
+  "leastPatchNumber": 10,
+  "componentLibraryType": "expand",
+  "recentBuyUnitPrice": null,
+  "code": "C194460",
+  "tiers": [
+    {
+      "startNumber": 200,
+      "endNumber": 599,
+      "productPrice": 0.0218
+    },
+    {
+      "startNumber": 600,
+      "endNumber": 2999,
+      "productPrice": 0.019
+    },
+    {
+      "startNumber": 3000,
+      "endNumber": 8999,
+      "productPrice": 0.0155
+    },
+    {
+      "startNumber": 9000,
+      "endNumber": 20999,
+      "productPrice": 0.0141
+    },
+    {
+      "startNumber": 21000,
+      "endNumber": -1,
+      "productPrice": 0.0133
+    }
+  ]
+}

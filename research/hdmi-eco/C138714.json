@@ -1,0 +1,45 @@
+{
+  "componentModelEn": "TPD4E05U06DQAR",
+  "componentBrandEn": "Texas Instruments",
+  "shopShowForeignPriceFlag": true,
+  "encapsulationNumber": 3000,
+  "canPresaleNumber": 22590,
+  "overseasStockCount": 32751,
+  "fullReelPrice": null,
+  "initialPrice": 0.0869,
+  "priceList": "$undefined",
+  "prices": "$4c",
+  "buyPrices": null,
+  "lossNumber": 4,
+  "leastPatchNumber": 5,
+  "componentLibraryType": "expand",
+  "recentBuyUnitPrice": 0.0549,
+  "code": "C138714",
+  "tiers": [
+    {
+      "startNumber": 50,
+      "endNumber": 149,
+      "productPrice": 0.071
+    },
+    {
+      "startNumber": 150,
+      "endNumber": 499,
+      "productPrice": 0.0629
+    },
+    {
+      "startNumber": 500,
+      "endNumber": 2999,
+      "productPrice": 0.0562
+    },
+    {
+      "startNumber": 3000,
+      "endNumber": 5999,
+      "productPrice": 0.0538
+    },
+    {
+      "startNumber": 6000,
+      "endNumber": -1,
+      "productPrice": 0.0523
+    }
+  ]
+}

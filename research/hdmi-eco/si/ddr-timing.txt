@@ -1,0 +1,18 @@
+stackup: outer 0.11 mm: Er_eff 3.09, 5.87 ps/mm, Z0 55 ohm | inner3 0.11 mm: Er_eff 4.36, 6.96 ps/mm, Z0 51 ohm | 0.09 mm neck: outer 60 / inner 57 ohm
+PASS  CK_a P/N skew 0.1 ps (limit 1.8 ps = 12 mil)
+PASS  CA_a to CK worst CA4_a: +71.3 ps (limit 74 ps = 500 mil)
+PASS  DQS0_a P/N skew 1.1 ps (limit 1.8 ps)
+PASS  BYTE0_a DQ/DMI to DQS worst DQ3_a: -43.3 ps (limit 89 ps = 600 mil)
+PASS  DQS0_a to CK +23.8 ps (limit 179 ps = 1200 mil)
+PASS  DQS1_a P/N skew 0.5 ps (limit 1.8 ps)
+PASS  BYTE1_a DQ/DMI to DQS worst DQ11_a: +58.7 ps (limit 89 ps = 600 mil)
+PASS  DQS1_a to CK +74.2 ps (limit 179 ps = 1200 mil)
+PASS  CK_b P/N skew 0.0 ps (limit 1.8 ps = 12 mil)
+PASS  CA_b to CK worst ODT_b: -56.1 ps (limit 74 ps = 500 mil)
+PASS  DQS0_b P/N skew 0.1 ps (limit 1.8 ps)
+PASS  BYTE0_b DQ/DMI to DQS worst DQ1_b: +35.7 ps (limit 89 ps = 600 mil)
+PASS  DQS0_b to CK -3.3 ps (limit 179 ps = 1200 mil)
+PASS  DQS1_b P/N skew 0.1 ps (limit 1.8 ps)
+PASS  BYTE1_b DQ/DMI to DQS worst DQ12_b: -63.3 ps (limit 89 ps = 600 mil)
+PASS  DQS1_b to CK +57.7 ps (limit 179 ps = 1200 mil)
+RESULT: PASS

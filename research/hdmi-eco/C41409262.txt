@@ -1,0 +1,335 @@
+ESD5311N-2/TR-ES                                      Rev-1.9                                www.elecsuper.com
+
+
+
+                               SuperESD – ESD5311N-2/TR-ES
+
+1. Description
+
+  The ESD5311N-2/TR-ES is designed to protect voltage sensitive components form damage or
+  latch-up due to ESD. Excellent clamping capability, low leakage, and fast response time provide best
+  in class protection on designs that are exposed to ESD for board level. Because of its small size and
+  bi-directional design, it is ideal for use in cellular phones, MP3 players, and portable applications that
+  require audio line protection.
+
+
+
+
+2. Features
+     IEC 61000-4-2 Level 4 ESD Protection                      Working voltage: 5V
+      -    ±20kV Contact Discharge                              Low leakage current
+      -    ±20kV Air Discharge                                  RoHS compliant
+     120W Peak pulse Power (8/20us)                            Protecting one bi-directional line
+     Low clamping voltage                                      Junction capacitance: 0.25pF Typ.
+
+
+
+3. Applications
+     Cellular handsets and accessories                         Digital Cameras
+     Portable Digital Assistants                               MP3 Players
+     Notebooks & Handhelds                                     Peripherals
+
+
+4. Ordering Information
+
+                                                                            Quantity   Flammability    Reel
+  Part Number       Package        Marking    Material       Packing
+                                                                            per reel      Rating       Size
+                    DFN1006                   Halogen         Tape &        10,000
+ ESD5311N-2/T                        JJ                                                 UL 94V-0      7 inches
+                      -2L                       free           Reel          PCS
+
+      R-ES
+
+                                          Table-1    Ordering information
+
+
+
+
+Copyright© ElecSuper Incorporated                   Contact Us                                             1 / 8
+
+ESD5311N-2/TR-ES                                    Rev-1.9                              www.elecsuper.com
+
+
+
+5. Pin Configuration and Functions
+
+Pin      Name            Description                         Outline               Circuit Diagram
+
+ 1        IO1           Connect to IO
+                                                            J
+                                                       1
+                                                                  J     2            1            2
+
+
+ 2        IO2           Connect to IO
+
+                                          Table-2   Pin configuration
+
+
+
+
+6. Specification
+
+6.1. Absolute Maximum rating
+Over operating free-air temperature range (unless otherwise noted)
+
+                 Parameters                           Symbol            Min.      Max.          Unit
+
+Peak pulse power (tp=8/20us)@25℃                           Ppk               -    120            W
+
+Peak pulse current (tp=8/20us)@25℃                         IPP                    4.5            A
+
+ESD (IEC61000-4-2 air discharge) @25℃                   VESD                 -    ±20            kV
+
+ESD (IEC61000-4-2 contact discharge) @25℃               VESD                 -    ±20            kV
+
+Junction temperature                                       TJ                -    150            ℃
+
+Operating temperature                                      TOP              -40   125            ℃
+
+Storage temperature                                     TSTG                -55   150            ℃
+
+Lead temperature                                           TL                -    260            ℃
+
+                                       Table-3   Absolute Maximum rating
+
+
+
+
+Copyright© ElecSuper Incorporated                Contact Us                                            2 / 8
+
+ESD5311N-2/TR-ES                                      Rev-1.9                           www.elecsuper.com
+
+
+
+6.2. Electrical Characteristics
+
+At TA = 25℃ unless otherwise noted
+
+ Parameter                      Symbol Conditions                              Min.   Typ.   Max.   Units
+
+ Reverse Stand-off Voltage          VRWM                                                      5      V
+
+ Reverse Breakdown Voltage          VBR       IT=1mA                           6.5           9.0     V
+
+ Reverse Leakage Current             IR       VRWM=5V                                         1      uA
+
+ Clamping Voltage                    VC       IPP=1A; tp=8/20us                       12     15      V
+
+ Clamping Voltage                    VC       IPP=3A; tp=8/20us                       16     19      V
+
+ Clamping Voltage                    VC       IPP=4.5A; tp=8/20us                     22     25      V
+
+
+ Junction Capacitance                CJ       VR=0V; f=1MHz                           0.25   0.32    pF
+
+                                          Table-4 Electrical Characteristics
+
+
+
+
+Symbol     Parameters
+
+  VRWM     Peak Reverse Working Voltage
+
+   IR      Reverse Leakage Current @ VRWM
+
+  VBR      Breakdown Voltage @ IT
+
+   IT      Test Current
+
+   IPP     Maximum Reverse Peak Pulse Current
+
+   VC      Clamping Voltage @ IPP
+
+
+
+
+Copyright© ElecSuper Incorporated                  Contact Us                                        3 / 8
+
+ESD5311N-2/TR-ES                                     Rev-1.9                                                                  www.elecsuper.com
+
+
+
+7. Typical Characteristic
+
+Figure1: Clamping Voltage vs. Peak Pulse Current        Figure2: Junction Capacitance vs. Reverse Voltage
+
+
+
+
+         Figure3: 8 X 20us Pulse Waveform                 Figure4: Power derating vs. Ambient temperature
+
+
+
+
+     Figure5: Peak Pulse Power vs. Pulse Time                                     Figure6: Capacitance over Frequency
+
+
+                                                                                                       Capacitance over Frequency
+                                                                                  1.0
+                                                                                        Vbias=0V
+
+
+
+                                                                                  0.8
+                                                               Capacitance (pF)
+
+
+
+
+                                                                                  0.6
+
+
+
+                                                                                  0.4
+
+
+
+                                                                                  0.2
+
+
+
+                                                                                  0.0
+                                                                                                   1       2          3             4   5
+                                                                                                          Frequency (mHZ)
+
+
+
+
+Copyright© ElecSuper Incorporated                  Contact Us                                                                               4 / 8
+
+ESD5311N-2/TR-ES                              Rev-1.9               www.elecsuper.com
+
+
+
+
+8. Typical Application
+
+
+
+
+                                    Typical Interface Application
+
+
+
+
+Copyright© ElecSuper Incorporated          Contact Us                           5 / 8
+
+ESD5311N-2/TR-ES                                      Rev-1.9                                 www.elecsuper.com
+
+
+
+
+9. Dimension (DFN1006-2L)
+
+POD(Q)
+
+                                    D
+                                                                                       D1
+
+
+
+
+                                                                          E1
+                    E
+
+
+
+
+                                                                          K
+                                                             e
+
+
+
+
+                             D2
+                       A3
+
+
+
+
+                                                 A
+
+
+
+
+                                    b
+                                            A1
+                  A2
+
+
+
+
+                                                                                                Units in millimeters
+
+  Symbol           Min.             Nom.             Max.        Symbol         Min.        Nom.        Max.
+    A             0.350             0.450            0.550         D1          0.400        0.500      0.600
+    A1            0.000             0.020            0.050         D2          0.200        0.300      0.400
+    A2            0.077             0.127            0.207         E           0.900        1.000      1.100
+    A3            0.013             0.063            0.113         E1          0.150        0.250      0..350
+     b            0.070             0.120            0.200         e           0.360        0.410      0.460
+    D             0.500             0.600            0.700          k          0.300        0.400      0.500
+
+
+
+
+Copyright© ElecSuper Incorporated                Contact Us                                                   6 / 8
+
+ESD5311N-2/TR-ES                         Rev-1.9              www.elecsuper.com
+
+
+
+10. Recommended Soldering Footprint
+
+
+
+                                        1.3
+
+                                         0.7
+                                                                          )
+                                                                      ( 8x
+                            0.4 (2x)                                5
+                                                             R   0.0
+            0.7 (2x)
+   0.9
+
+
+
+
+                                                    DIMENSIONS: MILLIMETERS
+
+
+
+
+Copyright© ElecSuper Incorporated      Contact Us                             7 / 8
+
+ESD5311N-2/TR-ES                                             Rev-1.9                                        www.elecsuper.com
+
+
+                                                          DISCLAIMER
+
+ELECSUPER PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES
+(INCLUDING REFERENCE DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, SAFETY INFORMATION, AND
+OTHER RESOURCES “AS IS” AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED,
+INCLUDING WITHOUT LIMITATION ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE OR NON-INFRINGEMENT OF THIRD PARTY INTELLECTUAL PROPERTY RIGHTS.
+
+These resources are intended for skilled developers designing with ElecSuper products. You are solely responsible for
+(1) selecting the appropriate ElecSuper products for your application;
+(2) designing, validating and testing your application;
+(3) ensuring your application meets applicable standards, and any other safety, security, or other requirements.
+These resources are subject to change without notice. ElecSuper grants you permission to use these resources only for
+development of an application that uses the ElecSuper products described in the resource. Other reproduction and display of
+these resources are prohibited. No license is granted to any other ElecSuper intellectual property right or to any third party
+intellectual property right. ElecSuper disclaims responsibility for, and you will fully indemnify ElecSuper and its representatives
+against, any claims, damages, costs, losses, and liabilities arising out of your use of these resources. ElecSuper’s products are
+provided subject to ElecSuper’s Terms of Sale or other applicable terms available either on www.elecsuper.com or provided in
+conjunction with such ElecSuper products. ElecSuper’s provision of these resources does not expand or otherwise alter
+ElecSuper’s applicable warranties or warranty disclaimers for ElecSuper products.
+
+
+
+
+Copyright© ElecSuper Incorporated                          Contact Us                                                         8 / 8

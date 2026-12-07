@@ -12,10 +12,10 @@ role = {c["ref"]: c["role"] for c in net["components"]}
 src = {e["source_component_id"]: e for e in cj if e["type"] == "source_component"}
 BODY = {"0201": (0.6, 0.3), "0402": (1.0, 0.5), "0603": (1.6, 0.8), "0805": (2.0, 1.25), "1206": (3.2, 1.6)}
 # datasheet bodies (L along the pad axis x W) of the non-chip parts; ICs without an entry use their pad extent
-PBODY = {"WIP252012P-R47ML": (2.5, 2.0), "TFM252012ALMAR22MTAA": (2.5, 2.0), "XRIM404020S2R2MGCA": (4.0, 4.0),
+PBODY = {"ESD5311N-2/TR-ES": (1.0, 0.6), "TPD4E05U06DQAR": (2.5, 1.0), "2SK3018": (2.0, 1.25), "WIP252012P-R47ML": (2.5, 2.0), "TFM252012ALMAR22MTAA": (2.5, 2.0), "XRIM404020S2R2MGCA": (4.0, 4.0),
          "XL2EL89COI-111YLC-24M": (2.5, 2.0), "Q13FC13500004": (3.2, 1.5), "HCB1005KF-121T20": (1.0, 0.5),
          "SY8113BADC": (2.9, 1.6), "BSS138DW-7-F": (2.0, 1.25), "SYR837PKC": (2.0, 1.6)}
-KIND = {"U1": "BGA", "U2": "BGA", "U6": "BGA", "U4": "BGA", "U3": "QFN", "U5": "SOT", "Q1": "SOT", "J1": "CONN", "J2": "CONN"}
+KIND = {**{f"D{i}": "chip" for i in range(1, 9)}, "U8": "QFN", "Q2": "SOT", "U1": "BGA", "U2": "BGA", "U6": "BGA", "U4": "BGA", "U3": "QFN", "U5": "SOT", "Q1": "SOT", "J1": "CONN", "J2": "CONN"}
 RULE = {("chip", "chip"): 0.15, ("chip", "BGA"): 1.0, ("chip", "QFN"): 1.0, ("chip", "SOT"): 0.2, ("BGA", "BGA"): 2.0, ("BGA", "QFN"): 1.5, ("BGA", "SOT"): 1.0, ("QFN", "SOT"): 1.0}
 def rule(a, b):
     k = (a, b) if (a, b) in RULE else (b, a)

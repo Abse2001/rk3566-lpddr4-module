@@ -1,0 +1,65 @@
+{
+  "overall_hardware_signoff": "BLOCKED",
+  "policy": "A completed simulation or a model file merely being present does not grant signoff. Models must be verified, integrated and checked against the applicable interface limits and hardware.",
+  "inputs": [
+    {
+      "name": "Module routed geometry",
+      "status": "available",
+      "used": "board-data and preserved native copper inputs"
+    },
+    {
+      "name": "Official CM4IO HDMI0 routed geometry and nominal stackup",
+      "status": "available",
+      "used": "carrier-hdmi.json, pinned KiCad SHA-256",
+      "source": "https://datasheets.raspberrypi.com/cm4io/CM4IO-KiCAD.zip"
+    },
+    {
+      "name": "RK3566 HDMI analog transmitter model",
+      "status": "not found in public sources checked",
+      "used": "assumed 10 mA current steering, 1 kohm output resistance, 0.5 nH package, 0.3 pF pad, 40 ps 10-90% edges",
+      "source": "https://www.rock-chips.com/a/en/products/RK35_Series/2021/0113/1274.html"
+    },
+    {
+      "name": "Actual receiver/display and cable",
+      "status": "not specified/model missing",
+      "used": "generic 50 ohm pull-up termination and 0.5/1.0 pF receiver capacitance; no cable model"
+    },
+    {
+      "name": "ESD5311N-2/TR-ES measured package/device S-parameters",
+      "status": "not found in public sources checked",
+      "used": "manufacturer Ctyp 0.25 pF/Cmax 0.32 pF; assumed 1 ohm series resistance, 1/2 nH return/package inductance and 0.05/0.08 pF extra footprint capacitance",
+      "source": "https://atta.szlcsc.com/upload/public/pdf/source/20250407/DB810745A9D2A411F22D57D9CD3A8BF4.pdf"
+    },
+    {
+      "name": "CM4 mating connector and HDMI connector electrical models",
+      "status": "missing",
+      "used": "assumed mating contact 30 mohm, 0.3/1.0 nH and 0.2/0.4 pF; HDMI jack electrical parasitics not extracted"
+    },
+    {
+      "name": "Coupled module/carrier full-wave extraction",
+      "status": "missing",
+      "used": "uncoupled analytical RLGC with approximate skin and dielectric losses and pad spreading; ideal reference planes"
+    },
+    {
+      "name": "Guaranteed fabrication material tolerances",
+      "status": "not supplied",
+      "used": "nominal JLC06121H-1080A at 1.2 mm; Er sensitivity 4.2 to 4.6 is not a manufacturer-guaranteed process range"
+    },
+    {
+      "name": "RK3566/Samsung memory I/O/package/PVT models",
+      "status": "missing",
+      "used": "original generic 0.6 V, 40 ohm source, 60 ohm ODT and 0.8 pF receiver; all-net PRBS screening"
+    },
+    {
+      "name": "Regulator startup, control-loop and dynamic load/PDN models",
+      "status": "missing",
+      "used": "native conservative DC current/drop audit only"
+    },
+    {
+      "name": "Prototype hardware access",
+      "status": "not available",
+      "used": "no boot/training, peripheral link, eye/jitter, ESD-clamp or temperature measurement performed"
+    }
+  ],
+  "sources_checked_date": "2026-12-06"
+}

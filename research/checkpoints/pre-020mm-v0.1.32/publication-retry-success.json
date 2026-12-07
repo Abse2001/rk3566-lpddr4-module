@@ -1,0 +1,28 @@
+{
+  "package_build_id": "0efca123-4f01-44c0-a068-2d09b12270e9",
+  "package_release_id": "4157aae3-3aa2-44a5-8474-fe9cee10de4c",
+  "user_code_job_started_at": "2026-12-06T00:04:29.221Z",
+  "user_code_job_completed_at": "2026-12-06T00:06:04.999Z",
+  "user_code_job_error": null,
+  "build_in_progress": false,
+  "publication_command": "mkdir -p dist/index dist/fabrication && cp index.circuit.json dist/index/circuit.json && cp -R fab/gerbers dist/fabrication/",
+  "evidence": [
+    {
+      "msg": "Script completed with exit code 0",
+      "action": "exec_complete",
+      "exit_code": 0,
+      "timestamp": "2026-12-06T00:05:22.455Z"
+    },
+    {
+      "msg": "Uploaded 16 files directly to R2",
+      "action": "direct_r2_upload_complete",
+      "timestamp": "2026-12-06T00:05:32.722Z"
+    },
+    {
+      "msg": "Job completed",
+      "action": "job_completed",
+      "timestamp": "2026-12-06T00:05:32.722Z"
+    }
+  ],
+  "note": "Latest publication succeeds using prebuilt board outputs; earlier failed build remains in history. No board solver executes."
+}

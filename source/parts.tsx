@@ -1,3 +1,4 @@
+import { makeHdmiProtection } from "./hdmi-protection"
 // Component factory shared by the probe and the board build: role -> tscircuit element.
 import { RK3566 } from "../imports/RK3566"
 import { H9HCNNNBKUMLXR_NEE } from "../imports/H9HCNNNBKUMLXR_NEE"
@@ -60,6 +61,7 @@ const DF40_MODEL = {
 export function makePart(c: { ref: string; role: string; value: string }, place: any) {
   const r: any = (roles as any)[c.role]
   const common: any = { name: c.ref, schX: place.schX ?? 0, schY: place.schY ?? 0, pcbX: place.x, pcbY: place.y, pcbRotation: place.rot ?? 0, layer: place.layer ?? "top", supplierPartNumbers: { jlcpcb: [r.lcsc] } }
+  if (r.eco) return makeHdmiProtection(c as any, common)
   if (c.role === "DF40_HEADER")
     return <chip key={c.ref} {...common} manufacturerPartNumber="XY-100DP-DF40C" footprint={cm4HeaderFootprint(place.oddSide ?? -1)} cadModel={DF40_MODEL} pinLabels={Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`pin${i + 1}`, [String(i + 1)]]))} />
   if (r.import) {

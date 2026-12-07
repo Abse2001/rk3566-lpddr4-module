@@ -1,0 +1,656 @@
+{
+  "note": "Overlapping CAD courtyard margins are not the same as physical package/pad overlap. Check JLC spacing, retain original diagnostics.",
+  "count": 65,
+  "rows": [
+    {
+      "a": "C72",
+      "b": "C73",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30391449455397995,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C72",
+      "b": "C110",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C72",
+      "b": "C126",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.1800000000000006,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C76",
+      "b": "C77",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24990000000000023,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C76",
+      "b": "C94",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3079772881236537,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C77",
+      "b": "C94",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.17999999999999972,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C80",
+      "b": "C81",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30398521345618046,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C81",
+      "b": "C100",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25000000000000183,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C81",
+      "b": "C121",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3080000162337677,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C84",
+      "b": "C85",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30811687717488134,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C85",
+      "b": "C99",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3081168771748783,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C85",
+      "b": "C108",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999845,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C88",
+      "b": "C89",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2149999999999994,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C88",
+      "b": "C90",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30800001623376366,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C88",
+      "b": "C92",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000077,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C89",
+      "b": "C94",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21489999999999967,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C90",
+      "b": "C91",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30405591591021336,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C92",
+      "b": "C93",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.17999999999999794,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C92",
+      "b": "C119",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999822,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C93",
+      "b": "C119",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3080584360149846,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C98",
+      "b": "C101",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24990000000000226,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C98",
+      "b": "C104",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999856,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C98",
+      "b": "C107",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000116,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C99",
+      "b": "C108",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.18009999999999948,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C99",
+      "b": "C109",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2150000000000012,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C99",
+      "b": "C117",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3040559159102168,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C99",
+      "b": "C127",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30805843601498567,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C100",
+      "b": "C101",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2151999999999992,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C100",
+      "b": "C103",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30811687717487757,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C100",
+      "b": "C106",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999822,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C101",
+      "b": "C106",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21519999999999906,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C101",
+      "b": "C107",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21490000000000167,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C103",
+      "b": "C106",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.1800999999999986,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C103",
+      "b": "C116",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2499999999999987,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C103",
+      "b": "C121",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999822,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C104",
+      "b": "C107",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000122,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C104",
+      "b": "C111",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2500000000000022,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C104",
+      "b": "C112",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30405591591021724,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C105",
+      "b": "C108",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2150000000000012,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C105",
+      "b": "C117",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25019999999999776,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C106",
+      "b": "C116",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2499999999999987,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C107",
+      "b": "C111",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.30405591591021724,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C107",
+      "b": "C112",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.1800000000000006,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C108",
+      "b": "C117",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2150000000000012,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C109",
+      "b": "C127",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000075,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C110",
+      "b": "C118",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2150000000000012,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C110",
+      "b": "C126",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C111",
+      "b": "C112",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000122,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C111",
+      "b": "C113",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999845,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C112",
+      "b": "C113",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21500000000000122,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C112",
+      "b": "C115",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21499999999999764,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C113",
+      "b": "C115",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.24999999999999822,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C114",
+      "b": "C115",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25000000000000183,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C118",
+      "b": "C126",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2149999999999981,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C118",
+      "b": "C127",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.3080000162337622,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C119",
+      "b": "C122",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.2500000000000018,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C121",
+      "b": "C124",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21499999999999944,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C124",
+      "b": "C125",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.25,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C124",
+      "b": "C130",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21499999999999764,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C125",
+      "b": "C130",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21499999999999764,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C125",
+      "b": "C138",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.304055915910213,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C126",
+      "b": "C127",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.21499999999999764,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C130",
+      "b": "C138",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.17999999999999794,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C140",
+      "b": "C141",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.17999999999999972,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    },
+    {
+      "a": "C141",
+      "b": "C143",
+      "layer": "bottom",
+      "physical_body_pad_gap_mm": 0.17989999999999906,
+      "applied_JLC_minimum_mm": 0.15,
+      "passes_JLC_table": true,
+      "a_footprint": "0201",
+      "b_footprint": "0201"
+    }
+  ]
+}

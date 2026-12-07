@@ -49,6 +49,7 @@ for pin, v in cm4.items():
     if v["ball"]:
         u1[v["ball"]] = v["net"]
 SIG = {
+    "GPIO4_D1": "HDMI_CEC",  # SoC side of the CEC isolation MOSFET
     # eMMC (VCCIO2 = 1.8 V)
     "EMMC_D0": "EMMC_D0", "EMMC_D1": "EMMC_D1", "EMMC_D2": "EMMC_D2", "EMMC_D3": "EMMC_D3",
     "EMMC_D4": "EMMC_D4", "EMMC_D5": "EMMC_D5", "EMMC_D6": "EMMC_D6", "EMMC_D7": "EMMC_D7",
@@ -232,6 +233,10 @@ for _ in range(3): C("VCC0V6_DDR", "GND", "100nF", "C_100N_0201", "decap")  # LP
 # (Rockchip RK356x design guide, layer changes; route/ddr_return.py checks it). Placed by eco_return_caps.py.
 N_RETURN = 7
 for _ in range(N_RETURN): C("VCC_DDR", "GND", "100nF", "C_100N_0201", "return")
+
+# HDMI protection ECO: generated footprints/placement are in hdmi-protection.json.
+for hp in json.load(open(D + "/hdmi-protection.json")):
+    comp(hp["ref"], hp["role"], {p["pin"]: p["net"] for p in hp["pads"]}, hp["mpn"], "hdmi-protection")
 
 # ---------------- sanity ----------------
 nets = {}
