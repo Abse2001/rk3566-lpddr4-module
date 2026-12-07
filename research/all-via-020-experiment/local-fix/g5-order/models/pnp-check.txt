@@ -1,0 +1,251 @@
+U1    C2943786   top    pcb   0 -> JLC   0
+U2    C2920249   top    pcb   0 -> JLC   0
+R1    C25094     bottom pcb  90 -> JLC  90
+R2    C25079     bottom pcb  90 -> JLC  90
+R3    C61897     bottom pcb   0 -> JLC   0
+Y1    C5444545   top    pcb   0 -> JLC   0
+C1    C1549      top    pcb   0 -> JLC   0
+C2    C1549      top    pcb  90 -> JLC  90
+R4    C26083     top    pcb   0 -> JLC   0
+R5    C25092     top    pcb   0 -> JLC   0
+U6    C499918    top    pcb   0 -> JLC   0
+C3    C7432760   bottom pcb  90 -> JLC  90
+C4    C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C5    C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C6    C23733     bottom pcb  90 -> JLC  90
+C7    C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C8    C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C9    C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C10   C23733     bottom pcb   0 -> JLC   0
+R6    C25744     bottom pcb   0 -> JLC   0
+R7    C25744     bottom pcb  90 -> JLC  90
+R8    C25744     bottom pcb   0 -> JLC   0
+U3    C2939628   top    pcb 270 -> JLC 270
+C11   C59461     top    pcb  90 -> JLC  90
+C12   C59461     top    pcb  90 -> JLC  90
+C13   C19702     top    pcb  90 -> JLC  90
+C14   C19702     top    pcb  90 -> JLC  90
+C15   C7432760   top    pcb  90 -> JLC  90
+C16   C7432760   top    pcb  90 -> JLC  90
+C17   C7432760   top    pcb  90 -> JLC  90
+C18   C7432760   top    pcb   0 -> JLC   0
+C19   C7432760   top    pcb   0 -> JLC   0
+C20   C15525     top    pcb   0 -> JLC   0
+L1    C964119    top    pcb  90 -> JLC  90
+C21   C59461     top    pcb   0 -> JLC   0
+C22   C15525     top    pcb   0 -> JLC   0
+C23   C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+R9    C25076     top    pcb  90 -> JLC  90
+L2    C964119    top    pcb  90 -> JLC  90
+C24   C59461     top    pcb  90 -> JLC  90
+C25   C15525     top    pcb   0 -> JLC   0
+C26   C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+R10   C25076     top    pcb  90 -> JLC  90
+L3    C964119    top    pcb   0 -> JLC   0
+C27   C59461     top    pcb  90 -> JLC  90
+C28   C15525     top    pcb   0 -> JLC   0
+C29   C2903663   top    pcb   0 -> JLC   0 (frame of C25094)
+R11   C25076     top    pcb  90 -> JLC  90
+L4    C964119    top    pcb  90 -> JLC  90
+C30   C59461     top    pcb   0 -> JLC   0
+C31   C15525     top    pcb  90 -> JLC  90
+R12   C25792     top    pcb  90 -> JLC  90
+R13   C5140756   top    pcb   0 -> JLC   0
+L5    C964119    top    pcb   0 -> JLC   0
+C32   C59461     top    pcb   0 -> JLC   0
+C33   C15525     top    pcb  90 -> JLC  90
+C34   C15525     top    pcb   0 -> JLC   0
+C35   C7432760   top    pcb  90 -> JLC  90
+C36   C7432760   top    pcb  90 -> JLC  90
+C37   C7432760   top    pcb  90 -> JLC  90
+C38   C7432760   top    pcb   0 -> JLC   0
+C39   C7432760   top    pcb   0 -> JLC   0
+C40   C7432760   top    pcb   0 -> JLC   0
+C41   C7432760   top    pcb  90 -> JLC  90
+C42   C7432760   top    pcb   0 -> JLC   0
+C43   C7432760   top    pcb  90 -> JLC  90
+C44   C7432760   top    pcb  90 -> JLC  90
+C45   C15525     top    pcb   0 -> JLC   0
+C46   C7432760   top    pcb   0 -> JLC   0
+R14   C25765     top    pcb  90 -> JLC  90
+R15   C25792     top    pcb  90 -> JLC  90
+R16   C25765     top    pcb  90 -> JLC  90
+C47   C5142551   top    pcb  90 -> JLC  90
+C48   C15525     top    pcb   0 -> JLC   0
+C49   C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+C50   C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+R17   C25744     top    pcb  90 -> JLC  90
+Y2    C32346     top    pcb   0 -> JLC   0
+C51   C1549      top    pcb   0 -> JLC   0
+C52   C1549      top    pcb   0 -> JLC   0
+R18   C25744     top    pcb   0 -> JLC   0
+R19   C25092     top    pcb   0 -> JLC   0
+R20   C25879     top    pcb  90 -> JLC  90
+R21   C25879     top    pcb   0 -> JLC   0
+C53   C7432760   top    pcb  90 -> JLC  90
+C54   C7432760   top    pcb  90 -> JLC  90
+C55   C7432760   top    pcb   0 -> JLC   0
+C56   C7432760   top    pcb   0 -> JLC   0
+FB1   C141722    top    pcb   0 -> JLC   0
+C57   C15525     top    pcb  90 -> JLC  90
+R22   C25744     top    pcb   0 -> JLC   0
+U4    C178248    top    pcb   0 -> JLC   0
+L6    C404798    top    pcb  90 -> JLC  90
+C58   C45783     top    pcb   0 -> JLC   0
+C59   C96446     top    pcb   0 -> JLC   0
+C60   C2903663   top    pcb   0 -> JLC   0 (frame of C25094)
+C61   C59461     bottom pcb   0 -> JLC   0
+C62   C59461     bottom pcb   0 -> JLC   0
+C63   C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+R23   C25794     top    pcb  90 -> JLC  90
+R24   C25092     top    pcb  90 -> JLC  90
+R25   C25092     top    pcb   0 -> JLC   0
+R26   C25092     top    pcb  90 -> JLC  90
+R27   C25076     top    pcb  90 -> JLC  90
+U5    C78989     top    pcb   0 -> JLC   0
+L7    C39846857  top    pcb   0 -> JLC   0
+C64   C307331    top    pcb  90 -> JLC  90
+C65   C96446     top    pcb   0 -> JLC   0
+C66   C45783     top    pcb  90 -> JLC  90
+C67   C1525      top    pcb  90 -> JLC  90
+C68   C59461     top    pcb   0 -> JLC   0
+C69   C59461     top    pcb   0 -> JLC   0
+C70   C1525      top    pcb  90 -> JLC  90
+R28   C25741     top    pcb  90 -> JLC  90
+R29   C25768     top    pcb  90 -> JLC  90
+C71   C1555      top    pcb  90 -> JLC  90 (frame of C25094)
+R30   C25741     top    pcb  90 -> JLC  90
+C72   C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C73   C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C74   C15525     bottom pcb  90 -> JLC  90
+C75   C15525     bottom pcb  90 -> JLC  90
+C76   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C77   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C78   C15525     bottom pcb   0 -> JLC   0
+C79   C15525     bottom pcb  90 -> JLC  90
+C80   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C81   C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C82   C15525     bottom pcb  90 -> JLC  90
+C83   C15525     bottom pcb  90 -> JLC  90
+C84   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C85   C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C86   C15525     bottom pcb   0 -> JLC   0
+C87   C15525     bottom pcb   0 -> JLC   0
+C88   C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C89   C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C90   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C91   C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C92   C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C93   C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C94   C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C95   C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C96   C15525     bottom pcb  90 -> JLC  90
+C97   C15525     bottom pcb  90 -> JLC  90
+C98   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C99   C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C100  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C101  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C102  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C103  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C104  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C105  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C106  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C107  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C108  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C109  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C110  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C111  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C112  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C113  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C114  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C115  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C116  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C117  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C118  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C119  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C120  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C121  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C122  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C123  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C124  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C125  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C126  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C127  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C128  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C129  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C130  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C131  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C132  C7432760   bottom pcb  90 -> JLC  90
+C133  C7432760   bottom pcb  90 -> JLC  90
+C134  C7432760   bottom pcb   0 -> JLC   0
+C135  C7432760   bottom pcb   0 -> JLC   0
+C136  C7432760   bottom pcb  90 -> JLC  90
+C137  C7432760   bottom pcb  90 -> JLC  90
+C138  C7432760   bottom pcb   0 -> JLC   0
+C139  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C140  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C141  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C142  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C143  C2903663   bottom pcb 180 -> JLC 180 (frame of C25094)
+C144  C7432760   bottom pcb   0 -> JLC   0
+C145  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C146  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+R31   C11702     bottom pcb  90 -> JLC  90
+Q1    C154900    top    pcb   0 -> JLC   0
+R32   C25879     top    pcb  90 -> JLC  90
+R33   C25879     top    pcb   0 -> JLC   0
+R34   C25871     top    pcb  90 -> JLC  90
+R35   C25871     top    pcb   0 -> JLC   0
+R36   C25744     top    pcb   0 -> JLC   0
+R37   C11702     bottom pcb   0 -> JLC   0
+R38   C25871     bottom pcb  90 -> JLC  90
+R39   C25871     bottom pcb  90 -> JLC  90
+R40   C25871     bottom pcb  90 -> JLC  90
+R41   C25871     bottom pcb  90 -> JLC  90
+R42   C25744     top    pcb  90 -> JLC  90
+R43   C25741     bottom pcb   0 -> JLC   0
+R44   C25741     top    pcb   0 -> JLC   0
+R45   C25771     top    pcb   0 -> JLC   0
+R46   C25744     top    pcb   0 -> JLC   0
+J1    C53200820  bottom pcb   0 -> JLC 270
+J2    C53200820  bottom pcb   0 -> JLC 270
+U7    C2877852   top    pcb  90 -> JLC  90
+R47   C25871     bottom pcb  90 -> JLC  90
+R48   C25765     bottom pcb  90 -> JLC  90
+C147  C7432760   bottom pcb 180 -> JLC 180
+C148  C15525     bottom pcb  90 -> JLC  90
+C149  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C150  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C151  C2903663   bottom pcb   0 -> JLC   0 (frame of C25094)
+C152  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C153  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C154  C2903663   bottom pcb 270 -> JLC 270 (frame of C25094)
+C155  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C156  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+C157  C2903663   top    pcb  90 -> JLC  90 (frame of C25094)
+C158  C2903663   bottom pcb  90 -> JLC  90 (frame of C25094)
+D1    C41409262  top    pcb 180 -> JLC   0
+D2    C41409262  top    pcb  90 -> JLC 270
+D3    C41409262  top    pcb 180 -> JLC   0
+D4    C41409262  top    pcb 270 -> JLC  90
+D5    C41409262  top    pcb 270 -> JLC  90
+D6    C41409262  top    pcb  90 -> JLC 270
+D7    C41409262  top    pcb   0 -> JLC 180
+D8    C41409262  top    pcb   0 -> JLC 180
+U8    C138714    top    pcb   0 -> JLC   0
+Q2    C194460    top    pcb   0 -> JLC   0
+R49   C11702     top    pcb   0 -> JLC   0
+D9    C2286      top    pcb   0 -> JLC   0
+R50   C11702     top    pcb  90 -> JLC 270
+239 parts verified, 11 unverified
+  UNVERIFIED TP1: no LCSC part number
+  UNVERIFIED TP2: no LCSC part number
+  UNVERIFIED TP3: no LCSC part number
+  UNVERIFIED TP4: no LCSC part number
+  UNVERIFIED TP5: no LCSC part number
+  UNVERIFIED TP6: no LCSC part number
+  UNVERIFIED TP7: no LCSC part number
+  UNVERIFIED TP8: no LCSC part number
+  UNVERIFIED TP9: no LCSC part number
+  UNVERIFIED TP10: no LCSC part number
+  UNVERIFIED TP11: no LCSC part number

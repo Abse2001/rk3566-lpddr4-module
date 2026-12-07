@@ -1,7 +1,7 @@
 # Order readiness: fixed 0.20 mm board (g5)
 
 Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routing was changed for this review.
-Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.40** (latest; adds silkscreen only, see `publication/` and the Silkscreen section).
+Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.44** (latest; see the last section for what changed since v0.1.40).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
 ## Order files (this folder)
@@ -80,7 +80,8 @@ Added without rerouting: only new copper, plus 0.4 mm clearance holes cut in oth
   5V, GND, 1V1 (VCC_DDR), GND, (empty), NPU, 3V3. Standalone: CPU, LOGIC, 0V6 (DDR VDDQ), 1V8, 3V3S. No legal spot
   for VDD_GPU or RESETn (RESET is on CM4 pin 92). Use a clamp with 7 pins or fewer on the row.
 - D9 red 0603 LED (C2286) + R49 1k from VCC_3V3: on whenever the module is powered, no firmware needed.
-  Cathode via-in-pad (filled). Check the LED polarity mark in JLC's placement preview: cathode is the left pad (-X); JLC rotation 180 (verified by `source/fix-pnp.ts`: 239/239 placed parts).
+  Cathode via-in-pad (filled). Cathode = left pad (-X, GND). JLC rotation **0** (corrected in v0.1.44; the 180 in
+  v0.1.43 would have placed it reversed, see below). Check the polarity mark in JLC's placement preview.
 - R50 1k pull-down on CM4 pin 95 (LED_nPWR, GPIO4_C1): the carrier's power LED lights without firmware; firmware can
   still drive the pin high (off) or low (on). Pin 21 (activity LED, GPIO3_B2, VCCIO5 3.3 V) stays firmware-driven.
   Note: GPIO4_C1 is in VCCIO6, supplied by the carrier's GPIO_VREF (pin 78), not a fixed 3.3 V bank.
@@ -90,3 +91,26 @@ Added without rerouting: only new copper, plus 0.4 mm clearance holes cut in oth
   match vias (9 new, 0.3 mm), existing copper changed only inside the new clearance holes, new silk >= 0.15 mm from
   pads. Moved: module name text to the top edge; R45 and C23 designators off the new pads.
 - BOM/CPL: R49, R50 added to the 1k line (C11702); D9 added (C2286, basic).
+
+## Vector logos, JLC 3D models and D9 rotation fix (published as v0.1.44)
+
+Copper, mask, paste and drills are unchanged: the Gerbers were exported again and compared by geometry (XOR 0.000 mm2 on
+all 6 copper layers, both masks and both pastes; drill files identical).
+
+- **D9 placement fix.** v0.1.43's CPL had D9 at 180, which would place the LED reversed (dark, not damaged). Cause:
+  `source/fix-pnp.ts` compares where "pin 1" is, and our D9 called the cathode (GND) pad pin 1 while JLC's C2286
+  footprint calls the anode pin 1. D9's pins are now labelled the usual way (pin 1 = anode, right pad; pin 2 = cathode,
+  left pad on GND); fix-pnp gives 0, and D9 is the only CPL line that changed (`models/pnp-check.txt`, 239 placed parts
+  verified, the 11 unverified entries are test-point pads that are not placed). D1-D8 were checked the same way: their
+  pin 1 is the HDMI signal and pin 2 GND, matching JLC's numbering.
+- **Logos.** Both tscircuit logos were bitmap scanlines (198 strokes of 0.15 mm). They are now filled vector regions
+  (`pcb_silkscreen_graphic`) built from the official SVG (`silkscreen/logo.ts`, `silkscreen/ts-logo.svg`): rounded
+  square filled, pin-1 dot and "ts" cut out. Same size and place (top 5.4 mm, bottom 6.4 mm mirrored). Printed width and
+  cut-outs >= 0.15 mm except a few hundredths of a mm2 at sharp letter corners; 0.150 mm (top) / 0.95 mm (bottom) to the
+  nearest pad opening; no silk on openings; silkscreen outside the two logos unchanged. Preview:
+  `silkscreen/preview-vector-logo.png`.
+- **3D models.** Every placed part now has its JLCPCB/EasyEDA model (239 of 239). Added 219: R49, R50, D9 (had none),
+  D1-D8, U8, Q2 (showed as boxes) and 206 resistors/capacitors (had generic models). Orientation comes from fitting the
+  JLC footprint's pads onto ours (by pin number for polarised parts), `models/apply.ts`, results in
+  `models/model-placements.txt`. EasyEDA has no data for C2903663 (0201 capacitor, 79 places) or C1555 (C71); they use
+  the model of C7432760 and C1549, JLC capacitors with the same body.
