@@ -71,7 +71,7 @@ The checker's input (`source/route/ddr.input.json`) and its centre-line model da
 - Simulations use spec-range models, not Rockchip/Samsung chip models; power-up, PDN noise and firmware memory training are only testable on hardware.
 - Native warning classes (pair coupling, parallel runs, eMMC timing guideline) remain as listed in `HANDOFF.md`; none is a hard failure.
 
-## Test points and power LEDs (v0.1.41)
+## Test points and power LEDs (published as v0.1.42)
 
 Added without rerouting: only new copper, plus 0.4 mm clearance holes cut in other-net inner planes around each new via
 (`testpoints/eco.py` applies it to the v0.1.40 circuit; `testpoints/check-results.txt` has the checks).
