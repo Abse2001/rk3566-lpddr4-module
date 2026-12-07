@@ -80,7 +80,7 @@ Added without rerouting: only new copper, plus 0.4 mm clearance holes cut in oth
   5V, GND, 1V1 (VCC_DDR), GND, (empty), NPU, 3V3. Standalone: CPU, LOGIC, 0V6 (DDR VDDQ), 1V8, 3V3S. No legal spot
   for VDD_GPU or RESETn (RESET is on CM4 pin 92). Use a clamp with 7 pins or fewer on the row.
 - D9 red 0603 LED (C2286) + R49 1k from VCC_3V3: on whenever the module is powered, no firmware needed.
-  Cathode via-in-pad (filled). Check the LED polarity mark in JLC's placement preview: cathode is the left pad (-X).
+  Cathode via-in-pad (filled). Check the LED polarity mark in JLC's placement preview: cathode is the left pad (-X); JLC rotation 180 (verified by `source/fix-pnp.ts`: 239/239 placed parts).
 - R50 1k pull-down on CM4 pin 95 (LED_nPWR, GPIO4_C1): the carrier's power LED lights without firmware; firmware can
   still drive the pin high (off) or low (on). Pin 21 (activity LED, GPIO3_B2, VCCIO5 3.3 V) stays firmware-driven.
   Note: GPIO4_C1 is in VCCIO6, supplied by the carrier's GPIO_VREF (pin 78), not a fixed 3.3 V bank.
