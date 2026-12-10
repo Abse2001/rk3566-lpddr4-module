@@ -6,7 +6,7 @@
   "main": "index.tsx",
   "scripts": {
     "build": "tsx build.mts",
-    "fabricate": "npm run build && tsx export-gerbers.mts"
+    "fabricate": "npm run build && tsx export-gerbers.mts && python3 scripts/fix_rk809_paste.py dist/fabrication/gerbers"
   },
   "dependencies": {
     "@tscircuit/core": "0.0.1736",

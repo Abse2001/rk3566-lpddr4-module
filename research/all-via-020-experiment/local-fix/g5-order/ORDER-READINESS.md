@@ -4,6 +4,16 @@ Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routin
 Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.44** (latest; see the last section for what changed since v0.1.40).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
+## Solder paste fix: RK809-5 perimeter leads
+
+The Gerber export left all 68 perimeter leads of the RK809-5 PMIC out of `F_Paste` (they are pill-shaped
+pads, 0.15 x 0.74 mm at 0.35 mm pitch; copper and mask had them, the stencil layer did not), so only the
+exposed pad would have been printed and the PMIC leads would not solder. `scripts/fix_rk809_paste.py` adds a
+0.15 x 0.70 mm obround paste opening on each lead (full pad width, slightly shortened: the board's usual 70 %
+ratio would give 0.105 mm wide apertures, too narrow to release reliably at this pitch). The exposed pad keeps
+its 3.85 mm square opening. Applied to `gerbers-g5.zip` here and to the `fab/` Gerber sets; `F_Paste.gbr` is
+the only file that changed (68 flashes added), and `npm run fabricate` now runs the script after export.
+
 ## Order files (this folder)
 
 | File | What |
