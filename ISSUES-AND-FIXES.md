@@ -7,6 +7,13 @@ changed. All routing-tool fixes are kept local (no pushes, no PRs) until the use
 
 Status legend: **fixed** (done and verified), **in progress**, **open**.
 
+## Solder paste missing on the RK809-5 leads (fixed)
+
+The 68 perimeter leads of the RK809-5 are pill-shaped pads. tscircuit's Gerber export writes them to F_Cu and
+F_Mask but not to F_Paste, so the stencil had openings only for the exposed pad. Fixed with
+`scripts/fix_rk809_paste.py` (0.15 x 0.70 mm obround openings on all 68 leads), applied to the order and `fab/`
+Gerbers and run automatically by `npm run fabricate`. Copper, mask, drills and every other layer are unchanged.
+
 ## Placement (`source/design/place.py`)
 
 | # | Issue | Root cause | Fix | Status |
