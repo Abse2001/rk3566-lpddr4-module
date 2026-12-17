@@ -1,0 +1,10091 @@
+{
+ "lock": {
+  "name": "g5",
+  "locked_utc": "2026-12-06T12:03:43Z",
+  "files": {
+   "copper": {
+    "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/local-fix/copper-g5.json",
+    "sha256": "465d710c2f3e977873ccbf67f6ba73b0935cc063c964772bd59327d8e5483ecd"
+   },
+   "pads": {
+    "path": "/home/user/abse2001/rk3566-exp/research/all-via-020-experiment/spec-hardening/github-handoff-final/pads.json",
+    "sha256": "ecff6de369d28a0927759b470f053dcab9f748b708b691a9ec6d5515e318552f"
+   },
+   "carrier_hdmi": {
+    "path": "/home/user/abse2001/rk3566-exp/research/hdmi-eco/validation/carrier-hdmi.json",
+    "sha256": "0fdc0201760457a324e56069c27ce829eecaaf66d8ca93b5e3431700b9fb944c"
+   }
+  }
+ },
+ "seconds": 22,
+ "results": [
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 329.24762748515025,
+   "width_UI": 0.8752642706131079,
+   "mask_margin_mV": 184.2412718592072,
+   "pass_": true,
+   "swing_mV": 332.9530243008497,
+   "overshoot_mV": 19.69035716225592,
+   "undershoot_mV": -19.701360329452744,
+   "xtalk_mV": 1.3831080114093768,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.6
+    ],
+    [
+     "DDR_DQ2_a",
+     0.55
+    ],
+    [
+     "DDR_DQ1_a",
+     0.21
+    ],
+    [
+     "DDR_CA0_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.4609181944044,
+   "width_UI": 0.7801268498942917,
+   "mask_margin_mV": 133.24897035400508,
+   "pass_": true,
+   "swing_mV": 284.6435087419707,
+   "overshoot_mV": 14.444015716333524,
+   "undershoot_mV": -14.453261679315988,
+   "xtalk_mV": 1.1885918927418622,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.52
+    ],
+    [
+     "DDR_DQ2_a",
+     0.48
+    ],
+    [
+     "DDR_DQ1_a",
+     0.18
+    ],
+    [
+     "DDR_CA0_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 356.8165710876993,
+   "width_UI": 0.8879492600422833,
+   "mask_margin_mV": 207.74745750156953,
+   "pass_": true,
+   "swing_mV": 361.1660718032975,
+   "overshoot_mV": 21.488732283940493,
+   "undershoot_mV": -21.502292732113848,
+   "xtalk_mV": 1.596835598587263,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.69
+    ],
+    [
+     "DDR_DQ2_a",
+     0.62
+    ],
+    [
+     "DDR_DQ1_a",
+     0.24
+    ],
+    [
+     "DDR_CA0_a",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 329.20085314568644,
+   "width_UI": 0.8752642706131079,
+   "mask_margin_mV": 180.60810653041116,
+   "pass_": true,
+   "swing_mV": 332.9408988523124,
+   "overshoot_mV": 24.483803359308776,
+   "undershoot_mV": -24.494825395541653,
+   "xtalk_mV": 1.3831080114093768,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.6
+    ],
+    [
+     "DDR_DQ2_a",
+     0.55
+    ],
+    [
+     "DDR_DQ1_a",
+     0.21
+    ],
+    [
+     "DDR_CA0_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.42639131066863,
+   "width_UI": 0.7801268498942917,
+   "mask_margin_mV": 133.14792876352604,
+   "pass_": true,
+   "swing_mV": 284.6396432438785,
+   "overshoot_mV": 15.090815937993106,
+   "undershoot_mV": -15.100065077694735,
+   "xtalk_mV": 1.1885918927418622,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.52
+    ],
+    [
+     "DDR_DQ2_a",
+     0.48
+    ],
+    [
+     "DDR_DQ1_a",
+     0.18
+    ],
+    [
+     "DDR_CA0_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 355.47209780187865,
+   "width_UI": 0.9006342494714588,
+   "mask_margin_mV": 205.0783746929102,
+   "pass_": true,
+   "swing_mV": 361.1413368447832,
+   "overshoot_mV": 30.219445816745903,
+   "undershoot_mV": -30.231536406949477,
+   "xtalk_mV": 1.596835598587263,
+   "delay_ps": [
+    89.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_a",
+     0.69
+    ],
+    [
+     "DDR_DQ2_a",
+     0.62
+    ],
+    [
+     "DDR_DQ1_a",
+     0.24
+    ],
+    [
+     "DDR_CA0_a",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 324.45509959524867,
+   "width_UI": 0.8710359408033826,
+   "mask_margin_mV": 177.22414432570528,
+   "pass_": true,
+   "swing_mV": 332.93033579566446,
+   "overshoot_mV": 15.812254589188225,
+   "undershoot_mV": -15.824476070137761,
+   "xtalk_mV": 3.7178796087852644,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.61
+    ],
+    [
+     "DDR_DQ3_a",
+     0.69
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.51
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 277.7109313420226,
+   "width_UI": 0.7780126849894292,
+   "mask_margin_mV": 129.57514532973758,
+   "pass_": true,
+   "swing_mV": 284.630357293949,
+   "overshoot_mV": 12.468962230962,
+   "undershoot_mV": -12.479173463175231,
+   "xtalk_mV": 3.0350370715538157,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.26
+    ],
+    [
+     "DDR_DQ3_a",
+     0.61
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.27
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 351.4457439692642,
+   "width_UI": 0.6892177589852009,
+   "mask_margin_mV": 195.63234426517784,
+   "pass_": true,
+   "swing_mV": 361.13083887411415,
+   "overshoot_mV": 25.115502148817637,
+   "undershoot_mV": -25.130646310784655,
+   "xtalk_mV": 4.468163384261794,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.99
+    ],
+    [
+     "DDR_DQ3_a",
+     0.78
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.64
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 324.24934442469896,
+   "width_UI": 0.8731501057082452,
+   "mask_margin_mV": 174.27127353068312,
+   "pass_": true,
+   "swing_mV": 332.9251770398027,
+   "overshoot_mV": 18.884417175885517,
+   "undershoot_mV": -18.89662189398522,
+   "xtalk_mV": 3.7178796087852644,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.61
+    ],
+    [
+     "DDR_DQ3_a",
+     0.69
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.51
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 277.6522432954701,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 129.01656098578178,
+   "pass_": true,
+   "swing_mV": 284.6290803002328,
+   "overshoot_mV": 12.848731672225222,
+   "undershoot_mV": -12.858943677569123,
+   "xtalk_mV": 3.0350370715538157,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.26
+    ],
+    [
+     "DDR_DQ3_a",
+     0.61
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.27
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 351.4310486721327,
+   "width_UI": 0.9217758985200846,
+   "mask_margin_mV": 202.15067706697752,
+   "pass_": true,
+   "swing_mV": 361.1195770377939,
+   "overshoot_mV": 27.823705821379217,
+   "undershoot_mV": -27.837100050309704,
+   "xtalk_mV": 4.468163384261794,
+   "delay_ps": [
+    83.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.99
+    ],
+    [
+     "DDR_DQ3_a",
+     0.78
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.64
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.12357754335056,
+   "width_UI": 0.8837209302325582,
+   "mask_margin_mV": 177.9807681945733,
+   "pass_": true,
+   "swing_mV": 333.250324790624,
+   "overshoot_mV": 21.46937567835766,
+   "undershoot_mV": -21.475320697362577,
+   "xtalk_mV": 2.7994982192916575,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     1.02
+    ],
+    [
+     "DDR_DQ0_a",
+     0.55
+    ],
+    [
+     "DDR_CA0_a",
+     0.47
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.45
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.5820855073233,
+   "width_UI": 0.7822410147991543,
+   "mask_margin_mV": 132.79378661178114,
+   "pass_": true,
+   "swing_mV": 284.88451977927167,
+   "overshoot_mV": 16.932280084043626,
+   "undershoot_mV": -16.937312733812714,
+   "xtalk_mV": 2.152951337707605,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.85
+    ],
+    [
+     "DDR_DQ0_a",
+     0.48
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.36
+    ],
+    [
+     "DDR_CA0_a",
+     0.27
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 353.651882935226,
+   "width_UI": 0.9112050739957717,
+   "mask_margin_mV": 206.28238675373402,
+   "pass_": true,
+   "swing_mV": 361.507082499696,
+   "overshoot_mV": 23.18213271334252,
+   "undershoot_mV": -23.188700752526657,
+   "xtalk_mV": 3.509901583007467,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     1.21
+    ],
+    [
+     "DDR_CA0_a",
+     0.7
+    ],
+    [
+     "DDR_DQ0_a",
+     0.62
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.54
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.65307086538843,
+   "width_UI": 0.8858350951374208,
+   "mask_margin_mV": 177.5766384813539,
+   "pass_": true,
+   "swing_mV": 333.25801455395856,
+   "overshoot_mV": 19.696383670703476,
+   "undershoot_mV": -19.70232290613194,
+   "xtalk_mV": 2.7994982192916575,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     1.02
+    ],
+    [
+     "DDR_DQ0_a",
+     0.55
+    ],
+    [
+     "DDR_CA0_a",
+     0.47
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.45
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.5705090886139,
+   "width_UI": 0.7822410147991543,
+   "mask_margin_mV": 132.77378417749148,
+   "pass_": true,
+   "swing_mV": 284.88755709931314,
+   "overshoot_mV": 16.80351159847826,
+   "undershoot_mV": -16.808550210975714,
+   "xtalk_mV": 2.152951337707605,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.85
+    ],
+    [
+     "DDR_DQ0_a",
+     0.48
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.36
+    ],
+    [
+     "DDR_CA0_a",
+     0.27
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 353.5655374051481,
+   "width_UI": 0.9323467230443975,
+   "mask_margin_mV": 206.70267865863644,
+   "pass_": true,
+   "swing_mV": 361.5218981754727,
+   "overshoot_mV": 18.15390040944753,
+   "undershoot_mV": -18.160497099993123,
+   "xtalk_mV": 3.509901583007467,
+   "delay_ps": [
+    85.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     1.21
+    ],
+    [
+     "DDR_CA0_a",
+     0.7
+    ],
+    [
+     "DDR_DQ0_a",
+     0.62
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.54
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 327.0220366430197,
+   "width_UI": 0.8224101479915433,
+   "mask_margin_mV": 172.6537435005896,
+   "pass_": true,
+   "swing_mV": 332.9335114691912,
+   "overshoot_mV": 27.26765081529092,
+   "undershoot_mV": -27.280020032877992,
+   "xtalk_mV": 2.7060747645102543,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     1.0
+    ],
+    [
+     "DDR_DQ1_a",
+     0.69
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.55
+    ],
+    [
+     "DDR_CA1_a",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.2209674434756,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 133.20417797006118,
+   "pass_": true,
+   "swing_mV": 284.6498684534711,
+   "overshoot_mV": 15.6278083630359,
+   "undershoot_mV": -15.638130091298885,
+   "xtalk_mV": 2.3094880413115795,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     0.84
+    ],
+    [
+     "DDR_DQ1_a",
+     0.61
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.46
+    ],
+    [
+     "DDR_CA1_a",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 354.0205610741755,
+   "width_UI": 0.8520084566596194,
+   "mask_margin_mV": 204.95203679191803,
+   "pass_": true,
+   "swing_mV": 361.1019848237528,
+   "overshoot_mV": 33.304312761850916,
+   "undershoot_mV": -33.317906332974104,
+   "xtalk_mV": 3.14183054679028,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     1.19
+    ],
+    [
+     "DDR_DQ1_a",
+     0.78
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.64
+    ],
+    [
+     "DDR_CA1_a",
+     0.52
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 327.0250343207325,
+   "width_UI": 0.8202959830866807,
+   "mask_margin_mV": 171.77311714052684,
+   "pass_": true,
+   "swing_mV": 332.93403318737023,
+   "overshoot_mV": 27.18110049792871,
+   "undershoot_mV": -27.193478665737068,
+   "xtalk_mV": 2.7060747645102543,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     1.0
+    ],
+    [
+     "DDR_DQ1_a",
+     0.69
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.55
+    ],
+    [
+     "DDR_CA1_a",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.22592882384083,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 132.07449033132613,
+   "pass_": true,
+   "swing_mV": 284.6507762724251,
+   "overshoot_mV": 15.701608305854153,
+   "undershoot_mV": -15.711937369511208,
+   "xtalk_mV": 2.3094880413115795,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     0.84
+    ],
+    [
+     "DDR_DQ1_a",
+     0.61
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.46
+    ],
+    [
+     "DDR_CA1_a",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 354.03233140290683,
+   "width_UI": 0.8498942917547568,
+   "mask_margin_mV": 204.8367979875033,
+   "pass_": true,
+   "swing_mV": 361.1013738172648,
+   "overshoot_mV": 33.76678890446377,
+   "undershoot_mV": -33.78038288578544,
+   "xtalk_mV": 3.14183054679028,
+   "delay_ps": [
+    63.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     1.19
+    ],
+    [
+     "DDR_DQ1_a",
+     0.78
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.64
+    ],
+    [
+     "DDR_CA1_a",
+     0.52
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 319.2677184715017,
+   "width_UI": 0.7864693446088795,
+   "mask_margin_mV": 171.4133323720965,
+   "pass_": true,
+   "swing_mV": 332.4122099197112,
+   "overshoot_mV": 19.80502177747273,
+   "undershoot_mV": -19.82228011820075,
+   "xtalk_mV": 5.536491458175155,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     1.74
+    ],
+    [
+     "DDR_ODT_a",
+     1.59
+    ],
+    [
+     "DDR_CS0_a",
+     1.21
+    ],
+    [
+     "DDR_DQ13_a",
+     0.95
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 272.6644227777954,
+   "width_UI": 0.758985200845666,
+   "mask_margin_mV": 116.94282605309736,
+   "pass_": true,
+   "swing_mV": 284.2058769906026,
+   "overshoot_mV": 17.962922496154498,
+   "undershoot_mV": -17.977523059899745,
+   "xtalk_mV": 4.423354249014548,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     1.33
+    ],
+    [
+     "DDR_ODT_a",
+     1.28
+    ],
+    [
+     "DDR_CS0_a",
+     1.05
+    ],
+    [
+     "DDR_DQ13_a",
+     0.74
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 344.97629924613943,
+   "width_UI": 0.9281183932346723,
+   "mask_margin_mV": 197.51682619575118,
+   "pass_": true,
+   "swing_mV": 360.5435984723741,
+   "overshoot_mV": 21.74099547869912,
+   "undershoot_mV": -21.761141956463337,
+   "xtalk_mV": 6.759568144783721,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     2.19
+    ],
+    [
+     "DDR_ODT_a",
+     1.94
+    ],
+    [
+     "DDR_CS0_a",
+     1.38
+    ],
+    [
+     "DDR_DQ13_a",
+     1.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 319.4275406291127,
+   "width_UI": 0.7949260042283298,
+   "mask_margin_mV": 172.49220273496036,
+   "pass_": true,
+   "swing_mV": 332.4142515364362,
+   "overshoot_mV": 19.414866164849553,
+   "undershoot_mV": -19.43218284960985,
+   "xtalk_mV": 5.536491458175155,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     1.74
+    ],
+    [
+     "DDR_ODT_a",
+     1.59
+    ],
+    [
+     "DDR_CS0_a",
+     1.21
+    ],
+    [
+     "DDR_DQ13_a",
+     0.95
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 272.6945463221959,
+   "width_UI": 0.758985200845666,
+   "mask_margin_mV": 116.65008721237847,
+   "pass_": true,
+   "swing_mV": 284.2072718758817,
+   "overshoot_mV": 17.94903186376101,
+   "undershoot_mV": -17.963723161763202,
+   "xtalk_mV": 4.423354249014548,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     1.33
+    ],
+    [
+     "DDR_ODT_a",
+     1.28
+    ],
+    [
+     "DDR_CS0_a",
+     1.05
+    ],
+    [
+     "DDR_DQ13_a",
+     0.74
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 345.116139256838,
+   "width_UI": 0.9281183932346723,
+   "mask_margin_mV": 200.44901278368076,
+   "pass_": true,
+   "swing_mV": 360.5462039636272,
+   "overshoot_mV": 22.867433237187317,
+   "undershoot_mV": -22.887545191901115,
+   "xtalk_mV": 6.759568144783721,
+   "delay_ps": [
+    115.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_a",
+     2.19
+    ],
+    [
+     "DDR_ODT_a",
+     1.94
+    ],
+    [
+     "DDR_CS0_a",
+     1.38
+    ],
+    [
+     "DDR_DQ13_a",
+     1.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.58025478420893,
+   "width_UI": 0.813953488372093,
+   "mask_margin_mV": 178.40177906329907,
+   "pass_": true,
+   "swing_mV": 333.0468286939968,
+   "overshoot_mV": 25.22522809022554,
+   "undershoot_mV": -25.22956817819716,
+   "xtalk_mV": 2.586151901707013,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     1.57
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.78
+    ],
+    [
+     "DDR_DQ7_a",
+     0.22
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 280.4577939943351,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 121.30357926164447,
+   "pass_": true,
+   "swing_mV": 284.70761090173596,
+   "overshoot_mV": 22.597188041375173,
+   "undershoot_mV": -22.600807136267942,
+   "xtalk_mV": 1.4673546638397923,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     0.89
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.45
+    ],
+    [
+     "DDR_DQ7_a",
+     0.13
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.7176736806537,
+   "width_UI": 0.904862579281184,
+   "mask_margin_mV": 207.6090345628223,
+   "pass_": true,
+   "swing_mV": 361.29269141275034,
+   "overshoot_mV": 27.18319693522758,
+   "undershoot_mV": -27.188096218862647,
+   "xtalk_mV": 3.815447632203094,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     2.32
+    ],
+    [
+     "DDR_DQS0_c_a",
+     1.15
+    ],
+    [
+     "DDR_DQ7_a",
+     0.33
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.5738709347751,
+   "width_UI": 0.8160676532769556,
+   "mask_margin_mV": 178.54446186492362,
+   "pass_": true,
+   "swing_mV": 333.0468881566687,
+   "overshoot_mV": 24.98862564133536,
+   "undershoot_mV": -24.992972841397787,
+   "xtalk_mV": 2.586151901707013,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     1.57
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.78
+    ],
+    [
+     "DDR_DQ7_a",
+     0.22
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 280.45593706849075,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 121.24223255774491,
+   "pass_": true,
+   "swing_mV": 284.7077916473237,
+   "overshoot_mV": 22.532372540358836,
+   "undershoot_mV": -22.535994418033777,
+   "xtalk_mV": 1.4673546638397923,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     0.89
+    ],
+    [
+     "DDR_DQS0_c_a",
+     0.45
+    ],
+    [
+     "DDR_DQ7_a",
+     0.13
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.72130168527804,
+   "width_UI": 0.904862579281184,
+   "mask_margin_mV": 207.67332111070596,
+   "pass_": true,
+   "swing_mV": 361.2926670021482,
+   "overshoot_mV": 27.196241043467907,
+   "undershoot_mV": -27.201140340690543,
+   "xtalk_mV": 3.815447632203094,
+   "delay_ps": [
+    118.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_a",
+     2.32
+    ],
+    [
+     "DDR_DQS0_c_a",
+     1.15
+    ],
+    [
+     "DDR_DQ7_a",
+     0.33
+    ],
+    [
+     "DDR_DQS0_t_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 313.2439583848108,
+   "width_UI": 0.733615221987315,
+   "mask_margin_mV": 163.55023948291569,
+   "pass_": true,
+   "swing_mV": 332.15810866504467,
+   "overshoot_mV": 23.50368953088783,
+   "undershoot_mV": -23.523780103515136,
+   "xtalk_mV": 6.872592338871587,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     5.22
+    ],
+    [
+     "DDR_DQS1_c_a",
+     1.14
+    ],
+    [
+     "DDR_DMI1_a",
+     0.31
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 263.4865176568748,
+   "width_UI": 0.7167019027484144,
+   "mask_margin_mV": 108.75267467389227,
+   "pass_": true,
+   "swing_mV": 283.9937275087221,
+   "overshoot_mV": 24.50075691291054,
+   "undershoot_mV": -24.517809691410765,
+   "xtalk_mV": 5.631238949109074,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     4.2
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.99
+    ],
+    [
+     "DDR_DMI1_a",
+     0.27
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 341.4553224901461,
+   "width_UI": 0.8435517970401691,
+   "mask_margin_mV": 194.4377496454633,
+   "pass_": true,
+   "swing_mV": 360.26219313037154,
+   "overshoot_mV": 22.157189522864496,
+   "undershoot_mV": -22.179906358528957,
+   "xtalk_mV": 8.23654853256126,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     6.35
+    ],
+    [
+     "DDR_DQS1_c_a",
+     1.31
+    ],
+    [
+     "DDR_DMI1_a",
+     0.35
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 313.30256989244765,
+   "width_UI": 0.7378435517970402,
+   "mask_margin_mV": 163.3026411132257,
+   "pass_": true,
+   "swing_mV": 332.1581664960623,
+   "overshoot_mV": 23.3575867091555,
+   "undershoot_mV": -23.377712217882262,
+   "xtalk_mV": 6.872592338871587,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     5.22
+    ],
+    [
+     "DDR_DQS1_c_a",
+     1.14
+    ],
+    [
+     "DDR_DMI1_a",
+     0.31
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 263.31743274425617,
+   "width_UI": 0.7167019027484144,
+   "mask_margin_mV": 108.29413323480333,
+   "pass_": true,
+   "swing_mV": 283.99439668568215,
+   "overshoot_mV": 24.44323308282875,
+   "undershoot_mV": -24.46031544526628,
+   "xtalk_mV": 5.631238949109074,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     4.2
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.99
+    ],
+    [
+     "DDR_DMI1_a",
+     0.27
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 341.5011938972389,
+   "width_UI": 0.8414376321353065,
+   "mask_margin_mV": 194.37100697026193,
+   "pass_": true,
+   "swing_mV": 360.26103177765805,
+   "overshoot_mV": 22.542532781614167,
+   "undershoot_mV": -22.56523155689566,
+   "xtalk_mV": 8.23654853256126,
+   "delay_ps": [
+    133.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     6.35
+    ],
+    [
+     "DDR_DQS1_c_a",
+     1.31
+    ],
+    [
+     "DDR_DMI1_a",
+     0.35
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 319.86386402810615,
+   "width_UI": 0.7315010570824524,
+   "mask_margin_mV": 168.03408151063505,
+   "pass_": true,
+   "swing_mV": 332.7993715820895,
+   "overshoot_mV": 28.478077975023773,
+   "undershoot_mV": -28.48326603944995,
+   "xtalk_mV": 3.5924112453491746,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     2.61
+    ],
+    [
+     "DDR_DQ12_a",
+     0.7
+    ],
+    [
+     "DDR_DQ5_a",
+     0.22
+    ],
+    [
+     "DDR_DQ8_a",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 268.8912407815584,
+   "width_UI": 0.7082452431289641,
+   "mask_margin_mV": 113.69392624055979,
+   "pass_": true,
+   "swing_mV": 284.5013673531074,
+   "overshoot_mV": 31.33767907454682,
+   "undershoot_mV": -31.342079606489825,
+   "xtalk_mV": 2.029127671796812,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     1.47
+    ],
+    [
+     "DDR_DQ12_a",
+     0.4
+    ],
+    [
+     "DDR_DQ5_a",
+     0.13
+    ],
+    [
+     "DDR_DQ8_a",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 349.08521644810344,
+   "width_UI": 0.813953488372093,
+   "mask_margin_mV": 198.8732780091056,
+   "pass_": true,
+   "swing_mV": 361.0173993319003,
+   "overshoot_mV": 27.724069874518086,
+   "undershoot_mV": -27.729918954209122,
+   "xtalk_mV": 5.3100931965363385,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     3.86
+    ],
+    [
+     "DDR_DQ12_a",
+     1.04
+    ],
+    [
+     "DDR_DQ5_a",
+     0.33
+    ],
+    [
+     "DDR_DQ8_a",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 319.80139877197115,
+   "width_UI": 0.733615221987315,
+   "mask_margin_mV": 168.19406998955483,
+   "pass_": true,
+   "swing_mV": 332.79963325807074,
+   "overshoot_mV": 27.947834691839258,
+   "undershoot_mV": -27.95302670225691,
+   "xtalk_mV": 3.5924112453491746,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     2.61
+    ],
+    [
+     "DDR_DQ12_a",
+     0.7
+    ],
+    [
+     "DDR_DQ5_a",
+     0.22
+    ],
+    [
+     "DDR_DQ8_a",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 269.0257740646501,
+   "width_UI": 0.7061310782241015,
+   "mask_margin_mV": 113.36824393759642,
+   "pass_": true,
+   "swing_mV": 284.5016116593728,
+   "overshoot_mV": 31.28269350166185,
+   "undershoot_mV": -31.28709739909713,
+   "xtalk_mV": 2.029127671796812,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     1.47
+    ],
+    [
+     "DDR_DQ12_a",
+     0.4
+    ],
+    [
+     "DDR_DQ5_a",
+     0.13
+    ],
+    [
+     "DDR_DQ8_a",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 349.10220368607213,
+   "width_UI": 0.8160676532769556,
+   "mask_margin_mV": 199.42930555797406,
+   "pass_": true,
+   "swing_mV": 361.01780890843474,
+   "overshoot_mV": 26.635335669186244,
+   "undershoot_mV": -26.641189256362274,
+   "xtalk_mV": 5.3100931965363385,
+   "delay_ps": [
+    138.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     3.86
+    ],
+    [
+     "DDR_DQ12_a",
+     1.04
+    ],
+    [
+     "DDR_DQ5_a",
+     0.33
+    ],
+    [
+     "DDR_DQ8_a",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 304.4721753818839,
+   "width_UI": 0.6342494714587738,
+   "mask_margin_mV": 158.54452112823557,
+   "pass_": true,
+   "swing_mV": 332.1552055121679,
+   "overshoot_mV": 25.762431067206325,
+   "undershoot_mV": -25.770914080157915,
+   "xtalk_mV": 10.321197005402887,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     7.4
+    ],
+    [
+     "DDR_DQ11_a",
+     1.25
+    ],
+    [
+     "CM4_ID_SD",
+     1.0
+    ],
+    [
+     "DDR_RZQ",
+     0.41
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 259.15908194207697,
+   "width_UI": 0.6596194503171248,
+   "mask_margin_mV": 99.07098383169743,
+   "pass_": true,
+   "swing_mV": 283.9569903482689,
+   "overshoot_mV": 27.523090438809405,
+   "undershoot_mV": -27.530022726416416,
+   "xtalk_mV": 5.886940819063657,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     4.18
+    ],
+    [
+     "DDR_DQ11_a",
+     0.71
+    ],
+    [
+     "CM4_ID_SD",
+     0.57
+    ],
+    [
+     "DDR_RZQ",
+     0.23
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 328.12137375125576,
+   "width_UI": 0.6067653276955602,
+   "mask_margin_mV": 178.85201474587842,
+   "pass_": true,
+   "swing_mV": 360.3128238910853,
+   "overshoot_mV": 28.492107009144675,
+   "undershoot_mV": -28.50184481804413,
+   "xtalk_mV": 15.19340442002253,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     10.95
+    ],
+    [
+     "DDR_DQ11_a",
+     1.85
+    ],
+    [
+     "CM4_ID_SD",
+     1.49
+    ],
+    [
+     "DDR_RZQ",
+     0.6
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 303.757016036373,
+   "width_UI": 0.6342494714587738,
+   "mask_margin_mV": 158.1662033057736,
+   "pass_": true,
+   "swing_mV": 332.1531888831394,
+   "overshoot_mV": 24.603784874857094,
+   "undershoot_mV": -24.6123034723843,
+   "xtalk_mV": 10.321197005402887,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     7.4
+    ],
+    [
+     "DDR_DQ11_a",
+     1.25
+    ],
+    [
+     "CM4_ID_SD",
+     1.0
+    ],
+    [
+     "DDR_RZQ",
+     0.41
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 258.57770524340646,
+   "width_UI": 0.6575052854122622,
+   "mask_margin_mV": 99.27299379790325,
+   "pass_": true,
+   "swing_mV": 283.9563851777375,
+   "overshoot_mV": 27.23028889012874,
+   "undershoot_mV": -27.237228599343688,
+   "xtalk_mV": 5.886940819063657,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     4.18
+    ],
+    [
+     "DDR_DQ11_a",
+     0.71
+    ],
+    [
+     "CM4_ID_SD",
+     0.57
+    ],
+    [
+     "DDR_RZQ",
+     0.23
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 328.0363795431572,
+   "width_UI": 0.6088794926004228,
+   "mask_margin_mV": 179.05331302949085,
+   "pass_": true,
+   "swing_mV": 360.3088997480695,
+   "overshoot_mV": 26.092339213374615,
+   "undershoot_mV": -26.10209859935708,
+   "xtalk_mV": 15.19340442002253,
+   "delay_ps": [
+    199.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ15_a",
+     10.95
+    ],
+    [
+     "DDR_DQ11_a",
+     1.85
+    ],
+    [
+     "CM4_ID_SD",
+     1.49
+    ],
+    [
+     "DDR_RZQ",
+     0.6
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 313.2743236899278,
+   "width_UI": 0.8625792811839323,
+   "mask_margin_mV": 166.55901489890624,
+   "pass_": true,
+   "swing_mV": 331.52324698160896,
+   "overshoot_mV": 23.217061483503386,
+   "undershoot_mV": -23.25397751027447,
+   "xtalk_mV": 4.324640689359445,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     1.74
+    ],
+    [
+     "DDR_DQ0_a",
+     0.6
+    ],
+    [
+     "DDR_DQ12_a",
+     0.51
+    ],
+    [
+     "DDR_DMI1_a",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 261.9564533485422,
+   "width_UI": 0.6807610993657506,
+   "mask_margin_mV": 109.23097914934685,
+   "pass_": true,
+   "swing_mV": 283.4627818399839,
+   "overshoot_mV": 19.639576373772893,
+   "undershoot_mV": -19.660150385445885,
+   "xtalk_mV": 3.556695608248459,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     1.42
+    ],
+    [
+     "DDR_DQ0_a",
+     0.52
+    ],
+    [
+     "DDR_DQ12_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.38
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 342.46945534908065,
+   "width_UI": 0.7103594080338267,
+   "mask_margin_mV": 194.9804371787338,
+   "pass_": true,
+   "swing_mV": 359.5603296964221,
+   "overshoot_mV": 19.915176637380906,
+   "undershoot_mV": -19.9428958009622,
+   "xtalk_mV": 5.168432198234476,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     2.08
+    ],
+    [
+     "DDR_DQ0_a",
+     0.69
+    ],
+    [
+     "DDR_DQ12_a",
+     0.63
+    ],
+    [
+     "DDR_DMI1_a",
+     0.56
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 311.61077087008255,
+   "width_UI": 0.8668076109936576,
+   "mask_margin_mV": 165.1729527208477,
+   "pass_": true,
+   "swing_mV": 331.53085686386356,
+   "overshoot_mV": 18.481720758948605,
+   "undershoot_mV": -18.518568439022832,
+   "xtalk_mV": 4.324640689359445,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     1.74
+    ],
+    [
+     "DDR_DQ0_a",
+     0.6
+    ],
+    [
+     "DDR_DQ12_a",
+     0.51
+    ],
+    [
+     "DDR_DMI1_a",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 261.4164293318712,
+   "width_UI": 0.7801268498942917,
+   "mask_margin_mV": 107.75205343901928,
+   "pass_": true,
+   "swing_mV": 283.46643489019135,
+   "overshoot_mV": 17.740267069957348,
+   "undershoot_mV": -17.760834202767363,
+   "xtalk_mV": 3.556695608248459,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     1.42
+    ],
+    [
+     "DDR_DQ0_a",
+     0.52
+    ],
+    [
+     "DDR_DQ12_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.38
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 346.2082033495402,
+   "width_UI": 0.9133192389006343,
+   "mask_margin_mV": 192.58722673076616,
+   "pass_": true,
+   "swing_mV": 359.5723569407139,
+   "overshoot_mV": 21.40343306488951,
+   "undershoot_mV": -21.4410537839948,
+   "xtalk_mV": 5.168432198234476,
+   "delay_ps": [
+    181.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     2.08
+    ],
+    [
+     "DDR_DQ0_a",
+     0.69
+    ],
+    [
+     "DDR_DQ12_a",
+     0.63
+    ],
+    [
+     "DDR_DMI1_a",
+     0.56
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 308.86348575141005,
+   "width_UI": 0.6596194503171248,
+   "mask_margin_mV": 161.01598596697974,
+   "pass_": true,
+   "swing_mV": 331.4922357235657,
+   "overshoot_mV": 28.437818018454575,
+   "undershoot_mV": -28.464519142279656,
+   "xtalk_mV": 7.665308500875035,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     5.78
+    ],
+    [
+     "DDR_DQ9_a",
+     1.72
+    ],
+    [
+     "DDR_DQ11_a",
+     0.16
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 264.1941069315386,
+   "width_UI": 0.6680761099365751,
+   "mask_margin_mV": 104.87114343870174,
+   "pass_": true,
+   "swing_mV": 283.4540301612315,
+   "overshoot_mV": 26.841765788097437,
+   "undershoot_mV": -26.86406485584619,
+   "xtalk_mV": 6.3791028779676235,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     4.84
+    ],
+    [
+     "DDR_DQ9_a",
+     1.41
+    ],
+    [
+     "DDR_DQ11_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 338.20712734713135,
+   "width_UI": 0.6659619450317125,
+   "mask_margin_mV": 192.91260404769366,
+   "pass_": true,
+   "swing_mV": 359.49658424080366,
+   "overshoot_mV": 26.97601901273017,
+   "undershoot_mV": -27.005275278521367,
+   "xtalk_mV": 9.078546777896753,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     6.81
+    ],
+    [
+     "DDR_DQ9_a",
+     2.07
+    ],
+    [
+     "DDR_DQ11_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 308.6958408802092,
+   "width_UI": 0.6617336152219874,
+   "mask_margin_mV": 160.9437989618005,
+   "pass_": true,
+   "swing_mV": 331.49261076409346,
+   "overshoot_mV": 28.26828817399063,
+   "undershoot_mV": -28.295012456903358,
+   "xtalk_mV": 7.665308500875035,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     5.78
+    ],
+    [
+     "DDR_DQ9_a",
+     1.72
+    ],
+    [
+     "DDR_DQ11_a",
+     0.16
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 263.96734943767757,
+   "width_UI": 0.6680761099365751,
+   "mask_margin_mV": 104.93052487453394,
+   "pass_": true,
+   "swing_mV": 283.4548801921461,
+   "overshoot_mV": 26.719553802172445,
+   "undershoot_mV": -26.741893584504574,
+   "xtalk_mV": 6.3791028779676235,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     4.84
+    ],
+    [
+     "DDR_DQ9_a",
+     1.41
+    ],
+    [
+     "DDR_DQ11_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 338.191571659016,
+   "width_UI": 0.6680761099365751,
+   "mask_margin_mV": 192.79437276155832,
+   "pass_": true,
+   "swing_mV": 359.4960982767381,
+   "overshoot_mV": 27.42024815331434,
+   "undershoot_mV": -27.44950534264251,
+   "xtalk_mV": 9.078546777896753,
+   "delay_ps": [
+    159.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     6.81
+    ],
+    [
+     "DDR_DQ9_a",
+     2.07
+    ],
+    [
+     "DDR_DQ11_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 305.3851357571424,
+   "width_UI": 0.8329809725158562,
+   "mask_margin_mV": 157.32315895853392,
+   "pass_": true,
+   "swing_mV": 331.5187196682711,
+   "overshoot_mV": 23.9388359310716,
+   "undershoot_mV": -23.968388875590996,
+   "xtalk_mV": 5.908518152136687,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     4.48
+    ],
+    [
+     "DDR_DQ8_a",
+     1.19
+    ],
+    [
+     "DDR_DQ10_a",
+     0.16
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 256.1339310913815,
+   "width_UI": 0.7315010570824524,
+   "mask_margin_mV": 103.28775668544299,
+   "pass_": true,
+   "swing_mV": 283.445543776396,
+   "overshoot_mV": 17.677502812573685,
+   "undershoot_mV": -17.702401361065768,
+   "xtalk_mV": 4.660391203432759,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     3.8
+    ],
+    [
+     "DDR_DQ8_a",
+     0.67
+    ],
+    [
+     "DDR_DQ10_a",
+     0.13
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 342.27962314142695,
+   "width_UI": 0.904862579281184,
+   "mask_margin_mV": 187.3950750666848,
+   "pass_": true,
+   "swing_mV": 359.57554166033776,
+   "overshoot_mV": 24.200885923358896,
+   "undershoot_mV": -24.233335843885317,
+   "xtalk_mV": 7.279916898243471,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     5.23
+    ],
+    [
+     "DDR_DQ8_a",
+     1.76
+    ],
+    [
+     "DDR_DQ10_a",
+     0.2
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 301.4535102328072,
+   "width_UI": 0.8414376321353065,
+   "mask_margin_mV": 154.7751442420241,
+   "pass_": true,
+   "swing_mV": 331.5417243827173,
+   "overshoot_mV": 21.131328497660473,
+   "undershoot_mV": -21.160880857613083,
+   "xtalk_mV": 5.908518152136687,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     4.48
+    ],
+    [
+     "DDR_DQ8_a",
+     1.19
+    ],
+    [
+     "DDR_DQ10_a",
+     0.16
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 253.75927555928553,
+   "width_UI": 0.7378435517970402,
+   "mask_margin_mV": 102.43724987071187,
+   "pass_": true,
+   "swing_mV": 283.45467499337445,
+   "overshoot_mV": 16.840443814273964,
+   "undershoot_mV": -16.86535954364721,
+   "xtalk_mV": 4.660391203432759,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     3.8
+    ],
+    [
+     "DDR_DQ8_a",
+     0.67
+    ],
+    [
+     "DDR_DQ10_a",
+     0.13
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 340.4063216127741,
+   "width_UI": 0.9112050739957717,
+   "mask_margin_mV": 184.8236161575138,
+   "pass_": true,
+   "swing_mV": 359.6173301479148,
+   "overshoot_mV": 25.853651060023296,
+   "undershoot_mV": -25.881386749815995,
+   "xtalk_mV": 7.279916898243471,
+   "delay_ps": [
+    214.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_a",
+     5.23
+    ],
+    [
+     "DDR_DQ8_a",
+     1.76
+    ],
+    [
+     "DDR_DQ10_a",
+     0.2
+    ],
+    [
+     "CM4_nRPIBOOT",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 322.81529272322297,
+   "width_UI": 0.6575052854122622,
+   "mask_margin_mV": 170.17836359581946,
+   "pass_": true,
+   "swing_mV": 332.5239204612833,
+   "overshoot_mV": 22.338225637258347,
+   "undershoot_mV": -22.34792802303609,
+   "xtalk_mV": 2.822586861816924,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     1.57
+    ],
+    [
+     "DDR_DQ7_a",
+     0.7
+    ],
+    [
+     "DDR_DQ9_a",
+     0.51
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 265.8398575764827,
+   "width_UI": 0.6913319238900634,
+   "mask_margin_mV": 117.94652634085989,
+   "pass_": true,
+   "swing_mV": 284.280345652221,
+   "overshoot_mV": 24.159393852935864,
+   "undershoot_mV": -24.1675972675659,
+   "xtalk_mV": 1.7202702552703668,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     0.89
+    ],
+    [
+     "DDR_DQ9_a",
+     0.4
+    ],
+    [
+     "DDR_DQ7_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 350.4774875248554,
+   "width_UI": 0.653276955602537,
+   "mask_margin_mV": 202.16494785038435,
+   "pass_": true,
+   "swing_mV": 360.697919997309,
+   "overshoot_mV": 22.556679935010372,
+   "undershoot_mV": -22.567365463060096,
+   "xtalk_mV": 4.033774244318695,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     2.32
+    ],
+    [
+     "DDR_DQ7_a",
+     1.04
+    ],
+    [
+     "DDR_DQ9_a",
+     0.63
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 322.57666574532516,
+   "width_UI": 0.8456659619450317,
+   "mask_margin_mV": 169.48419467913385,
+   "pass_": true,
+   "swing_mV": 332.53126957548784,
+   "overshoot_mV": 19.081261184040578,
+   "undershoot_mV": -19.09101058592316,
+   "xtalk_mV": 2.822586861816924,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     1.57
+    ],
+    [
+     "DDR_DQ7_a",
+     0.7
+    ],
+    [
+     "DDR_DQ9_a",
+     0.51
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 264.6361877333462,
+   "width_UI": 0.693446088794926,
+   "mask_margin_mV": 118.74227406746579,
+   "pass_": true,
+   "swing_mV": 284.2833487529986,
+   "overshoot_mV": 23.341673528055885,
+   "undershoot_mV": -23.349904875436366,
+   "xtalk_mV": 1.7202702552703668,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     0.89
+    ],
+    [
+     "DDR_DQ9_a",
+     0.4
+    ],
+    [
+     "DDR_DQ7_a",
+     0.4
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 351.20098091459624,
+   "width_UI": 0.8731501057082452,
+   "mask_margin_mV": 200.30374699620728,
+   "pass_": true,
+   "swing_mV": 360.7115098682332,
+   "overshoot_mV": 25.50428061529231,
+   "undershoot_mV": -25.515961387186536,
+   "xtalk_mV": 4.033774244318695,
+   "delay_ps": [
+    144.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     2.32
+    ],
+    [
+     "DDR_DQ7_a",
+     1.04
+    ],
+    [
+     "DDR_DQ9_a",
+     0.63
+    ],
+    [
+     "DDR_DQS1_c_a",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 320.39895733176377,
+   "width_UI": 0.7124735729386892,
+   "mask_margin_mV": 177.18868244626722,
+   "pass_": true,
+   "swing_mV": 332.1081909432742,
+   "overshoot_mV": 21.500520684544387,
+   "undershoot_mV": -21.520789397406038,
+   "xtalk_mV": 1.4374288648319817,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     0.88
+    ],
+    [
+     "DDR_CS0_a",
+     0.24
+    ],
+    [
+     "DDR_CA3_a",
+     0.17
+    ],
+    [
+     "DDR_CA5_a",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 268.8707791288191,
+   "width_UI": 0.7103594080338267,
+   "mask_margin_mV": 120.22306570402968,
+   "pass_": true,
+   "swing_mV": 283.95319992593556,
+   "overshoot_mV": 24.329835575319038,
+   "undershoot_mV": -24.34720759203407,
+   "xtalk_mV": 1.1344870730703513,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     0.67
+    ],
+    [
+     "DDR_CS0_a",
+     0.2
+    ],
+    [
+     "DDR_CA3_a",
+     0.15
+    ],
+    [
+     "DDR_CA5_a",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 354.68114564659,
+   "width_UI": 0.8710359408033826,
+   "mask_margin_mV": 208.09802612774396,
+   "pass_": true,
+   "swing_mV": 360.20499491164634,
+   "overshoot_mV": 17.642337735550683,
+   "undershoot_mV": -17.66575412925936,
+   "xtalk_mV": 1.7702908335577228,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.12
+    ],
+    [
+     "DDR_CS0_a",
+     0.3
+    ],
+    [
+     "DDR_CA3_a",
+     0.19
+    ],
+    [
+     "DDR_CA5_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 320.65287278153875,
+   "width_UI": 0.718816067653277,
+   "mask_margin_mV": 177.6138094329524,
+   "pass_": true,
+   "swing_mV": 332.10963326993584,
+   "overshoot_mV": 21.43579525306749,
+   "undershoot_mV": -21.45613563444193,
+   "xtalk_mV": 1.4374288648319817,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     0.88
+    ],
+    [
+     "DDR_CS0_a",
+     0.24
+    ],
+    [
+     "DDR_CA3_a",
+     0.17
+    ],
+    [
+     "DDR_CA5_a",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 269.0877061982003,
+   "width_UI": 0.7103594080338267,
+   "mask_margin_mV": 119.75830849369041,
+   "pass_": true,
+   "swing_mV": 283.9543821349358,
+   "overshoot_mV": 24.397674333210272,
+   "undershoot_mV": -24.415092360105195,
+   "xtalk_mV": 1.1344870730703513,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     0.67
+    ],
+    [
+     "DDR_CS0_a",
+     0.2
+    ],
+    [
+     "DDR_CA3_a",
+     0.15
+    ],
+    [
+     "DDR_CA5_a",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 353.9843549612662,
+   "width_UI": 0.864693446088795,
+   "mask_margin_mV": 209.0097356418726,
+   "pass_": true,
+   "swing_mV": 360.2064985394893,
+   "overshoot_mV": 19.26903658889978,
+   "undershoot_mV": -19.292530205816227,
+   "xtalk_mV": 1.7702908335577228,
+   "delay_ps": [
+    135.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.12
+    ],
+    [
+     "DDR_CS0_a",
+     0.3
+    ],
+    [
+     "DDR_CA3_a",
+     0.19
+    ],
+    [
+     "DDR_CA5_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 302.8964268907376,
+   "width_UI": 0.6596194503171248,
+   "mask_margin_mV": 157.9955005354018,
+   "pass_": true,
+   "swing_mV": 331.3610396742908,
+   "overshoot_mV": 20.203539964264827,
+   "undershoot_mV": -20.230428911447827,
+   "xtalk_mV": 9.839909818306076,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     7.53
+    ],
+    [
+     "DDR_DMI1_a",
+     1.78
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.33
+    ],
+    [
+     "DDR_DQ9_a",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 252.95777797887513,
+   "width_UI": 0.6723044397463002,
+   "mask_margin_mV": 94.49041656402251,
+   "pass_": true,
+   "swing_mV": 283.3253583970692,
+   "overshoot_mV": 21.757057259119307,
+   "undershoot_mV": -21.779501519210932,
+   "xtalk_mV": 8.055551803482528,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     6.21
+    ],
+    [
+     "DDR_DMI1_a",
+     1.41
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.27
+    ],
+    [
+     "DDR_DQ9_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 330.56882626470696,
+   "width_UI": 0.6617336152219874,
+   "mask_margin_mV": 186.09370572876765,
+   "pass_": true,
+   "swing_mV": 359.3831667467566,
+   "overshoot_mV": 15.489289140594664,
+   "undershoot_mV": -15.521109051087944,
+   "xtalk_mV": 11.80050072348257,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     8.98
+    ],
+    [
+     "DDR_DMI1_a",
+     2.2
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.4
+    ],
+    [
+     "DDR_DQ9_a",
+     0.22
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 303.01340301390417,
+   "width_UI": 0.6575052854122622,
+   "mask_margin_mV": 157.76122830155848,
+   "pass_": true,
+   "swing_mV": 331.36243479428583,
+   "overshoot_mV": 20.716693193886027,
+   "undershoot_mV": -20.743717295582055,
+   "xtalk_mV": 9.839909818306076,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     7.53
+    ],
+    [
+     "DDR_DMI1_a",
+     1.78
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.33
+    ],
+    [
+     "DDR_DQ9_a",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 252.5369335751264,
+   "width_UI": 0.6701902748414377,
+   "mask_margin_mV": 94.36107565331153,
+   "pass_": true,
+   "swing_mV": 283.32650759528946,
+   "overshoot_mV": 21.92002297760626,
+   "undershoot_mV": -21.942512514191936,
+   "xtalk_mV": 8.055551803482528,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     6.21
+    ],
+    [
+     "DDR_DMI1_a",
+     1.41
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.27
+    ],
+    [
+     "DDR_DQ9_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 329.86913270542806,
+   "width_UI": 0.6511627906976745,
+   "mask_margin_mV": 184.81288040706778,
+   "pass_": true,
+   "swing_mV": 359.384652034265,
+   "overshoot_mV": 18.593312356871117,
+   "undershoot_mV": -18.62501339767325,
+   "xtalk_mV": 11.80050072348257,
+   "delay_ps": [
+    193.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_a",
+     8.98
+    ],
+    [
+     "DDR_DMI1_a",
+     2.2
+    ],
+    [
+     "DDR_DQS1_t_a",
+     0.4
+    ],
+    [
+     "DDR_DQ9_a",
+     0.22
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 307.95439422485305,
+   "width_UI": 0.6321353065539113,
+   "mask_margin_mV": 158.27249136538506,
+   "pass_": true,
+   "swing_mV": 332.3822532699753,
+   "overshoot_mV": 35.657491871298966,
+   "undershoot_mV": -35.6639538775812,
+   "xtalk_mV": 10.077183377319793,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     7.4
+    ],
+    [
+     "DDR_DQ7_a",
+     2.61
+    ],
+    [
+     "DDR_RZQ",
+     0.03
+    ],
+    [
+     "CM4_ID_SD",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 266.5472754966501,
+   "width_UI": 0.6342494714587738,
+   "mask_margin_mV": 106.21777792101106,
+   "pass_": true,
+   "swing_mV": 284.14939743236596,
+   "overshoot_mV": 35.35408381390448,
+   "undershoot_mV": -35.3594112035156,
+   "xtalk_mV": 5.689896435510711,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     4.18
+    ],
+    [
+     "DDR_DQ7_a",
+     1.47
+    ],
+    [
+     "DDR_RZQ",
+     0.02
+    ],
+    [
+     "DDR_DQ11_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 327.7652735763987,
+   "width_UI": 0.6490486257928119,
+   "mask_margin_mV": 180.25272232103134,
+   "pass_": true,
+   "swing_mV": 360.5601085811075,
+   "overshoot_mV": 30.140377028587462,
+   "undershoot_mV": -30.147672899591416,
+   "xtalk_mV": 14.897782609677925,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     10.95
+    ],
+    [
+     "DDR_DQ7_a",
+     3.86
+    ],
+    [
+     "DDR_RZQ",
+     0.04
+    ],
+    [
+     "CM4_ID_SD",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 307.93070260376766,
+   "width_UI": 0.6321353065539113,
+   "mask_margin_mV": 157.8143114952892,
+   "pass_": true,
+   "swing_mV": 332.3822014030525,
+   "overshoot_mV": 35.53643820572388,
+   "undershoot_mV": -35.542912248408385,
+   "xtalk_mV": 10.077183377319793,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     7.4
+    ],
+    [
+     "DDR_DQ7_a",
+     2.61
+    ],
+    [
+     "DDR_RZQ",
+     0.03
+    ],
+    [
+     "CM4_ID_SD",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 266.14513968103745,
+   "width_UI": 0.6342494714587738,
+   "mask_margin_mV": 106.64361187194973,
+   "pass_": true,
+   "swing_mV": 284.1494794935798,
+   "overshoot_mV": 35.42514277859687,
+   "undershoot_mV": -35.43047497534524,
+   "xtalk_mV": 5.689896435510711,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     4.18
+    ],
+    [
+     "DDR_DQ7_a",
+     1.47
+    ],
+    [
+     "DDR_RZQ",
+     0.02
+    ],
+    [
+     "DDR_DQ11_a",
+     0.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 327.7770970519771,
+   "width_UI": 0.6490486257928119,
+   "mask_margin_mV": 180.22915368899172,
+   "pass_": true,
+   "swing_mV": 360.56009152906444,
+   "overshoot_mV": 30.18452752836892,
+   "undershoot_mV": -30.191823417570653,
+   "xtalk_mV": 14.897782609677925,
+   "delay_ps": [
+    179.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_a",
+     10.95
+    ],
+    [
+     "DDR_DQ7_a",
+     3.86
+    ],
+    [
+     "DDR_RZQ",
+     0.04
+    ],
+    [
+     "CM4_ID_SD",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 293.2990258322512,
+   "width_UI": 0.6913319238900634,
+   "mask_margin_mV": 148.45838218653023,
+   "pass_": true,
+   "swing_mV": 332.00383064107933,
+   "overshoot_mV": 23.647984398318165,
+   "undershoot_mV": -23.669717604242415,
+   "xtalk_mV": 14.770416842258518,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     7.53
+    ],
+    [
+     "DDR_DQ6_a",
+     5.21
+    ],
+    [
+     "DDR_DMI1_a",
+     2.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 242.67841921367264,
+   "width_UI": 0.6807610993657506,
+   "mask_margin_mV": 95.26943940829274,
+   "pass_": true,
+   "swing_mV": 283.8654851478167,
+   "overshoot_mV": 27.197764645092604,
+   "undershoot_mV": -27.21595180665759,
+   "xtalk_mV": 11.996815983060005,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     6.21
+    ],
+    [
+     "DDR_DQ6_a",
+     4.18
+    ],
+    [
+     "DDR_DMI1_a",
+     1.61
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 322.3124009905668,
+   "width_UI": 0.8054968287526427,
+   "mask_margin_mV": 172.80477861675786,
+   "pass_": true,
+   "swing_mV": 360.0904379143872,
+   "overshoot_mV": 20.940796380296277,
+   "undershoot_mV": -20.965331921218855,
+   "xtalk_mV": 17.81795358878527,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     8.98
+    ],
+    [
+     "DDR_DQ6_a",
+     6.34
+    ],
+    [
+     "DDR_DMI1_a",
+     2.49
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 293.4777197039605,
+   "width_UI": 0.6892177589852009,
+   "mask_margin_mV": 149.0927160234914,
+   "pass_": true,
+   "swing_mV": 332.00443144617117,
+   "overshoot_mV": 22.688061214397425,
+   "undershoot_mV": -22.709777245015662,
+   "xtalk_mV": 14.770416842258518,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     7.53
+    ],
+    [
+     "DDR_DQ6_a",
+     5.21
+    ],
+    [
+     "DDR_DMI1_a",
+     2.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 242.50781718307715,
+   "width_UI": 0.6807610993657506,
+   "mask_margin_mV": 95.28857851004139,
+   "pass_": true,
+   "swing_mV": 283.8663762620761,
+   "overshoot_mV": 26.950743472089645,
+   "undershoot_mV": -26.968945609708804,
+   "xtalk_mV": 11.996815983060005,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     6.21
+    ],
+    [
+     "DDR_DQ6_a",
+     4.18
+    ],
+    [
+     "DDR_DMI1_a",
+     1.61
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 322.2589490582358,
+   "width_UI": 0.8118393234672304,
+   "mask_margin_mV": 173.58383755220845,
+   "pass_": true,
+   "swing_mV": 360.09021540494166,
+   "overshoot_mV": 19.02302053021443,
+   "undershoot_mV": -19.047618298961677,
+   "xtalk_mV": 17.81795358878527,
+   "delay_ps": [
+    143.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ14_a",
+     8.98
+    ],
+    [
+     "DDR_DQ6_a",
+     6.34
+    ],
+    [
+     "DDR_DMI1_a",
+     2.49
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 293.8474991960677,
+   "width_UI": 0.7209302325581395,
+   "mask_margin_mV": 141.19018216019842,
+   "pass_": true,
+   "swing_mV": 331.3363568477806,
+   "overshoot_mV": 16.767693553019825,
+   "undershoot_mV": -16.794645768735016,
+   "xtalk_mV": 15.098125144181312,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     5.76
+    ],
+    [
+     "DDR_DQ11_a",
+     4.58
+    ],
+    [
+     "DDR_DMI0_a",
+     2.02
+    ],
+    [
+     "DDR_DQ14_a",
+     1.76
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 244.44034499742233,
+   "width_UI": 0.6828752642706131,
+   "mask_margin_mV": 84.2483287522324,
+   "pass_": true,
+   "swing_mV": 283.30164930815954,
+   "overshoot_mV": 19.028808134235465,
+   "undershoot_mV": -19.051369853159695,
+   "xtalk_mV": 12.507808682053227,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     4.82
+    ],
+    [
+     "DDR_DQ11_a",
+     3.88
+    ],
+    [
+     "DDR_DMI0_a",
+     1.6
+    ],
+    [
+     "DDR_DQ14_a",
+     1.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 319.4850927357529,
+   "width_UI": 0.7441860465116279,
+   "mask_margin_mV": 173.9870705702311,
+   "pass_": true,
+   "swing_mV": 359.360198219884,
+   "overshoot_mV": 16.50577619608723,
+   "undershoot_mV": -16.546483475830154,
+   "xtalk_mV": 17.944275330964008,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     6.8
+    ],
+    [
+     "DDR_DQ11_a",
+     5.36
+    ],
+    [
+     "DDR_DMI0_a",
+     2.47
+    ],
+    [
+     "DDR_DQ14_a",
+     2.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 292.47158439674985,
+   "width_UI": 0.7082452431289641,
+   "mask_margin_mV": 137.69368505333242,
+   "pass_": true,
+   "swing_mV": 331.3266294476008,
+   "overshoot_mV": 21.365794036646623,
+   "undershoot_mV": -21.392789062835092,
+   "xtalk_mV": 15.098125144181312,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     5.76
+    ],
+    [
+     "DDR_DQ11_a",
+     4.58
+    ],
+    [
+     "DDR_DMI0_a",
+     2.02
+    ],
+    [
+     "DDR_DQ14_a",
+     1.76
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 245.23834210605875,
+   "width_UI": 0.678646934460888,
+   "mask_margin_mV": 81.99314858162424,
+   "pass_": true,
+   "swing_mV": 283.29840268553914,
+   "overshoot_mV": 20.3065448610244,
+   "undershoot_mV": -20.32913538921083,
+   "xtalk_mV": 12.507808682053227,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     4.82
+    ],
+    [
+     "DDR_DQ11_a",
+     3.88
+    ],
+    [
+     "DDR_DMI0_a",
+     1.6
+    ],
+    [
+     "DDR_DQ14_a",
+     1.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 316.037846166523,
+   "width_UI": 0.7272727272727273,
+   "mask_margin_mV": 168.78057018458009,
+   "pass_": true,
+   "swing_mV": 359.34230374978546,
+   "overshoot_mV": 23.245554243085664,
+   "undershoot_mV": -23.27527966164333,
+   "xtalk_mV": 17.944275330964008,
+   "delay_ps": [
+    196.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_a",
+     6.8
+    ],
+    [
+     "DDR_DQ11_a",
+     5.36
+    ],
+    [
+     "DDR_DMI0_a",
+     2.47
+    ],
+    [
+     "DDR_DQ14_a",
+     2.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 660.9272649229155,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 509.45098277357283,
+   "pass_": true,
+   "swing_mV": 666.067535945654,
+   "overshoot_mV": 34.04477804718653,
+   "undershoot_mV": -34.0566310756969,
+   "xtalk_mV": 1.8429945056992132,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     0.73
+    ],
+    [
+     "DDR_DQ3_a",
+     0.5
+    ],
+    [
+     "DDR_DQ1_a",
+     0.45
+    ],
+    [
+     "DDR_DQ2_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 564.7974490553562,
+   "width_UI": 0.8604651162790697,
+   "mask_margin_mV": 400.7890490161321,
+   "pass_": true,
+   "swing_mV": 569.4093911887038,
+   "overshoot_mV": 31.45483184403841,
+   "undershoot_mV": -31.464803593755587,
+   "xtalk_mV": 1.3784902150765648,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.42
+    ],
+    [
+     "DDR_DQ5_a",
+     0.41
+    ],
+    [
+     "DDR_DQ1_a",
+     0.35
+    ],
+    [
+     "DDR_DQ2_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 716.4170124652114,
+   "width_UI": 0.9302325581395349,
+   "mask_margin_mV": 567.7867279210196,
+   "pass_": true,
+   "swing_mV": 722.5309757682205,
+   "overshoot_mV": 41.645329236764674,
+   "undershoot_mV": -41.65916744014564,
+   "xtalk_mV": 2.3533757632969383,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     1.08
+    ],
+    [
+     "DDR_DQ3_a",
+     0.59
+    ],
+    [
+     "DDR_DQ1_a",
+     0.56
+    ],
+    [
+     "DDR_DQ2_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 660.6689012789827,
+   "width_UI": 0.8710359408033826,
+   "mask_margin_mV": 510.04523706436436,
+   "pass_": true,
+   "swing_mV": 666.0663668463307,
+   "overshoot_mV": 33.895890227071625,
+   "undershoot_mV": -33.907753734656595,
+   "xtalk_mV": 1.8429945056992132,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     0.73
+    ],
+    [
+     "DDR_DQ3_a",
+     0.5
+    ],
+    [
+     "DDR_DQ1_a",
+     0.45
+    ],
+    [
+     "DDR_DQ2_a",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 564.8301998784002,
+   "width_UI": 0.8604651162790697,
+   "mask_margin_mV": 400.8600431146969,
+   "pass_": true,
+   "swing_mV": 569.4094963890215,
+   "overshoot_mV": 31.27092096442596,
+   "undershoot_mV": -31.280900871228035,
+   "xtalk_mV": 1.3784902150765648,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.42
+    ],
+    [
+     "DDR_DQ5_a",
+     0.41
+    ],
+    [
+     "DDR_DQ1_a",
+     0.35
+    ],
+    [
+     "DDR_DQ2_a",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 717.1930895897115,
+   "width_UI": 0.9281183932346723,
+   "mask_margin_mV": 565.5758112977036,
+   "pass_": true,
+   "swing_mV": 722.527883664462,
+   "overshoot_mV": 42.81018202965492,
+   "undershoot_mV": -42.82404406886009,
+   "xtalk_mV": 2.3533757632969383,
+   "delay_ps": [
+    103.0,
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_a",
+     1.08
+    ],
+    [
+     "DDR_DQ3_a",
+     0.59
+    ],
+    [
+     "DDR_DQ1_a",
+     0.56
+    ],
+    [
+     "DDR_DQ2_a",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 648.8502472356483,
+   "width_UI": 0.678646934460888,
+   "mask_margin_mV": 501.1155239810031,
+   "pass_": true,
+   "swing_mV": 663.6187176468953,
+   "overshoot_mV": 40.43716507231166,
+   "undershoot_mV": -40.48282726338692,
+   "xtalk_mV": 1.9327662822743863,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     0.94
+    ],
+    [
+     "DDR_DQ9_a",
+     0.45
+    ],
+    [
+     "DDR_DQ14_a",
+     0.32
+    ],
+    [
+     "DDR_DQ1_a",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 546.8427953235193,
+   "width_UI": 0.7251585623678647,
+   "mask_margin_mV": 383.5318128246008,
+   "pass_": true,
+   "swing_mV": 567.408771758448,
+   "overshoot_mV": 40.239761970247365,
+   "undershoot_mV": -40.27815795572243,
+   "xtalk_mV": 1.640606771447681,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     0.82
+    ],
+    [
+     "DDR_DQ9_a",
+     0.38
+    ],
+    [
+     "DDR_DQ14_a",
+     0.26
+    ],
+    [
+     "DDR_DQ1_a",
+     0.08
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 711.1070864257239,
+   "width_UI": 0.6553911205073996,
+   "mask_margin_mV": 562.0977347301111,
+   "pass_": true,
+   "swing_mV": 719.7453851237253,
+   "overshoot_mV": 30.354689499952126,
+   "undershoot_mV": -30.404663910511776,
+   "xtalk_mV": 2.253781053429655,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     1.07
+    ],
+    [
+     "DDR_DQ9_a",
+     0.53
+    ],
+    [
+     "DDR_DQ14_a",
+     0.38
+    ],
+    [
+     "DDR_DQ1_a",
+     0.14
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 648.9537498634445,
+   "width_UI": 0.6765327695560254,
+   "mask_margin_mV": 499.66124218540597,
+   "pass_": true,
+   "swing_mV": 663.6152769350847,
+   "overshoot_mV": 42.92443666128565,
+   "undershoot_mV": -42.97010183227468,
+   "xtalk_mV": 1.9327662822743863,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     0.94
+    ],
+    [
+     "DDR_DQ9_a",
+     0.45
+    ],
+    [
+     "DDR_DQ14_a",
+     0.32
+    ],
+    [
+     "DDR_DQ1_a",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 546.4734242347871,
+   "width_UI": 0.7251585623678647,
+   "mask_margin_mV": 383.4590779008231,
+   "pass_": true,
+   "swing_mV": 567.4087526760294,
+   "overshoot_mV": 40.69946470251051,
+   "undershoot_mV": -40.737896696454,
+   "xtalk_mV": 1.640606771447681,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     0.82
+    ],
+    [
+     "DDR_DQ9_a",
+     0.38
+    ],
+    [
+     "DDR_DQ14_a",
+     0.26
+    ],
+    [
+     "DDR_DQ1_a",
+     0.08
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 710.7485752246359,
+   "width_UI": 0.6596194503171248,
+   "mask_margin_mV": 562.3672402660271,
+   "pass_": true,
+   "swing_mV": 719.7368965415171,
+   "overshoot_mV": 37.84327048631353,
+   "undershoot_mV": -37.89343987500604,
+   "xtalk_mV": 2.253781053429655,
+   "delay_ps": [
+    155.2,
+    156.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ6_a",
+     1.07
+    ],
+    [
+     "DDR_DQ9_a",
+     0.53
+    ],
+    [
+     "DDR_DQ14_a",
+     0.38
+    ],
+    [
+     "DDR_DQ1_a",
+     0.14
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 332.09243491449365,
+   "width_UI": 0.6927138331573389,
+   "mask_margin_mV": 114.86984903155567,
+   "pass_": true,
+   "swing_mV": 333.36465591703825,
+   "overshoot_mV": 22.899061712478797,
+   "undershoot_mV": -22.900737340264655,
+   "xtalk_mV": 0.5338039371048853,
+   "delay_ps": [
+    86.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     0.47
+    ],
+    [
+     "DDR_DQ0_a",
+     0.04
+    ],
+    [
+     "DDR_CS0_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 284.0591947536822,
+   "width_UI": 0.6715945089757128,
+   "mask_margin_mV": 80.85772921508882,
+   "pass_": true,
+   "swing_mV": 284.97148009881386,
+   "overshoot_mV": 20.43637800378234,
+   "undershoot_mV": -20.437802949285267,
+   "xtalk_mV": 0.3092533728523824,
+   "delay_ps": [
+    86.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     0.27
+    ],
+    [
+     "DDR_CS0_a",
+     0.02
+    ],
+    [
+     "DDR_DQ0_a",
+     0.02
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 359.90621920272,
+   "width_UI": 0.6853220696937699,
+   "mask_margin_mV": 141.50816748680063,
+   "pass_": true,
+   "swing_mV": 361.648600030791,
+   "overshoot_mV": 28.15136737534363,
+   "undershoot_mV": -28.153184496472527,
+   "xtalk_mV": 0.780532334863808,
+   "delay_ps": [
+    86.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_a",
+     0.7
+    ],
+    [
+     "DDR_DQ0_a",
+     0.05
+    ],
+    [
+     "DDR_CS0_a",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 329.58653937544733,
+   "width_UI": 0.6832101372756072,
+   "mask_margin_mV": 123.7013181426091,
+   "pass_": true,
+   "swing_mV": 332.6480256311556,
+   "overshoot_mV": 25.60255285483909,
+   "undershoot_mV": -25.61166097669104,
+   "xtalk_mV": 1.1740640483085398,
+   "delay_ps": [
+    76.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.46
+    ],
+    [
+     "DDR_CA5_a",
+     0.29
+    ],
+    [
+     "DDR_CS0_a",
+     0.24
+    ],
+    [
+     "DDR_ODT_a",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 281.9388834209639,
+   "width_UI": 0.6557550158394931,
+   "mask_margin_mV": 82.56394824463786,
+   "pass_": true,
+   "swing_mV": 284.41597934465744,
+   "overshoot_mV": 17.68015710286913,
+   "undershoot_mV": -17.68794595651463,
+   "xtalk_mV": 0.9924169557067883,
+   "delay_ps": [
+    76.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.4
+    ],
+    [
+     "DDR_CA5_a",
+     0.24
+    ],
+    [
+     "DDR_CS0_a",
+     0.19
+    ],
+    [
+     "DDR_ODT_a",
+     0.15
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 357.3376235986097,
+   "width_UI": 0.7001055966209081,
+   "mask_margin_mV": 159.2844513963378,
+   "pass_": true,
+   "swing_mV": 360.7793912719756,
+   "overshoot_mV": 28.58593659794295,
+   "undershoot_mV": -28.59577100400329,
+   "xtalk_mV": 1.3736515945005874,
+   "delay_ps": [
+    76.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ3_a",
+     0.52
+    ],
+    [
+     "DDR_CA5_a",
+     0.33
+    ],
+    [
+     "DDR_CS0_a",
+     0.29
+    ],
+    [
+     "DDR_ODT_a",
+     0.23
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 324.8938601616481,
+   "width_UI": 0.805702217529039,
+   "mask_margin_mV": 110.30924826074568,
+   "pass_": true,
+   "swing_mV": 332.75271344809744,
+   "overshoot_mV": 25.56097622041098,
+   "undershoot_mV": -25.563843700451226,
+   "xtalk_mV": 3.802130252892565,
+   "delay_ps": [
+    137.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     2.58
+    ],
+    [
+     "DDR_CKE0_b",
+     1.22
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 279.92486877348387,
+   "width_UI": 0.764519535374868,
+   "mask_margin_mV": 80.47644925531871,
+   "pass_": true,
+   "swing_mV": 284.46275900640336,
+   "overshoot_mV": 25.51878232748106,
+   "undershoot_mV": -25.521227923806457,
+   "xtalk_mV": 2.147288369782682,
+   "delay_ps": [
+    137.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     1.46
+    ],
+    [
+     "DDR_CKE0_b",
+     0.69
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 349.40975337048474,
+   "width_UI": 0.8004223864836325,
+   "mask_margin_mV": 135.72535815110143,
+   "pass_": true,
+   "swing_mV": 360.966162498242,
+   "overshoot_mV": 25.28358133301828,
+   "undershoot_mV": -25.28669415919671,
+   "xtalk_mV": 5.62041330964293,
+   "delay_ps": [
+    137.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     3.81
+    ],
+    [
+     "DDR_CKE0_b",
+     1.81
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 321.20405429671615,
+   "width_UI": 0.8268215417106652,
+   "mask_margin_mV": 117.14721882136398,
+   "pass_": true,
+   "swing_mV": 332.1334269348864,
+   "overshoot_mV": 18.508618816981624,
+   "undershoot_mV": -18.521439537647122,
+   "xtalk_mV": 4.866607558313693,
+   "delay_ps": [
+    132.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     2.41
+    ],
+    [
+     "DDR_CK_c_b",
+     2.23
+    ],
+    [
+     "DDR_DQ13_a",
+     0.14
+    ],
+    [
+     "DDR_CK_t_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 274.7935651831164,
+   "width_UI": 0.7909186906019008,
+   "mask_margin_mV": 70.00291517769145,
+   "pass_": true,
+   "swing_mV": 283.9691019763417,
+   "overshoot_mV": 14.449095046683347,
+   "undershoot_mV": -14.460080826540322,
+   "xtalk_mV": 4.0649079579365415,
+   "delay_ps": [
+    132.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     2.01
+    ],
+    [
+     "DDR_CK_c_b",
+     1.85
+    ],
+    [
+     "DDR_DQ13_a",
+     0.13
+    ],
+    [
+     "DDR_CK_t_b",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 347.71868798888727,
+   "width_UI": 0.8479408658922915,
+   "mask_margin_mV": 148.8124749095209,
+   "pass_": true,
+   "swing_mV": 360.2419357823105,
+   "overshoot_mV": 16.735053069851457,
+   "undershoot_mV": -16.748877612569103,
+   "xtalk_mV": 5.747487366135504,
+   "delay_ps": [
+    132.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     2.85
+    ],
+    [
+     "DDR_CK_c_b",
+     2.64
+    ],
+    [
+     "DDR_DQ13_a",
+     0.16
+    ],
+    [
+     "DDR_CK_t_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 325.6511839282221,
+   "width_UI": 0.8268215417106652,
+   "mask_margin_mV": 107.10884749220939,
+   "pass_": true,
+   "swing_mV": 332.66855519478435,
+   "overshoot_mV": 24.3940233424913,
+   "undershoot_mV": -24.39707401225688,
+   "xtalk_mV": 3.326692839566633,
+   "delay_ps": [
+    149.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_a",
+     2.49
+    ],
+    [
+     "DDR_CKE0_a",
+     0.83
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 280.20234170716844,
+   "width_UI": 0.7898627243928195,
+   "mask_margin_mV": 78.8048573852474,
+   "pass_": true,
+   "swing_mV": 284.39053271497465,
+   "overshoot_mV": 24.123915626080628,
+   "undershoot_mV": -24.1265045531599,
+   "xtalk_mV": 1.8785622676625926,
+   "delay_ps": [
+    149.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_a",
+     1.41
+    ],
+    [
+     "DDR_CKE0_a",
+     0.47
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 350.71657599408206,
+   "width_UI": 0.82259767687434,
+   "mask_margin_mV": 137.1239022602313,
+   "pass_": true,
+   "swing_mV": 360.8760021235751,
+   "overshoot_mV": 23.897176041635106,
+   "undershoot_mV": -23.90048709947473,
+   "xtalk_mV": 4.917848653140208,
+   "delay_ps": [
+    149.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_a",
+     3.68
+    ],
+    [
+     "DDR_CKE0_a",
+     1.23
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 328.19299187373576,
+   "width_UI": 0.808870116156283,
+   "mask_margin_mV": 115.75342230095193,
+   "pass_": true,
+   "swing_mV": 332.29058855907033,
+   "overshoot_mV": 16.066755573341418,
+   "undershoot_mV": -16.078515653691117,
+   "xtalk_mV": 1.676791096800038,
+   "delay_ps": [
+    121.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CK_c_a",
+     1.23
+    ],
+    [
+     "DDR_CA1_a",
+     0.2
+    ],
+    [
+     "DDR_DQ13_a",
+     0.11
+    ],
+    [
+     "DDR_CS0_a",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 280.2631709537303,
+   "width_UI": 0.7676874340021119,
+   "mask_margin_mV": 73.6541872160687,
+   "pass_": true,
+   "swing_mV": 284.0989450378914,
+   "overshoot_mV": 15.794838063878714,
+   "undershoot_mV": -15.804961199679724,
+   "xtalk_mV": 1.3889110764781043,
+   "delay_ps": [
+    121.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CK_c_a",
+     1.0
+    ],
+    [
+     "DDR_CA1_a",
+     0.17
+    ],
+    [
+     "DDR_DQ13_a",
+     0.1
+    ],
+    [
+     "DDR_CS0_a",
+     0.08
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 355.56861272870947,
+   "width_UI": 0.8331573389651531,
+   "mask_margin_mV": 157.44612619716085,
+   "pass_": true,
+   "swing_mV": 360.4180835290166,
+   "overshoot_mV": 15.223990452969405,
+   "undershoot_mV": -15.236649559493332,
+   "xtalk_mV": 1.9931037117216686,
+   "delay_ps": [
+    121.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CK_c_a",
+     1.48
+    ],
+    [
+     "DDR_CA1_a",
+     0.23
+    ],
+    [
+     "DDR_DQ13_a",
+     0.13
+    ],
+    [
+     "DDR_CS0_a",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 327.5155374542253,
+   "width_UI": 0.73389651531151,
+   "mask_margin_mV": 108.2275313496256,
+   "pass_": true,
+   "swing_mV": 333.0228467864558,
+   "overshoot_mV": 13.231514879417261,
+   "undershoot_mV": -13.238451893745173,
+   "xtalk_mV": 2.5661576937417503,
+   "delay_ps": [
+    75.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.21
+    ],
+    [
+     "DDR_CK_c_a",
+     0.51
+    ],
+    [
+     "DDR_CA1_a",
+     0.24
+    ],
+    [
+     "DDR_DQ13_a",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 279.9749497777627,
+   "width_UI": 0.6948257655755016,
+   "mask_margin_mV": 64.5230542044422,
+   "pass_": true,
+   "swing_mV": 284.7053881355194,
+   "overshoot_mV": 11.54947435574133,
+   "undershoot_mV": -11.555431828960849,
+   "xtalk_mV": 2.1540054057953575,
+   "delay_ps": [
+    75.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.05
+    ],
+    [
+     "DDR_CK_c_a",
+     0.39
+    ],
+    [
+     "DDR_DQ13_a",
+     0.2
+    ],
+    [
+     "DDR_CA1_a",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 354.7493667829411,
+   "width_UI": 0.5512143611404435,
+   "mask_margin_mV": 140.2984050650687,
+   "pass_": true,
+   "swing_mV": 361.2374147091729,
+   "overshoot_mV": 24.826389297395114,
+   "undershoot_mV": -24.83437563609764,
+   "xtalk_mV": 3.019016380497663,
+   "delay_ps": [
+    75.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ4_a",
+     1.38
+    ],
+    [
+     "DDR_CK_c_a",
+     0.64
+    ],
+    [
+     "DDR_DQ13_a",
+     0.3
+    ],
+    [
+     "DDR_CA1_a",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_a",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 331.3597254412457,
+   "width_UI": 0.7011615628299894,
+   "mask_margin_mV": 114.37150093492743,
+   "pass_": true,
+   "swing_mV": 333.30007516972825,
+   "overshoot_mV": 22.119001549168736,
+   "undershoot_mV": -22.121034978675457,
+   "xtalk_mV": 0.8841875922211025,
+   "delay_ps": [
+    86.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     0.8
+    ],
+    [
+     "DDR_CK_c_a",
+     0.08
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_a",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 283.4721618921256,
+   "width_UI": 0.6747624076029567,
+   "mask_margin_mV": 81.44241108440065,
+   "pass_": true,
+   "swing_mV": 284.9207173056474,
+   "overshoot_mV": 20.480961111686568,
+   "undershoot_mV": -20.482697481002067,
+   "xtalk_mV": 0.5222261095892242,
+   "delay_ps": [
+    86.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     0.45
+    ],
+    [
+     "DDR_CK_c_a",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_a",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 358.73295615143354,
+   "width_UI": 0.6853220696937699,
+   "mask_margin_mV": 139.6415172092692,
+   "pass_": true,
+   "swing_mV": 361.57156474411505,
+   "overshoot_mV": 26.06010687478427,
+   "undershoot_mV": -26.062324234988388,
+   "xtalk_mV": 1.281898357088228,
+   "delay_ps": [
+    86.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA4_a",
+     1.19
+    ],
+    [
+     "DDR_CK_c_a",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_a",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 658.3507619748697,
+   "width_UI": 0.9323467230443975,
+   "mask_margin_mV": 457.5318794954305,
+   "pass_": true,
+   "swing_mV": 664.9131110966417,
+   "overshoot_mV": 48.74072051566092,
+   "undershoot_mV": -48.77381413130788,
+   "xtalk_mV": 1.8457468683888218,
+   "delay_ps": [
+    87.1,
+    87.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA5_a",
+     1.21
+    ],
+    [
+     "DDR_CS0_a",
+     0.43
+    ],
+    [
+     "DDR_CA5_b",
+     0.12
+    ],
+    [
+     "DDR_CKE0_a",
+     0.08
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_a",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 561.2139565209989,
+   "width_UI": 0.879492600422833,
+   "mask_margin_mV": 343.39500097599347,
+   "pass_": true,
+   "swing_mV": 568.5261754184861,
+   "overshoot_mV": 32.30464720492565,
+   "undershoot_mV": -32.33259543337974,
+   "xtalk_mV": 1.4795751009499825,
+   "delay_ps": [
+    87.1,
+    87.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA5_a",
+     0.98
+    ],
+    [
+     "DDR_CS0_a",
+     0.33
+    ],
+    [
+     "DDR_CA5_b",
+     0.11
+    ],
+    [
+     "DDR_CKE0_a",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_a",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 714.1287990629475,
+   "width_UI": 0.959830866807611,
+   "mask_margin_mV": 527.8083446342036,
+   "pass_": true,
+   "swing_mV": 721.1135386234196,
+   "overshoot_mV": 53.95955499917915,
+   "undershoot_mV": -53.99599433028879,
+   "xtalk_mV": 2.248083748661127,
+   "delay_ps": [
+    87.1,
+    87.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA5_a",
+     1.46
+    ],
+    [
+     "DDR_CS0_a",
+     0.55
+    ],
+    [
+     "DDR_CA5_b",
+     0.14
+    ],
+    [
+     "DDR_CKE0_a",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 321.4069043471958,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 176.123612940426,
+   "pass_": true,
+   "swing_mV": 332.71821420803957,
+   "overshoot_mV": 16.807490656713277,
+   "undershoot_mV": -16.81672534159412,
+   "xtalk_mV": 4.031704936252434,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.88
+    ],
+    [
+     "DDR_DMI1_b",
+     0.94
+    ],
+    [
+     "DDR_DQ3_b",
+     0.62
+    ],
+    [
+     "DDR_DQ1_b",
+     0.29
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 270.940994037288,
+   "width_UI": 0.7230443974630021,
+   "mask_margin_mV": 121.45606197968539,
+   "pass_": true,
+   "swing_mV": 284.44338688911876,
+   "overshoot_mV": 21.184177092568536,
+   "undershoot_mV": -21.19156756962276,
+   "xtalk_mV": 2.429615483784187,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.06
+    ],
+    [
+     "DDR_DMI1_b",
+     0.53
+    ],
+    [
+     "DDR_DQ3_b",
+     0.35
+    ],
+    [
+     "DDR_DQ1_b",
+     0.25
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ0_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 348.5828164422832,
+   "width_UI": 0.9154334038054969,
+   "mask_margin_mV": 199.37270123179567,
+   "pass_": true,
+   "swing_mV": 360.91190129780114,
+   "overshoot_mV": 23.512977129385938,
+   "undershoot_mV": -23.523242525332943,
+   "xtalk_mV": 5.792025445754581,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.77
+    ],
+    [
+     "DDR_DMI1_b",
+     1.38
+    ],
+    [
+     "DDR_DQ3_b",
+     0.92
+    ],
+    [
+     "DDR_DQ4_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 322.165967147929,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 175.76995501893887,
+   "pass_": true,
+   "swing_mV": 332.7221938571788,
+   "overshoot_mV": 17.91485590243219,
+   "undershoot_mV": -17.924086321253196,
+   "xtalk_mV": 4.031704936252434,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.88
+    ],
+    [
+     "DDR_DMI1_b",
+     0.94
+    ],
+    [
+     "DDR_DQ3_b",
+     0.62
+    ],
+    [
+     "DDR_DQ1_b",
+     0.29
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 271.71877091813593,
+   "width_UI": 0.7251585623678647,
+   "mask_margin_mV": 120.52235020022579,
+   "pass_": true,
+   "swing_mV": 284.44513467314846,
+   "overshoot_mV": 20.90235900386672,
+   "undershoot_mV": -20.90977438216107,
+   "xtalk_mV": 2.429615483784187,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.06
+    ],
+    [
+     "DDR_DMI1_b",
+     0.53
+    ],
+    [
+     "DDR_DQ3_b",
+     0.35
+    ],
+    [
+     "DDR_DQ1_b",
+     0.25
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ0_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 348.6419297215389,
+   "width_UI": 0.919661733615222,
+   "mask_margin_mV": 202.05685099682003,
+   "pass_": true,
+   "swing_mV": 360.91917341782715,
+   "overshoot_mV": 27.603322092698445,
+   "undershoot_mV": -27.61356498452544,
+   "xtalk_mV": 5.792025445754581,
+   "delay_ps": [
+    125.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.77
+    ],
+    [
+     "DDR_DMI1_b",
+     1.38
+    ],
+    [
+     "DDR_DQ3_b",
+     0.92
+    ],
+    [
+     "DDR_DQ4_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 299.21148794629,
+   "width_UI": 0.6659619450317125,
+   "mask_margin_mV": 150.5589092663262,
+   "pass_": true,
+   "swing_mV": 332.0439497239332,
+   "overshoot_mV": 17.372645743129468,
+   "undershoot_mV": -17.392984150983672,
+   "xtalk_mV": 13.691685025016369,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     6.84
+    ],
+    [
+     "DDR_DQ14_b",
+     5.35
+    ],
+    [
+     "DDR_CA3_b",
+     0.81
+    ],
+    [
+     "DDR_CA1_b",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 254.90350144389473,
+   "width_UI": 0.6765327695560254,
+   "mask_margin_mV": 102.58857817038744,
+   "pass_": true,
+   "swing_mV": 283.9000370914224,
+   "overshoot_mV": 19.952594827831017,
+   "undershoot_mV": -19.969665929154946,
+   "xtalk_mV": 10.699859919020493,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     5.17
+    ],
+    [
+     "DDR_DQ14_b",
+     4.27
+    ],
+    [
+     "DDR_CA3_b",
+     0.68
+    ],
+    [
+     "DDR_CA1_b",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ1_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 323.253382590384,
+   "width_UI": 0.653276955602537,
+   "mask_margin_mV": 165.10773267244815,
+   "pass_": true,
+   "swing_mV": 360.13310424873623,
+   "overshoot_mV": 21.807308872799247,
+   "undershoot_mV": -21.835387019616405,
+   "xtalk_mV": 16.978999030369863,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     8.68
+    ],
+    [
+     "DDR_DQ14_b",
+     6.54
+    ],
+    [
+     "DDR_CA3_b",
+     0.96
+    ],
+    [
+     "DDR_CA1_b",
+     0.48
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 299.2719057814413,
+   "width_UI": 0.6723044397463002,
+   "mask_margin_mV": 151.5393588255281,
+   "pass_": true,
+   "swing_mV": 332.04621217562857,
+   "overshoot_mV": 15.202020104218727,
+   "undershoot_mV": -15.222374124809257,
+   "xtalk_mV": 13.691685025016369,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     6.84
+    ],
+    [
+     "DDR_DQ14_b",
+     5.35
+    ],
+    [
+     "DDR_CA3_b",
+     0.81
+    ],
+    [
+     "DDR_CA1_b",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 254.80283420974143,
+   "width_UI": 0.6765327695560254,
+   "mask_margin_mV": 103.1345955280466,
+   "pass_": true,
+   "swing_mV": 283.9015582673187,
+   "overshoot_mV": 19.17743939918115,
+   "undershoot_mV": -19.194524449580253,
+   "xtalk_mV": 10.699859919020493,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     5.17
+    ],
+    [
+     "DDR_DQ14_b",
+     4.27
+    ],
+    [
+     "DDR_CA3_b",
+     0.68
+    ],
+    [
+     "DDR_CA1_b",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ1_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 323.41405559481854,
+   "width_UI": 0.653276955602537,
+   "mask_margin_mV": 160.89730306311546,
+   "pass_": true,
+   "swing_mV": 360.1359512192802,
+   "overshoot_mV": 25.334185874715754,
+   "undershoot_mV": -25.362239836894673,
+   "xtalk_mV": 16.978999030369863,
+   "delay_ps": [
+    139.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     8.68
+    ],
+    [
+     "DDR_DQ14_b",
+     6.54
+    ],
+    [
+     "DDR_CA3_b",
+     0.96
+    ],
+    [
+     "DDR_CA1_b",
+     0.48
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 328.27450557030636,
+   "width_UI": 0.8773784355179705,
+   "mask_margin_mV": 168.72545481518037,
+   "pass_": true,
+   "swing_mV": 333.5049352240708,
+   "overshoot_mV": 28.777338570517287,
+   "undershoot_mV": -28.780132504959088,
+   "xtalk_mV": 2.383580336004212,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.43
+    ],
+    [
+     "DDR_DQ4_b",
+     0.72
+    ],
+    [
+     "DDR_DQ11_b",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.6486672409133,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 124.09743130304484,
+   "pass_": true,
+   "swing_mV": 285.0882448969272,
+   "overshoot_mV": 20.305965443189965,
+   "undershoot_mV": -20.308295354695417,
+   "xtalk_mV": 1.3460228102989504,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     0.81
+    ],
+    [
+     "DDR_DQ4_b",
+     0.41
+    ],
+    [
+     "DDR_DQ11_b",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ2_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 354.5856579661342,
+   "width_UI": 0.8350951374207188,
+   "mask_margin_mV": 206.3576120067161,
+   "pass_": true,
+   "swing_mV": 361.8037787696059,
+   "overshoot_mV": 33.600115489772485,
+   "undershoot_mV": -33.60324941668985,
+   "xtalk_mV": 3.523612679063078,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     2.11
+    ],
+    [
+     "DDR_DQ4_b",
+     1.06
+    ],
+    [
+     "DDR_DQ11_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 328.2669701322546,
+   "width_UI": 0.8773784355179705,
+   "mask_margin_mV": 167.5769969382015,
+   "pass_": true,
+   "swing_mV": 333.5050927682121,
+   "overshoot_mV": 28.768212341344856,
+   "undershoot_mV": -28.77100823779105,
+   "xtalk_mV": 2.383580336004212,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.43
+    ],
+    [
+     "DDR_DQ4_b",
+     0.72
+    ],
+    [
+     "DDR_DQ11_b",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.61865541479034,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 122.76044093054733,
+   "pass_": true,
+   "swing_mV": 285.08848611260976,
+   "overshoot_mV": 20.351088525208283,
+   "undershoot_mV": -20.353420053805916,
+   "xtalk_mV": 1.3460228102989504,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     0.81
+    ],
+    [
+     "DDR_DQ4_b",
+     0.41
+    ],
+    [
+     "DDR_DQ11_b",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ2_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 354.58553976535774,
+   "width_UI": 0.8350951374207188,
+   "mask_margin_mV": 206.3308443692745,
+   "pass_": true,
+   "swing_mV": 361.8037968366186,
+   "overshoot_mV": 33.55860775389596,
+   "undershoot_mV": -33.561741668882206,
+   "xtalk_mV": 3.523612679063078,
+   "delay_ps": [
+    72.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     2.11
+    ],
+    [
+     "DDR_DQ4_b",
+     1.06
+    ],
+    [
+     "DDR_DQ11_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.76782434801515,
+   "width_UI": 0.7864693446088795,
+   "mask_margin_mV": 177.54249427471353,
+   "pass_": true,
+   "swing_mV": 332.9161726999208,
+   "overshoot_mV": 22.219192164273093,
+   "undershoot_mV": -22.2260435872666,
+   "xtalk_mV": 2.405426923444062,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     1.05
+    ],
+    [
+     "DDR_DQ0_b",
+     0.62
+    ],
+    [
+     "DDR_DQ11_b",
+     0.5
+    ],
+    [
+     "DDR_DQ10_b",
+     0.12
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.6977563998845,
+   "width_UI": 0.7653276955602537,
+   "mask_margin_mV": 122.622648440679,
+   "pass_": true,
+   "swing_mV": 284.60393082550576,
+   "overshoot_mV": 20.536413752369143,
+   "undershoot_mV": -20.542212687510887,
+   "xtalk_mV": 1.358448853200366,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     0.59
+    ],
+    [
+     "DDR_DQ0_b",
+     0.35
+    ],
+    [
+     "DDR_DQ11_b",
+     0.28
+    ],
+    [
+     "DDR_DQ10_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ3_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.70332008249943,
+   "width_UI": 0.9281183932346723,
+   "mask_margin_mV": 206.65812670074968,
+   "pass_": true,
+   "swing_mV": 361.1392752023631,
+   "overshoot_mV": 27.585623628884615,
+   "undershoot_mV": -27.59367194828899,
+   "xtalk_mV": 3.5558102351933076,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     1.55
+    ],
+    [
+     "DDR_DQ0_b",
+     0.92
+    ],
+    [
+     "DDR_DQ11_b",
+     0.74
+    ],
+    [
+     "DDR_DQ10_b",
+     0.18
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 326.6864663816453,
+   "width_UI": 0.7780126849894292,
+   "mask_margin_mV": 176.5379928881287,
+   "pass_": true,
+   "swing_mV": 332.9096365588102,
+   "overshoot_mV": 21.89690264030464,
+   "undershoot_mV": -21.903740955541373,
+   "xtalk_mV": 2.405426923444062,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     1.05
+    ],
+    [
+     "DDR_DQ0_b",
+     0.62
+    ],
+    [
+     "DDR_DQ11_b",
+     0.5
+    ],
+    [
+     "DDR_DQ10_b",
+     0.12
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 279.7178062932617,
+   "width_UI": 0.7632135306553911,
+   "mask_margin_mV": 122.71319389039287,
+   "pass_": true,
+   "swing_mV": 284.6018571506182,
+   "overshoot_mV": 20.247262823509637,
+   "undershoot_mV": -20.253068597807953,
+   "xtalk_mV": 1.358448853200366,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     0.59
+    ],
+    [
+     "DDR_DQ0_b",
+     0.35
+    ],
+    [
+     "DDR_DQ11_b",
+     0.28
+    ],
+    [
+     "DDR_DQ10_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ3_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.5850704004034,
+   "width_UI": 0.7843551797040169,
+   "mask_margin_mV": 200.7662198395216,
+   "pass_": true,
+   "swing_mV": 361.1259441105372,
+   "overshoot_mV": 24.51857129647572,
+   "undershoot_mV": -24.52665506013185,
+   "xtalk_mV": 3.5558102351933076,
+   "delay_ps": [
+    113.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ9_b",
+     1.55
+    ],
+    [
+     "DDR_DQ0_b",
+     0.92
+    ],
+    [
+     "DDR_DQ11_b",
+     0.74
+    ],
+    [
+     "DDR_DQ10_b",
+     0.18
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 329.05227218428143,
+   "width_UI": 0.8879492600422833,
+   "mask_margin_mV": 178.0723891474506,
+   "pass_": true,
+   "swing_mV": 333.34711836112683,
+   "overshoot_mV": 29.388294762311528,
+   "undershoot_mV": -29.391579480883667,
+   "xtalk_mV": 1.3653314748026972,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     0.72
+    ],
+    [
+     "DDR_DQ0_b",
+     0.28
+    ],
+    [
+     "DDR_CA4_b",
+     0.28
+    ],
+    [
+     "DDR_DQ5_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.09401971852617,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 137.95380689296272,
+   "pass_": true,
+   "swing_mV": 284.95761623945634,
+   "overshoot_mV": 22.404883879728942,
+   "undershoot_mV": -22.407665577959477,
+   "xtalk_mV": 0.8365641314287652,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     0.41
+    ],
+    [
+     "DDR_DQ0_b",
+     0.22
+    ],
+    [
+     "DDR_CA4_b",
+     0.16
+    ],
+    [
+     "DDR_DQ5_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ4_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 357.18074475781754,
+   "width_UI": 0.8879492600422833,
+   "mask_margin_mV": 205.92027514410037,
+   "pass_": true,
+   "swing_mV": 361.6269309115642,
+   "overshoot_mV": 28.134392728894674,
+   "undershoot_mV": -28.13815838497613,
+   "xtalk_mV": 1.9463227533246719,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     1.06
+    ],
+    [
+     "DDR_CA4_b",
+     0.41
+    ],
+    [
+     "DDR_DQ0_b",
+     0.35
+    ],
+    [
+     "DDR_DQ5_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 329.0951784970303,
+   "width_UI": 0.8879492600422833,
+   "mask_margin_mV": 177.4053411823297,
+   "pass_": true,
+   "swing_mV": 333.3470151790731,
+   "overshoot_mV": 29.59930229458535,
+   "undershoot_mV": -29.602589600500718,
+   "xtalk_mV": 1.3653314748026972,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     0.72
+    ],
+    [
+     "DDR_DQ0_b",
+     0.28
+    ],
+    [
+     "DDR_CA4_b",
+     0.28
+    ],
+    [
+     "DDR_DQ5_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 281.06617377289837,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 137.68682028471912,
+   "pass_": true,
+   "swing_mV": 284.9577555194536,
+   "overshoot_mV": 22.598900523217115,
+   "undershoot_mV": -22.601684290902256,
+   "xtalk_mV": 0.8365641314287652,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     0.41
+    ],
+    [
+     "DDR_DQ0_b",
+     0.22
+    ],
+    [
+     "DDR_CA4_b",
+     0.16
+    ],
+    [
+     "DDR_DQ5_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ4_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 357.2466084236699,
+   "width_UI": 0.8900634249471459,
+   "mask_margin_mV": 206.43431666494206,
+   "pass_": true,
+   "swing_mV": 361.6265013222849,
+   "overshoot_mV": 29.18198052016141,
+   "undershoot_mV": -29.185746475155703,
+   "xtalk_mV": 1.9463227533246719,
+   "delay_ps": [
+    88.6
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ2_b",
+     1.06
+    ],
+    [
+     "DDR_CA4_b",
+     0.41
+    ],
+    [
+     "DDR_DQ0_b",
+     0.35
+    ],
+    [
+     "DDR_DQ5_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 325.64037704855764,
+   "width_UI": 0.8816067653276956,
+   "mask_margin_mV": 172.33061641772747,
+   "pass_": true,
+   "swing_mV": 333.36844848632916,
+   "overshoot_mV": 31.012288484050522,
+   "undershoot_mV": -31.01552783211331,
+   "xtalk_mV": 3.399332390671383,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     1.82
+    ],
+    [
+     "DDR_DQ2_b",
+     1.43
+    ],
+    [
+     "DDR_DQ3_b",
+     0.1
+    ],
+    [
+     "DDR_DQ4_b",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 278.9444717751607,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 130.8025749837174,
+   "pass_": true,
+   "swing_mV": 284.97611574324577,
+   "overshoot_mV": 21.989434401196494,
+   "undershoot_mV": -21.992139684812116,
+   "xtalk_mV": 1.918478303447396,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     1.03
+    ],
+    [
+     "DDR_DQ2_b",
+     0.81
+    ],
+    [
+     "DDR_DQ3_b",
+     0.06
+    ],
+    [
+     "DDR_DQ4_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ5_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 351.0301422534978,
+   "width_UI": 0.8752642706131079,
+   "mask_margin_mV": 199.38557323329147,
+   "pass_": true,
+   "swing_mV": 361.6493011859518,
+   "overshoot_mV": 30.771447401999385,
+   "undershoot_mV": -30.775089111019117,
+   "xtalk_mV": 5.026443671695267,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     2.7
+    ],
+    [
+     "DDR_DQ2_b",
+     2.11
+    ],
+    [
+     "DDR_DQ3_b",
+     0.15
+    ],
+    [
+     "DDR_DQ4_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 325.60785268539,
+   "width_UI": 0.8816067653276956,
+   "mask_margin_mV": 171.401259141995,
+   "pass_": true,
+   "swing_mV": 333.3685515857711,
+   "overshoot_mV": 31.031156181669072,
+   "undershoot_mV": -31.034397902721665,
+   "xtalk_mV": 3.399332390671383,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     1.82
+    ],
+    [
+     "DDR_DQ2_b",
+     1.43
+    ],
+    [
+     "DDR_DQ3_b",
+     0.1
+    ],
+    [
+     "DDR_DQ4_b",
+     0.05
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 278.9022256607781,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 129.6748416142896,
+   "pass_": true,
+   "swing_mV": 284.9763366291479,
+   "overshoot_mV": 21.898334990277824,
+   "undershoot_mV": -21.901042231181222,
+   "xtalk_mV": 1.918478303447396,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     1.03
+    ],
+    [
+     "DDR_DQ2_b",
+     0.81
+    ],
+    [
+     "DDR_DQ3_b",
+     0.06
+    ],
+    [
+     "DDR_DQ4_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ5_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 351.04077692408447,
+   "width_UI": 0.8752642706131079,
+   "mask_margin_mV": 199.45192359874164,
+   "pass_": true,
+   "swing_mV": 361.649249685169,
+   "overshoot_mV": 30.894264031449293,
+   "undershoot_mV": -30.89790577238244,
+   "xtalk_mV": 5.026443671695267,
+   "delay_ps": [
+    84.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ11_b",
+     2.7
+    ],
+    [
+     "DDR_DQ2_b",
+     2.11
+    ],
+    [
+     "DDR_DQ3_b",
+     0.15
+    ],
+    [
+     "DDR_DQ4_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 306.74450560647955,
+   "width_UI": 0.864693446088795,
+   "mask_margin_mV": 159.24078650226159,
+   "pass_": true,
+   "swing_mV": 332.68081109190246,
+   "overshoot_mV": 25.88740498770742,
+   "undershoot_mV": -25.902118085646187,
+   "xtalk_mV": 12.204018920423838,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     6.09
+    ],
+    [
+     "DDR_DQ7_b",
+     5.22
+    ],
+    [
+     "DDR_RESET",
+     0.54
+    ],
+    [
+     "DDR_DMI0_b",
+     0.36
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 263.3975330078415,
+   "width_UI": 0.7357293868921776,
+   "mask_margin_mV": 116.8680209191535,
+   "pass_": true,
+   "swing_mV": 284.42738645278286,
+   "overshoot_mV": 19.567591051734002,
+   "undershoot_mV": -19.580051020585632,
+   "xtalk_mV": 9.724318925085988,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     4.71
+    ],
+    [
+     "DDR_DQ7_b",
+     4.23
+    ],
+    [
+     "DDR_RESET",
+     0.47
+    ],
+    [
+     "DDR_DMI0_b",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ6_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 330.22242924141636,
+   "width_UI": 0.9238900634249472,
+   "mask_margin_mV": 179.0956584994643,
+   "pass_": true,
+   "swing_mV": 360.84544369575525,
+   "overshoot_mV": 22.911578314849802,
+   "undershoot_mV": -22.92783536203813,
+   "xtalk_mV": 14.928627557276538,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     7.6
+    ],
+    [
+     "DDR_DQ7_b",
+     6.32
+    ],
+    [
+     "DDR_RESET",
+     0.61
+    ],
+    [
+     "DDR_DMI0_b",
+     0.41
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 306.69197382205226,
+   "width_UI": 0.8668076109936576,
+   "mask_margin_mV": 158.92316861046712,
+   "pass_": true,
+   "swing_mV": 332.6815561777225,
+   "overshoot_mV": 25.606687507439275,
+   "undershoot_mV": -25.621399373597143,
+   "xtalk_mV": 12.204018920423838,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     6.09
+    ],
+    [
+     "DDR_DQ7_b",
+     5.22
+    ],
+    [
+     "DDR_RESET",
+     0.54
+    ],
+    [
+     "DDR_DMI0_b",
+     0.36
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 263.39910703952586,
+   "width_UI": 0.7378435517970402,
+   "mask_margin_mV": 116.7091408245146,
+   "pass_": true,
+   "swing_mV": 284.4282871944783,
+   "overshoot_mV": 19.60437000229931,
+   "undershoot_mV": -19.616839436512212,
+   "xtalk_mV": 9.724318925085988,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     4.71
+    ],
+    [
+     "DDR_DQ7_b",
+     4.23
+    ],
+    [
+     "DDR_RESET",
+     0.47
+    ],
+    [
+     "DDR_DMI0_b",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ6_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 330.2245015645744,
+   "width_UI": 0.9238900634249472,
+   "mask_margin_mV": 179.1125257573662,
+   "pass_": true,
+   "swing_mV": 360.8455540662745,
+   "overshoot_mV": 22.826744622333695,
+   "undershoot_mV": -22.843001574091637,
+   "xtalk_mV": 14.928627557276538,
+   "delay_ps": [
+    97.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ8_b",
+     7.6
+    ],
+    [
+     "DDR_DQ7_b",
+     6.32
+    ],
+    [
+     "DDR_RESET",
+     0.61
+    ],
+    [
+     "DDR_DMI0_b",
+     0.41
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 311.25195434723474,
+   "width_UI": 0.864693446088795,
+   "mask_margin_mV": 150.802052169562,
+   "pass_": true,
+   "swing_mV": 332.99584558024264,
+   "overshoot_mV": 27.90778602135269,
+   "undershoot_mV": -27.919663355122914,
+   "xtalk_mV": 10.648559322543756,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     5.25
+    ],
+    [
+     "DDR_DQ6_b",
+     5.07
+    ],
+    [
+     "DDR_DQ8_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 265.1480500519029,
+   "width_UI": 0.7484143763213531,
+   "mask_margin_mV": 109.58810780969208,
+   "pass_": true,
+   "swing_mV": 284.68537361305766,
+   "overshoot_mV": 18.154826658619395,
+   "undershoot_mV": -18.164728013926933,
+   "xtalk_mV": 8.572714224611312,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     4.15
+    ],
+    [
+     "DDR_DQ6_b",
+     4.13
+    ],
+    [
+     "DDR_DQ8_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ7_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 334.6589781407711,
+   "width_UI": 0.8477801268498943,
+   "mask_margin_mV": 185.92021204271387,
+   "pass_": true,
+   "swing_mV": 361.20272125511275,
+   "overshoot_mV": 27.30689193146224,
+   "undershoot_mV": -27.320345222337174,
+   "xtalk_mV": 12.929426158543599,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     6.45
+    ],
+    [
+     "DDR_DQ6_b",
+     6.11
+    ],
+    [
+     "DDR_DQ8_b",
+     0.37
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 311.2517468126659,
+   "width_UI": 0.864693446088795,
+   "mask_margin_mV": 149.61523981730772,
+   "pass_": true,
+   "swing_mV": 332.99645429490624,
+   "overshoot_mV": 27.87202562710406,
+   "undershoot_mV": -27.88391175649557,
+   "xtalk_mV": 10.648559322543756,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     5.25
+    ],
+    [
+     "DDR_DQ6_b",
+     5.07
+    ],
+    [
+     "DDR_DQ8_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 265.45879332320146,
+   "width_UI": 0.7484143763213531,
+   "mask_margin_mV": 108.34398736741151,
+   "pass_": true,
+   "swing_mV": 284.6861815758276,
+   "overshoot_mV": 18.125558376385854,
+   "undershoot_mV": -18.135467047341148,
+   "xtalk_mV": 8.572714224611312,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     4.15
+    ],
+    [
+     "DDR_DQ6_b",
+     4.13
+    ],
+    [
+     "DDR_DQ8_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ7_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 334.6596921984729,
+   "width_UI": 0.8477801268498943,
+   "mask_margin_mV": 185.88966515948374,
+   "pass_": true,
+   "swing_mV": 361.20260279131566,
+   "overshoot_mV": 27.37960141753304,
+   "undershoot_mV": -27.39305477324888,
+   "xtalk_mV": 12.929426158543599,
+   "delay_ps": [
+    79.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI0_b",
+     6.45
+    ],
+    [
+     "DDR_DQ6_b",
+     6.11
+    ],
+    [
+     "DDR_DQ8_b",
+     0.37
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 301.32018939448307,
+   "width_UI": 0.7822410147991543,
+   "mask_margin_mV": 150.54116357980763,
+   "pass_": true,
+   "swing_mV": 332.35412955658524,
+   "overshoot_mV": 23.410630518174045,
+   "undershoot_mV": -23.428620296619794,
+   "xtalk_mV": 14.281867574149734,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     6.28
+    ],
+    [
+     "DDR_DQ6_b",
+     6.01
+    ],
+    [
+     "DDR_DQ14_b",
+     1.42
+    ],
+    [
+     "DDR_DQ7_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 258.36149096151576,
+   "width_UI": 0.7251585623678647,
+   "mask_margin_mV": 100.21700931403174,
+   "pass_": true,
+   "swing_mV": 284.15656288083574,
+   "overshoot_mV": 20.048352960640337,
+   "undershoot_mV": -20.063572918561867,
+   "xtalk_mV": 11.234425995128523,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     4.85
+    ],
+    [
+     "DDR_DQ6_b",
+     4.65
+    ],
+    [
+     "DDR_DQ14_b",
+     1.24
+    ],
+    [
+     "DDR_DQ7_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ8_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 323.0256698434207,
+   "width_UI": 0.8985200845665962,
+   "mask_margin_mV": 178.02335431451166,
+   "pass_": true,
+   "swing_mV": 360.4806598323887,
+   "overshoot_mV": 21.326587250816598,
+   "undershoot_mV": -21.347063803103193,
+   "xtalk_mV": 17.630291037518713,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     7.85
+    ],
+    [
+     "DDR_DQ6_b",
+     7.5
+    ],
+    [
+     "DDR_DQ14_b",
+     1.61
+    ],
+    [
+     "DDR_DQ7_b",
+     0.37
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 301.3794780452433,
+   "width_UI": 0.7843551797040169,
+   "mask_margin_mV": 150.46797551989144,
+   "pass_": true,
+   "swing_mV": 332.3540592070903,
+   "overshoot_mV": 23.309013858700656,
+   "undershoot_mV": -23.327018809999657,
+   "xtalk_mV": 14.281867574149734,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     6.28
+    ],
+    [
+     "DDR_DQ6_b",
+     6.01
+    ],
+    [
+     "DDR_DQ14_b",
+     1.42
+    ],
+    [
+     "DDR_DQ7_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 258.347315279157,
+   "width_UI": 0.7251585623678647,
+   "mask_margin_mV": 99.90849341839109,
+   "pass_": true,
+   "swing_mV": 284.15717941270907,
+   "overshoot_mV": 20.03277705228912,
+   "undershoot_mV": -20.048009381380403,
+   "xtalk_mV": 11.234425995128523,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     4.85
+    ],
+    [
+     "DDR_DQ6_b",
+     4.65
+    ],
+    [
+     "DDR_DQ14_b",
+     1.24
+    ],
+    [
+     "DDR_DQ7_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ8_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 323.23195689219284,
+   "width_UI": 0.8964059196617337,
+   "mask_margin_mV": 177.7010518753167,
+   "pass_": true,
+   "swing_mV": 360.47923617737973,
+   "overshoot_mV": 21.883023514379595,
+   "undershoot_mV": -21.903484461563316,
+   "xtalk_mV": 17.630291037518713,
+   "delay_ps": [
+    120.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_RESET",
+     7.85
+    ],
+    [
+     "DDR_DQ6_b",
+     7.5
+    ],
+    [
+     "DDR_DQ14_b",
+     1.61
+    ],
+    [
+     "DDR_DQ7_b",
+     0.37
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 323.54609439675124,
+   "width_UI": 0.7822410147991543,
+   "mask_margin_mV": 173.36442619226838,
+   "pass_": true,
+   "swing_mV": 332.9013677985522,
+   "overshoot_mV": 24.998775234051973,
+   "undershoot_mV": -25.004042475558098,
+   "xtalk_mV": 3.8958917868209677,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.65
+    ],
+    [
+     "DDR_DQ3_b",
+     1.05
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.11
+    ],
+    [
+     "DDR_DMI1_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 277.1826332757995,
+   "width_UI": 0.7526427061310782,
+   "mask_margin_mV": 117.04978667431654,
+   "pass_": true,
+   "swing_mV": 284.58932564284515,
+   "overshoot_mV": 24.72079167525959,
+   "undershoot_mV": -24.72528746606084,
+   "xtalk_mV": 2.3048987475629805,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.57
+    ],
+    [
+     "DDR_DQ3_b",
+     0.6
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.09
+    ],
+    [
+     "DDR_DMI1_b",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ9_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 348.5389631218277,
+   "width_UI": 0.8816067653276956,
+   "mask_margin_mV": 203.92132028224535,
+   "pass_": true,
+   "swing_mV": 361.1259697606008,
+   "overshoot_mV": 25.801560194987914,
+   "undershoot_mV": -25.80752145151233,
+   "xtalk_mV": 5.644019941067397,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     3.84
+    ],
+    [
+     "DDR_DQ3_b",
+     1.56
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.12
+    ],
+    [
+     "DDR_DMI1_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 323.6325755479848,
+   "width_UI": 0.7864693446088795,
+   "mask_margin_mV": 173.14652877391163,
+   "pass_": true,
+   "swing_mV": 332.90298244265324,
+   "overshoot_mV": 25.103607680695973,
+   "undershoot_mV": -25.10888705416686,
+   "xtalk_mV": 3.8958917868209677,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.65
+    ],
+    [
+     "DDR_DQ3_b",
+     1.05
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.11
+    ],
+    [
+     "DDR_DMI1_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 277.2039787253817,
+   "width_UI": 0.7526427061310782,
+   "mask_margin_mV": 116.63829573727175,
+   "pass_": true,
+   "swing_mV": 284.59008001801254,
+   "overshoot_mV": 24.673771050010618,
+   "undershoot_mV": -24.67827376445242,
+   "xtalk_mV": 2.3048987475629805,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     1.57
+    ],
+    [
+     "DDR_DQ3_b",
+     0.6
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.09
+    ],
+    [
+     "DDR_DMI1_b",
+     0.04
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ9_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 348.74412373505186,
+   "width_UI": 0.8816067653276956,
+   "mask_margin_mV": 203.27004250667434,
+   "pass_": true,
+   "swing_mV": 361.1290253113353,
+   "overshoot_mV": 26.968271175343673,
+   "undershoot_mV": -26.974235144684666,
+   "xtalk_mV": 5.644019941067397,
+   "delay_ps": [
+    123.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     3.84
+    ],
+    [
+     "DDR_DQ3_b",
+     1.56
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.12
+    ],
+    [
+     "DDR_DMI1_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 307.1712043972591,
+   "width_UI": 0.7167019027484144,
+   "mask_margin_mV": 158.9836563161916,
+   "pass_": true,
+   "swing_mV": 332.6717875693755,
+   "overshoot_mV": 25.798356329941708,
+   "undershoot_mV": -25.80499866513425,
+   "xtalk_mV": 8.86052639871588,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     3.82
+    ],
+    [
+     "DDR_DQ9_b",
+     2.62
+    ],
+    [
+     "DDR_DQ0_b",
+     1.84
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.45
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 258.5122149966086,
+   "width_UI": 0.6871035940803383,
+   "mask_margin_mV": 110.28063597454069,
+   "pass_": true,
+   "swing_mV": 284.3967372546058,
+   "overshoot_mV": 30.53192009261696,
+   "undershoot_mV": -30.537368808738584,
+   "xtalk_mV": 5.18656555620793,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     2.16
+    ],
+    [
+     "DDR_DQ9_b",
+     1.54
+    ],
+    [
+     "DDR_DQ0_b",
+     1.04
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.38
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ10_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 333.03931619027344,
+   "width_UI": 0.7970401691331924,
+   "mask_margin_mV": 182.65943994561158,
+   "pass_": true,
+   "swing_mV": 360.87281257339026,
+   "overshoot_mV": 25.360769527556005,
+   "undershoot_mV": -25.36814965673401,
+   "xtalk_mV": 12.897347571348067,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     5.65
+    ],
+    [
+     "DDR_DQ9_b",
+     3.81
+    ],
+    [
+     "DDR_DQ0_b",
+     2.72
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.52
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 307.10726180947046,
+   "width_UI": 0.7230443974630021,
+   "mask_margin_mV": 158.5635047936224,
+   "pass_": true,
+   "swing_mV": 332.6751322065056,
+   "overshoot_mV": 26.531140931659923,
+   "undershoot_mV": -26.537808958091937,
+   "xtalk_mV": 8.86052639871588,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     3.82
+    ],
+    [
+     "DDR_DQ9_b",
+     2.62
+    ],
+    [
+     "DDR_DQ0_b",
+     1.84
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.45
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 257.77991677679535,
+   "width_UI": 0.6871035940803383,
+   "mask_margin_mV": 109.85993016400333,
+   "pass_": true,
+   "swing_mV": 284.398118827132,
+   "overshoot_mV": 30.593846669043913,
+   "undershoot_mV": -30.599303748402363,
+   "xtalk_mV": 5.18656555620793,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     2.16
+    ],
+    [
+     "DDR_DQ9_b",
+     1.54
+    ],
+    [
+     "DDR_DQ0_b",
+     1.04
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.38
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ10_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 333.17539638782716,
+   "width_UI": 0.7906976744186046,
+   "mask_margin_mV": 182.63779720237167,
+   "pass_": true,
+   "swing_mV": 360.87922683849825,
+   "overshoot_mV": 27.122383088407588,
+   "undershoot_mV": -27.129739479036573,
+   "xtalk_mV": 12.897347571348067,
+   "delay_ps": [
+    146.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DMI1_b",
+     5.65
+    ],
+    [
+     "DDR_DQ9_b",
+     3.81
+    ],
+    [
+     "DDR_DQ0_b",
+     2.72
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.52
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 324.0599051091005,
+   "width_UI": 0.7843551797040169,
+   "mask_margin_mV": 176.34594024270172,
+   "pass_": true,
+   "swing_mV": 332.8795856916444,
+   "overshoot_mV": 24.272201893736522,
+   "undershoot_mV": -24.277883370210862,
+   "xtalk_mV": 2.7002114278057054,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.87
+    ],
+    [
+     "DDR_DQ3_b",
+     0.5
+    ],
+    [
+     "DDR_DQ2_b",
+     0.24
+    ],
+    [
+     "DDR_DQ8_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 274.47148478166247,
+   "width_UI": 0.7357293868921776,
+   "mask_margin_mV": 118.58156649627067,
+   "pass_": true,
+   "swing_mV": 284.569224717501,
+   "overshoot_mV": 26.158073124961213,
+   "undershoot_mV": -26.162868301163545,
+   "xtalk_mV": 1.5484039803080092,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.06
+    ],
+    [
+     "DDR_DQ3_b",
+     0.28
+    ],
+    [
+     "DDR_DQ2_b",
+     0.13
+    ],
+    [
+     "DDR_DQ8_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ11_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.5812556380029,
+   "width_UI": 0.8668076109936576,
+   "mask_margin_mV": 207.0828025096545,
+   "pass_": true,
+   "swing_mV": 361.105339435227,
+   "overshoot_mV": 25.716378868079982,
+   "undershoot_mV": -25.72275482040315,
+   "xtalk_mV": 3.9657776355500878,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     2.77
+    ],
+    [
+     "DDR_DQ3_b",
+     0.74
+    ],
+    [
+     "DDR_DQ2_b",
+     0.35
+    ],
+    [
+     "DDR_DQ8_b",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 323.9906051921874,
+   "width_UI": 0.7864693446088795,
+   "mask_margin_mV": 176.6059321385491,
+   "pass_": true,
+   "swing_mV": 332.87708792469726,
+   "overshoot_mV": 23.619817586423288,
+   "undershoot_mV": -23.625500739355875,
+   "xtalk_mV": 2.7002114278057054,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.87
+    ],
+    [
+     "DDR_DQ3_b",
+     0.5
+    ],
+    [
+     "DDR_DQ2_b",
+     0.24
+    ],
+    [
+     "DDR_DQ8_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 274.34490653839447,
+   "width_UI": 0.7357293868921776,
+   "mask_margin_mV": 118.25500204218837,
+   "pass_": true,
+   "swing_mV": 284.56851928679606,
+   "overshoot_mV": 25.979991214272523,
+   "undershoot_mV": -25.984791008013485,
+   "xtalk_mV": 1.5484039803080092,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     1.06
+    ],
+    [
+     "DDR_DQ3_b",
+     0.28
+    ],
+    [
+     "DDR_DQ2_b",
+     0.13
+    ],
+    [
+     "DDR_DQ8_b",
+     0.07
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ11_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.5087010313769,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 207.63037827183106,
+   "pass_": true,
+   "swing_mV": 361.1001704531051,
+   "overshoot_mV": 24.448353137058287,
+   "undershoot_mV": -24.45474333425307,
+   "xtalk_mV": 3.9657776355500878,
+   "delay_ps": [
+    128.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ5_b",
+     2.77
+    ],
+    [
+     "DDR_DQ3_b",
+     0.74
+    ],
+    [
+     "DDR_DQ2_b",
+     0.35
+    ],
+    [
+     "DDR_DQ8_b",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 325.6222815922372,
+   "width_UI": 0.8350951374207188,
+   "mask_margin_mV": 176.93345001456385,
+   "pass_": true,
+   "swing_mV": 332.6696567752497,
+   "overshoot_mV": 18.65310862719799,
+   "undershoot_mV": -18.667781274302907,
+   "xtalk_mV": 2.7191331022914818,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.82
+    ],
+    [
+     "DDR_DQ15_b",
+     0.4
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.21
+    ],
+    [
+     "DDR_CA2_b",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 278.294769606742,
+   "width_UI": 0.7758985200845666,
+   "mask_margin_mV": 125.78831974096272,
+   "pass_": true,
+   "swing_mV": 284.41728513910925,
+   "overshoot_mV": 15.342703938570235,
+   "undershoot_mV": -15.35504773112667,
+   "xtalk_mV": 2.216001053567109,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.47
+    ],
+    [
+     "DDR_DQ15_b",
+     0.32
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.18
+    ],
+    [
+     "DDR_CA2_b",
+     0.14
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ12_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 352.66586497418257,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 206.52750332225446,
+   "pass_": true,
+   "swing_mV": 360.83456731527053,
+   "overshoot_mV": 16.800600228155105,
+   "undershoot_mV": -16.81671231595655,
+   "xtalk_mV": 3.2719572052108545,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     2.21
+    ],
+    [
+     "DDR_DQ15_b",
+     0.48
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.25
+    ],
+    [
+     "DDR_CA2_b",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 325.52266722381705,
+   "width_UI": 0.8329809725158562,
+   "mask_margin_mV": 175.50453977189505,
+   "pass_": true,
+   "swing_mV": 332.66710891481074,
+   "overshoot_mV": 19.41171763656435,
+   "undershoot_mV": -19.426392059563923,
+   "xtalk_mV": 2.7191331022914818,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.82
+    ],
+    [
+     "DDR_DQ15_b",
+     0.4
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.21
+    ],
+    [
+     "DDR_CA2_b",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 278.2604627231607,
+   "width_UI": 0.773784355179704,
+   "mask_margin_mV": 125.67494426379506,
+   "pass_": true,
+   "swing_mV": 284.41697986714235,
+   "overshoot_mV": 15.24379007385307,
+   "undershoot_mV": -15.256133633020696,
+   "xtalk_mV": 2.216001053567109,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.47
+    ],
+    [
+     "DDR_DQ15_b",
+     0.32
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.18
+    ],
+    [
+     "DDR_CA2_b",
+     0.14
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ12_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 353.05842237582215,
+   "width_UI": 0.8583509513742071,
+   "mask_margin_mV": 204.0104069747848,
+   "pass_": true,
+   "swing_mV": 360.82838626033976,
+   "overshoot_mV": 23.547483639494605,
+   "undershoot_mV": -23.563533103274747,
+   "xtalk_mV": 3.2719572052108545,
+   "delay_ps": [
+    98.8
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     2.21
+    ],
+    [
+     "DDR_DQ15_b",
+     0.48
+    ],
+    [
+     "DDR_DQS0_t_b",
+     0.25
+    ],
+    [
+     "DDR_CA2_b",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 323.697339478516,
+   "width_UI": 0.8245243128964059,
+   "mask_margin_mV": 173.91930431029235,
+   "pass_": true,
+   "swing_mV": 332.639168646321,
+   "overshoot_mV": 19.93209046025346,
+   "undershoot_mV": -19.94709963699237,
+   "xtalk_mV": 3.706346257526985,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.63
+    ],
+    [
+     "DDR_DQ15_b",
+     1.4
+    ],
+    [
+     "DDR_DMI0_b",
+     0.67
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 276.09598248726184,
+   "width_UI": 0.7716701902748414,
+   "mask_margin_mV": 122.7130039632589,
+   "pass_": true,
+   "swing_mV": 284.3910407466245,
+   "overshoot_mV": 16.07163134316697,
+   "undershoot_mV": -16.084245814146858,
+   "xtalk_mV": 2.9935154214724866,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.3
+    ],
+    [
+     "DDR_DQ15_b",
+     1.14
+    ],
+    [
+     "DDR_DMI0_b",
+     0.55
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ13_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 350.53729774110644,
+   "width_UI": 0.854122621564482,
+   "mask_margin_mV": 204.65162121383517,
+   "pass_": true,
+   "swing_mV": 360.80218878247723,
+   "overshoot_mV": 20.5340591171026,
+   "undershoot_mV": -20.550569737834035,
+   "xtalk_mV": 4.489580139117729,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.99
+    ],
+    [
+     "DDR_DQ15_b",
+     1.7
+    ],
+    [
+     "DDR_DMI0_b",
+     0.81
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 323.40586370446414,
+   "width_UI": 0.8224101479915433,
+   "mask_margin_mV": 172.67373476641436,
+   "pass_": true,
+   "swing_mV": 332.63520906016277,
+   "overshoot_mV": 20.777447973465367,
+   "undershoot_mV": -20.79246013357805,
+   "xtalk_mV": 3.706346257526985,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.63
+    ],
+    [
+     "DDR_DQ15_b",
+     1.4
+    ],
+    [
+     "DDR_DMI0_b",
+     0.67
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 276.0723536983936,
+   "width_UI": 0.7695560253699789,
+   "mask_margin_mV": 122.59598034564156,
+   "pass_": true,
+   "swing_mV": 284.3902177517845,
+   "overshoot_mV": 16.011887772445277,
+   "undershoot_mV": -16.024502487091418,
+   "xtalk_mV": 2.9935154214724866,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.3
+    ],
+    [
+     "DDR_DQ15_b",
+     1.14
+    ],
+    [
+     "DDR_DMI0_b",
+     0.55
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ13_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 350.4393636431331,
+   "width_UI": 0.8498942917547568,
+   "mask_margin_mV": 202.31909084489232,
+   "pass_": true,
+   "swing_mV": 360.79328544304076,
+   "overshoot_mV": 26.918215597411642,
+   "undershoot_mV": -26.934650069874944,
+   "xtalk_mV": 4.489580139117729,
+   "delay_ps": [
+    102.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ12_b",
+     1.99
+    ],
+    [
+     "DDR_DQ15_b",
+     1.7
+    ],
+    [
+     "DDR_DMI0_b",
+     0.81
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 299.58744690419763,
+   "width_UI": 0.8435517970401691,
+   "mask_margin_mV": 151.35796276555087,
+   "pass_": true,
+   "swing_mV": 332.1452508047716,
+   "overshoot_mV": 16.121302665980608,
+   "undershoot_mV": -16.141315739462925,
+   "xtalk_mV": 13.816308818944888,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     5.55
+    ],
+    [
+     "DDR_RESET",
+     5.36
+    ],
+    [
+     "DDR_DQ8_b",
+     1.42
+    ],
+    [
+     "EMMC_D1",
+     0.87
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 247.4525652416671,
+   "width_UI": 0.6976744186046512,
+   "mask_margin_mV": 103.09205919505044,
+   "pass_": true,
+   "swing_mV": 283.98325012000737,
+   "overshoot_mV": 20.930187863093476,
+   "undershoot_mV": -20.94707421200748,
+   "xtalk_mV": 11.042448190493117,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     4.44
+    ],
+    [
+     "DDR_RESET",
+     4.12
+    ],
+    [
+     "DDR_DQ8_b",
+     1.24
+    ],
+    [
+     "EMMC_D1",
+     0.75
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ14_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 325.42767636386395,
+   "width_UI": 0.8964059196617337,
+   "mask_margin_mV": 178.16665588868486,
+   "pass_": true,
+   "swing_mV": 360.24767527063335,
+   "overshoot_mV": 20.406965921164034,
+   "undershoot_mV": -20.43040147020969,
+   "xtalk_mV": 16.864130990947462,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     6.76
+    ],
+    [
+     "DDR_RESET",
+     6.72
+    ],
+    [
+     "DDR_DQ8_b",
+     1.61
+    ],
+    [
+     "EMMC_D1",
+     1.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 299.7992685181815,
+   "width_UI": 0.8456659619450317,
+   "mask_margin_mV": 151.4981969895417,
+   "pass_": true,
+   "swing_mV": 332.1459325535431,
+   "overshoot_mV": 15.55435303700664,
+   "undershoot_mV": -15.574382533939723,
+   "xtalk_mV": 13.816308818944888,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     5.55
+    ],
+    [
+     "DDR_RESET",
+     5.36
+    ],
+    [
+     "DDR_DQ8_b",
+     1.42
+    ],
+    [
+     "EMMC_D1",
+     0.87
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 247.7769503401881,
+   "width_UI": 0.6976744186046512,
+   "mask_margin_mV": 102.699283287443,
+   "pass_": true,
+   "swing_mV": 283.9841625093257,
+   "overshoot_mV": 20.64765894548498,
+   "undershoot_mV": -20.664559099214163,
+   "xtalk_mV": 11.042448190493117,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     4.44
+    ],
+    [
+     "DDR_RESET",
+     4.12
+    ],
+    [
+     "DDR_DQ8_b",
+     1.24
+    ],
+    [
+     "EMMC_D1",
+     0.75
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ14_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 325.45623304629135,
+   "width_UI": 0.8964059196617337,
+   "mask_margin_mV": 178.61359351465362,
+   "pass_": true,
+   "swing_mV": 360.24763930653484,
+   "overshoot_mV": 19.28855734945745,
+   "undershoot_mV": -19.312011861955302,
+   "xtalk_mV": 16.864130990947462,
+   "delay_ps": [
+    134.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ1_b",
+     6.76
+    ],
+    [
+     "DDR_RESET",
+     6.72
+    ],
+    [
+     "DDR_DQ8_b",
+     1.61
+    ],
+    [
+     "EMMC_D1",
+     1.01
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 322.1148821764556,
+   "width_UI": 0.864693446088795,
+   "mask_margin_mV": 173.6761437075663,
+   "pass_": true,
+   "swing_mV": 332.6343587376,
+   "overshoot_mV": 22.951936337958003,
+   "undershoot_mV": -22.96714589201726,
+   "xtalk_mV": 4.044656023481767,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.42
+    ],
+    [
+     "DDR_DMI0_b",
+     1.18
+    ],
+    [
+     "DDR_DQS1_c_b",
+     0.86
+    ],
+    [
+     "DDR_DQ12_b",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 276.3410445444598,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 126.66824392896426,
+   "pass_": true,
+   "swing_mV": 284.38906281091477,
+   "overshoot_mV": 18.313455609479945,
+   "undershoot_mV": -18.326254968991318,
+   "xtalk_mV": 3.336552464648009,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.15
+    ],
+    [
+     "DDR_DMI0_b",
+     1.02
+    ],
+    [
+     "DDR_DQS1_c_b",
+     0.68
+    ],
+    [
+     "DDR_DQ12_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DQ15_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 349.5995248852017,
+   "width_UI": 0.919661733615222,
+   "mask_margin_mV": 201.0908334187828,
+   "pass_": true,
+   "swing_mV": 360.7933419874693,
+   "overshoot_mV": 21.43862917734013,
+   "undershoot_mV": -21.45621217422955,
+   "xtalk_mV": 4.822695736274414,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.71
+    ],
+    [
+     "DDR_DMI0_b",
+     1.35
+    ],
+    [
+     "DDR_DQS1_c_b",
+     1.07
+    ],
+    [
+     "DDR_DQ12_b",
+     0.48
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 322.13050085919093,
+   "width_UI": 0.8731501057082452,
+   "mask_margin_mV": 173.99559510425829,
+   "pass_": true,
+   "swing_mV": 332.63571947577515,
+   "overshoot_mV": 22.907381777139747,
+   "undershoot_mV": -22.92262869565098,
+   "xtalk_mV": 4.044656023481767,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.42
+    ],
+    [
+     "DDR_DMI0_b",
+     1.18
+    ],
+    [
+     "DDR_DQS1_c_b",
+     0.86
+    ],
+    [
+     "DDR_DQ12_b",
+     0.4
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 276.36043972419907,
+   "width_UI": 0.7674418604651163,
+   "mask_margin_mV": 126.3986929936367,
+   "pass_": true,
+   "swing_mV": 284.3901856326373,
+   "overshoot_mV": 18.32329759956086,
+   "undershoot_mV": -18.336106608847324,
+   "xtalk_mV": 3.336552464648009,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.15
+    ],
+    [
+     "DDR_DMI0_b",
+     1.02
+    ],
+    [
+     "DDR_DQS1_c_b",
+     0.68
+    ],
+    [
+     "DDR_DQ12_b",
+     0.32
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DQ15_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 349.65934603079046,
+   "width_UI": 0.9217758985200846,
+   "mask_margin_mV": 200.97225784567541,
+   "pass_": true,
+   "swing_mV": 360.79468352361613,
+   "overshoot_mV": 23.34643269445452,
+   "undershoot_mV": -23.364000955388097,
+   "xtalk_mV": 4.822695736274414,
+   "delay_ps": [
+    101.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ13_b",
+     1.71
+    ],
+    [
+     "DDR_DMI0_b",
+     1.35
+    ],
+    [
+     "DDR_DQS1_c_b",
+     1.07
+    ],
+    [
+     "DDR_DQ12_b",
+     0.48
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 317.67526217625937,
+   "width_UI": 0.8710359408033826,
+   "mask_margin_mV": 156.40598604363197,
+   "pass_": true,
+   "swing_mV": 333.0158298682163,
+   "overshoot_mV": 27.6016123091542,
+   "undershoot_mV": -27.613285515928954,
+   "xtalk_mV": 7.4557969089239196,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     5.25
+    ],
+    [
+     "DDR_DQ15_b",
+     1.22
+    ],
+    [
+     "DDR_DQ13_b",
+     0.67
+    ],
+    [
+     "DDR_DQ6_b",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 270.82887397324487,
+   "width_UI": 0.7568710359408034,
+   "mask_margin_mV": 114.00224654816039,
+   "pass_": true,
+   "swing_mV": 284.7014094520734,
+   "overshoot_mV": 18.2922469027581,
+   "undershoot_mV": -18.301979586067606,
+   "xtalk_mV": 6.040314477234217,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     4.16
+    ],
+    [
+     "DDR_DQ15_b",
+     1.05
+    ],
+    [
+     "DDR_DQ13_b",
+     0.55
+    ],
+    [
+     "DDR_DQ6_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI0_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 342.6358704586053,
+   "width_UI": 0.8456659619450317,
+   "mask_margin_mV": 193.0686348050643,
+   "pass_": true,
+   "swing_mV": 361.22589148570324,
+   "overshoot_mV": 27.390892515067044,
+   "undershoot_mV": -27.40410171652824,
+   "xtalk_mV": 9.011080074607664,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     6.46
+    ],
+    [
+     "DDR_DQ15_b",
+     1.39
+    ],
+    [
+     "DDR_DQ13_b",
+     0.81
+    ],
+    [
+     "DDR_DQ6_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 317.61106491422845,
+   "width_UI": 0.86892177589852,
+   "mask_margin_mV": 155.28649320306036,
+   "pass_": true,
+   "swing_mV": 333.01645230132334,
+   "overshoot_mV": 27.554564146648698,
+   "undershoot_mV": -27.566245956699987,
+   "xtalk_mV": 7.4557969089239196,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     5.25
+    ],
+    [
+     "DDR_DQ15_b",
+     1.22
+    ],
+    [
+     "DDR_DQ13_b",
+     0.67
+    ],
+    [
+     "DDR_DQ6_b",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 271.1675677767976,
+   "width_UI": 0.7568710359408034,
+   "mask_margin_mV": 112.9625479012869,
+   "pass_": true,
+   "swing_mV": 284.70221763575216,
+   "overshoot_mV": 18.29122176525566,
+   "undershoot_mV": -18.30095330819659,
+   "xtalk_mV": 6.040314477234217,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     4.16
+    ],
+    [
+     "DDR_DQ15_b",
+     1.05
+    ],
+    [
+     "DDR_DQ13_b",
+     0.55
+    ],
+    [
+     "DDR_DQ6_b",
+     0.28
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI0_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 342.6353585639127,
+   "width_UI": 0.8456659619450317,
+   "mask_margin_mV": 193.01755976721446,
+   "pass_": true,
+   "swing_mV": 361.2258058837471,
+   "overshoot_mV": 27.44244188432149,
+   "undershoot_mV": -27.45565113560572,
+   "xtalk_mV": 9.011080074607664,
+   "delay_ps": [
+    77.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ7_b",
+     6.46
+    ],
+    [
+     "DDR_DQ15_b",
+     1.39
+    ],
+    [
+     "DDR_DQ13_b",
+     0.81
+    ],
+    [
+     "DDR_DQ6_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 314.330943582319,
+   "width_UI": 0.8097251585623678,
+   "mask_margin_mV": 166.12801460798016,
+   "pass_": true,
+   "swing_mV": 332.5135420695726,
+   "overshoot_mV": 21.98626425671113,
+   "undershoot_mV": -21.995767424643876,
+   "xtalk_mV": 5.448098929760145,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     3.84
+    ],
+    [
+     "DDR_DQ0_b",
+     1.0
+    ],
+    [
+     "EMMC_D5",
+     0.41
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 260.9119266503232,
+   "width_UI": 0.7019027484143763,
+   "mask_margin_mV": 114.32348378592444,
+   "pass_": true,
+   "swing_mV": 284.26841354593194,
+   "overshoot_mV": 24.232608557532565,
+   "undershoot_mV": -24.24011347124988,
+   "xtalk_mV": 3.0868337220283397,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.17
+    ],
+    [
+     "DDR_DQ0_b",
+     0.56
+    ],
+    [
+     "EMMC_D5",
+     0.23
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ write",
+   "label": "DDR_DMI1_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 340.70176650079185,
+   "width_UI": 0.8308668076109936,
+   "mask_margin_mV": 196.19640748222878,
+   "pass_": true,
+   "swing_mV": 360.69142011886885,
+   "overshoot_mV": 23.172347839487628,
+   "undershoot_mV": -23.182757821614054,
+   "xtalk_mV": 8.042575516033361,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     5.67
+    ],
+    [
+     "DDR_DQ0_b",
+     1.47
+    ],
+    [
+     "EMMC_D5",
+     0.6
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.16
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 314.44668316095954,
+   "width_UI": 0.8118393234672304,
+   "mask_margin_mV": 165.34079755492488,
+   "pass_": true,
+   "swing_mV": 332.5146771214374,
+   "overshoot_mV": 22.501142504264603,
+   "undershoot_mV": -22.51065216218151,
+   "xtalk_mV": 5.448098929760145,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     3.84
+    ],
+    [
+     "DDR_DQ0_b",
+     1.0
+    ],
+    [
+     "EMMC_D5",
+     0.41
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 260.32368679995574,
+   "width_UI": 0.7040169133192389,
+   "mask_margin_mV": 113.5118051681196,
+   "pass_": true,
+   "swing_mV": 284.26907089696545,
+   "overshoot_mV": 24.245823002652767,
+   "undershoot_mV": -24.253348212883218,
+   "xtalk_mV": 3.0868337220283397,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     2.17
+    ],
+    [
+     "DDR_DQ0_b",
+     0.56
+    ],
+    [
+     "EMMC_D5",
+     0.23
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQ read",
+   "label": "DDR_DMI1_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 340.59608767278746,
+   "width_UI": 0.8308668076109936,
+   "mask_margin_mV": 196.58920198273893,
+   "pass_": true,
+   "swing_mV": 360.6933312511308,
+   "overshoot_mV": 23.875669770850095,
+   "undershoot_mV": -23.88607811493332,
+   "xtalk_mV": 8.042575516033361,
+   "delay_ps": [
+    149.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQ10_b",
+     5.67
+    ],
+    [
+     "DDR_DQ0_b",
+     1.47
+    ],
+    [
+     "EMMC_D5",
+     0.6
+    ],
+    [
+     "CM4_PCIe_nRST",
+     0.16
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 655.2809730741543,
+   "width_UI": 0.9069767441860465,
+   "mask_margin_mV": 505.6021884634527,
+   "pass_": true,
+   "swing_mV": 664.3880818908923,
+   "overshoot_mV": 47.93405403641571,
+   "undershoot_mV": -47.972733458662596,
+   "xtalk_mV": 3.170217035971576,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     1.87
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.5
+    ],
+    [
+     "DDR_ODT_b",
+     0.38
+    ],
+    [
+     "CM4_ID_SD",
+     0.26
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 559.929686895968,
+   "width_UI": 0.8816067653276956,
+   "mask_margin_mV": 403.5911563661554,
+   "pass_": true,
+   "swing_mV": 568.0910857469414,
+   "overshoot_mV": 33.49711982662929,
+   "undershoot_mV": -33.529546598293436,
+   "xtalk_mV": 2.576729823000951,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     1.48
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.44
+    ],
+    [
+     "DDR_ODT_b",
+     0.32
+    ],
+    [
+     "CM4_ID_SD",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS0_t_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 710.3458647921117,
+   "width_UI": 0.9154334038054969,
+   "mask_margin_mV": 563.1197728929976,
+   "pass_": true,
+   "swing_mV": 720.5265491502217,
+   "overshoot_mV": 56.49790302588964,
+   "undershoot_mV": -56.540548870481985,
+   "xtalk_mV": 3.8223202699763372,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     2.3
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.56
+    ],
+    [
+     "DDR_ODT_b",
+     0.45
+    ],
+    [
+     "CM4_ID_SD",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 655.2046373517317,
+   "width_UI": 0.9069767441860465,
+   "mask_margin_mV": 506.4865232096208,
+   "pass_": true,
+   "swing_mV": 664.391057759817,
+   "overshoot_mV": 46.81653814703679,
+   "undershoot_mV": -46.85524563124544,
+   "xtalk_mV": 3.170217035971576,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     1.87
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.5
+    ],
+    [
+     "DDR_ODT_b",
+     0.38
+    ],
+    [
+     "CM4_ID_SD",
+     0.26
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 560.016106009299,
+   "width_UI": 0.8837209302325582,
+   "mask_margin_mV": 402.8382924449628,
+   "pass_": true,
+   "swing_mV": 568.0937960974142,
+   "overshoot_mV": 33.113488442190864,
+   "undershoot_mV": -33.14593921966913,
+   "xtalk_mV": 2.576729823000951,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     1.48
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.44
+    ],
+    [
+     "DDR_ODT_b",
+     0.32
+    ],
+    [
+     "CM4_ID_SD",
+     0.2
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS0_t_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 710.3450348393235,
+   "width_UI": 0.9154334038054969,
+   "mask_margin_mV": 563.0256955524663,
+   "pass_": true,
+   "swing_mV": 720.5288313516271,
+   "overshoot_mV": 54.95074014918433,
+   "undershoot_mV": -54.99338361803419,
+   "xtalk_mV": 3.8223202699763372,
+   "delay_ps": [
+    105.7,
+    105.9
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS1_c_b",
+     2.3
+    ],
+    [
+     "DDR_DQS1_t_b",
+     0.56
+    ],
+    [
+     "DDR_ODT_b",
+     0.45
+    ],
+    [
+     "CM4_ID_SD",
+     0.31
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 640.0820842957651,
+   "width_UI": 0.6744186046511628,
+   "mask_margin_mV": 485.83709575804556,
+   "pass_": true,
+   "swing_mV": 662.5404069966056,
+   "overshoot_mV": 44.28112617293445,
+   "undershoot_mV": -44.33741468192909,
+   "xtalk_mV": 4.146533614355424,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     1.96
+    ],
+    [
+     "DDR_DQ15_b",
+     0.67
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.62
+    ],
+    [
+     "DDR_DQ10_b",
+     0.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 543.0464153049904,
+   "width_UI": 0.7230443974630021,
+   "mask_margin_mV": 381.46325275780026,
+   "pass_": true,
+   "swing_mV": 566.5485536318675,
+   "overshoot_mV": 41.42701293874074,
+   "undershoot_mV": -41.473857635961565,
+   "xtalk_mV": 3.3773355396428064,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     1.55
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.55
+    ],
+    [
+     "DDR_DQ15_b",
+     0.51
+    ],
+    [
+     "DDR_DQ10_b",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS write",
+   "label": "DDR_DQS1_t_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 701.2257201682255,
+   "width_UI": 0.6575052854122622,
+   "mask_margin_mV": 552.2754254405369,
+   "pass_": true,
+   "swing_mV": 718.4838788790273,
+   "overshoot_mV": 42.524843347871546,
+   "undershoot_mV": -42.586761282660476,
+   "xtalk_mV": 4.991701869286571,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     2.4
+    ],
+    [
+     "DDR_DQ15_b",
+     0.85
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.7
+    ],
+    [
+     "DDR_DQ10_b",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 639.9587407610852,
+   "width_UI": 0.6723044397463002,
+   "mask_margin_mV": 486.05324794155615,
+   "pass_": true,
+   "swing_mV": 662.5416747909163,
+   "overshoot_mV": 43.636782749882585,
+   "undershoot_mV": -43.693119863556284,
+   "xtalk_mV": 4.146533614355424,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     1.96
+    ],
+    [
+     "DDR_DQ15_b",
+     0.67
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.62
+    ],
+    [
+     "DDR_DQ10_b",
+     0.39
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 543.0850163400744,
+   "width_UI": 0.7230443974630021,
+   "mask_margin_mV": 382.4059044630129,
+   "pass_": true,
+   "swing_mV": 566.550591508247,
+   "overshoot_mV": 41.1346021811464,
+   "undershoot_mV": -41.18153338176289,
+   "xtalk_mV": 3.3773355396428064,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     1.55
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.55
+    ],
+    [
+     "DDR_DQ15_b",
+     0.51
+    ],
+    [
+     "DDR_DQ10_b",
+     0.33
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X DQS read",
+   "label": "DDR_DQS1_t_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 701.2060602900343,
+   "width_UI": 0.6575052854122622,
+   "mask_margin_mV": 552.2909057552091,
+   "pass_": true,
+   "swing_mV": 718.4834271688705,
+   "overshoot_mV": 42.74537553139335,
+   "undershoot_mV": -42.80729410141926,
+   "xtalk_mV": 4.991701869286571,
+   "delay_ps": [
+    168.7,
+    167.2
+   ],
+   "top_aggressors": [
+    [
+     "DDR_DQS0_t_b",
+     2.4
+    ],
+    [
+     "DDR_DQ15_b",
+     0.85
+    ],
+    [
+     "DDR_DQS0_c_b",
+     0.7
+    ],
+    [
+     "DDR_DQ10_b",
+     0.46
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 328.2752349928003,
+   "width_UI": 0.6356916578669483,
+   "mask_margin_mV": 127.51442280327934,
+   "pass_": true,
+   "swing_mV": 333.0766840269081,
+   "overshoot_mV": 27.017416932540893,
+   "undershoot_mV": -27.023902434373582,
+   "xtalk_mV": 2.1469689217899344,
+   "delay_ps": [
+    53.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_ODT_b",
+     1.16
+    ],
+    [
+     "DDR_CA5_b",
+     0.88
+    ],
+    [
+     "DDR_CS0_b",
+     0.11
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 280.8315682230639,
+   "width_UI": 0.614572333685322,
+   "mask_margin_mV": 74.94388222980744,
+   "pass_": true,
+   "swing_mV": 284.7652658165843,
+   "overshoot_mV": 14.82255111468389,
+   "undershoot_mV": -14.828090937199278,
+   "xtalk_mV": 1.7466235177448866,
+   "delay_ps": [
+    53.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_ODT_b",
+     0.88
+    ],
+    [
+     "DDR_CA5_b",
+     0.77
+    ],
+    [
+     "DDR_CS0_b",
+     0.1
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA0_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 355.6106625772965,
+   "width_UI": 0.6504751847940866,
+   "mask_margin_mV": 147.32732776537367,
+   "pass_": true,
+   "swing_mV": 361.2674411068104,
+   "overshoot_mV": 30.381505857005386,
+   "undershoot_mV": -30.388506412098003,
+   "xtalk_mV": 2.586854612654245,
+   "delay_ps": [
+    53.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_ODT_b",
+     1.46
+    ],
+    [
+     "DDR_CA5_b",
+     1.0
+    ],
+    [
+     "DDR_CS0_b",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 326.3422601777429,
+   "width_UI": 0.6916578669482577,
+   "mask_margin_mV": 109.42629980186774,
+   "pass_": true,
+   "swing_mV": 333.40759639951915,
+   "overshoot_mV": 22.431515180891758,
+   "undershoot_mV": -22.4331047483744,
+   "xtalk_mV": 3.4434832093089964,
+   "delay_ps": [
+    82.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     1.76
+    ],
+    [
+     "DDR_CA4_b",
+     1.33
+    ],
+    [
+     "DDR_DQ1_b",
+     0.26
+    ],
+    [
+     "DDR_CKE0_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 280.8376725135431,
+   "width_UI": 0.6642027455121436,
+   "mask_margin_mV": 77.88772005471944,
+   "pass_": true,
+   "swing_mV": 285.0072777576452,
+   "overshoot_mV": 19.59017303783489,
+   "undershoot_mV": -19.591526850036402,
+   "xtalk_mV": 2.014583052133095,
+   "delay_ps": [
+    82.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     1.0
+    ],
+    [
+     "DDR_CA4_b",
+     0.75
+    ],
+    [
+     "DDR_DQ1_b",
+     0.22
+    ],
+    [
+     "DDR_CKE0_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA1_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 351.5705596752474,
+   "width_UI": 0.6768743400211193,
+   "mask_margin_mV": 132.82177453193484,
+   "pass_": true,
+   "swing_mV": 361.69624346248526,
+   "overshoot_mV": 27.268235433480783,
+   "undershoot_mV": -27.26996605991272,
+   "xtalk_mV": 5.013509307934371,
+   "delay_ps": [
+    82.1
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     2.61
+    ],
+    [
+     "DDR_CA4_b",
+     1.97
+    ],
+    [
+     "DDR_DQ1_b",
+     0.31
+    ],
+    [
+     "DDR_CKE0_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 325.64700826003366,
+   "width_UI": 0.7866948257655755,
+   "mask_margin_mV": 110.3574758017024,
+   "pass_": true,
+   "swing_mV": 332.3706536717687,
+   "overshoot_mV": 15.83010733560075,
+   "undershoot_mV": -15.841275588223791,
+   "xtalk_mV": 2.9812413475936976,
+   "delay_ps": [
+    113.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     2.81
+    ],
+    [
+     "DDR_DQ12_b",
+     0.17
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 278.3523277814385,
+   "width_UI": 0.7402323125659979,
+   "mask_margin_mV": 72.00138324801495,
+   "pass_": true,
+   "swing_mV": 284.1687314140749,
+   "overshoot_mV": 15.891169996812948,
+   "undershoot_mV": -15.900776604293066,
+   "xtalk_mV": 2.5186180716526314,
+   "delay_ps": [
+    113.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     2.37
+    ],
+    [
+     "DDR_DQ12_b",
+     0.14
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA2_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 352.6765363259375,
+   "width_UI": 0.7159450897571278,
+   "mask_margin_mV": 142.13951321636569,
+   "pass_": true,
+   "swing_mV": 360.5021414885348,
+   "overshoot_mV": 20.747468971830884,
+   "undershoot_mV": -20.759906390619477,
+   "xtalk_mV": 3.48955581128203,
+   "delay_ps": [
+    113.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_b",
+     3.3
+    ],
+    [
+     "DDR_DQ12_b",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 317.47344184367347,
+   "width_UI": 0.7898627243928195,
+   "mask_margin_mV": 110.56834555943729,
+   "pass_": true,
+   "swing_mV": 332.43924532885126,
+   "overshoot_mV": 15.489326418748671,
+   "undershoot_mV": -15.500030453158898,
+   "xtalk_mV": 7.091166234295439,
+   "delay_ps": [
+    110.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_b",
+     2.73
+    ],
+    [
+     "DDR_CA3_a",
+     2.41
+    ],
+    [
+     "DDR_DQ1_b",
+     0.77
+    ],
+    [
+     "DDR_CA5_b",
+     0.42
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 271.20573006834906,
+   "width_UI": 0.7529039070749736,
+   "mask_margin_mV": 63.080971468522705,
+   "pass_": true,
+   "swing_mV": 284.2241532662478,
+   "overshoot_mV": 13.784527328695118,
+   "undershoot_mV": -13.793716590280392,
+   "xtalk_mV": 5.945451153355415,
+   "delay_ps": [
+    110.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_b",
+     2.3
+    ],
+    [
+     "DDR_CA3_a",
+     2.01
+    ],
+    [
+     "DDR_DQ1_b",
+     0.64
+    ],
+    [
+     "DDR_CA5_b",
+     0.35
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA3_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 343.08718060968556,
+   "width_UI": 0.8120380147835269,
+   "mask_margin_mV": 143.60928219705204,
+   "pass_": true,
+   "swing_mV": 360.58108496112277,
+   "overshoot_mV": 14.836281574433674,
+   "undershoot_mV": -14.84858767005759,
+   "xtalk_mV": 8.350038360266577,
+   "delay_ps": [
+    110.7
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA2_b",
+     3.2
+    ],
+    [
+     "DDR_CA3_a",
+     2.85
+    ],
+    [
+     "DDR_DQ1_b",
+     0.91
+    ],
+    [
+     "DDR_CA5_b",
+     0.5
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 328.1357368850239,
+   "width_UI": 0.7423442449841605,
+   "mask_margin_mV": 111.6481417795317,
+   "pass_": true,
+   "swing_mV": 332.810129523493,
+   "overshoot_mV": 19.5144980389223,
+   "undershoot_mV": -19.518384903551954,
+   "xtalk_mV": 2.2008958800755045,
+   "delay_ps": [
+    124.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     1.27
+    ],
+    [
+     "DDR_CA5_b",
+     0.29
+    ],
+    [
+     "DDR_DQ4_b",
+     0.27
+    ],
+    [
+     "DDR_CA3_b",
+     0.25
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 281.35386777696397,
+   "width_UI": 0.7529039070749736,
+   "mask_margin_mV": 77.22539499728892,
+   "pass_": true,
+   "swing_mV": 284.51304736119357,
+   "overshoot_mV": 21.07234151599591,
+   "undershoot_mV": -21.075618853425848,
+   "xtalk_mV": 1.3907254874169392,
+   "delay_ps": [
+    124.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     0.72
+    ],
+    [
+     "DDR_CA5_b",
+     0.25
+    ],
+    [
+     "DDR_CA3_b",
+     0.2
+    ],
+    [
+     "DDR_DQ4_b",
+     0.15
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA4_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 354.4283546545683,
+   "width_UI": 0.7486800422386484,
+   "mask_margin_mV": 146.61971226522402,
+   "pass_": true,
+   "swing_mV": 361.02640842918765,
+   "overshoot_mV": 24.37671872449937,
+   "undershoot_mV": -24.380924472580613,
+   "xtalk_mV": 3.0910831016386195,
+   "delay_ps": [
+    124.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     1.87
+    ],
+    [
+     "DDR_DQ4_b",
+     0.4
+    ],
+    [
+     "DDR_CA5_b",
+     0.34
+    ],
+    [
+     "DDR_CA3_b",
+     0.3
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 326.2023495541222,
+   "width_UI": 0.720168954593453,
+   "mask_margin_mV": 123.72974561222821,
+   "pass_": true,
+   "swing_mV": 332.319056217302,
+   "overshoot_mV": 24.716508338536613,
+   "undershoot_mV": -24.727739463028364,
+   "xtalk_mV": 2.658160486763222,
+   "delay_ps": [
+    95.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CK_c_b",
+     0.9
+    ],
+    [
+     "DDR_CA0_b",
+     0.87
+    ],
+    [
+     "DDR_CA3_b",
+     0.44
+    ],
+    [
+     "DDR_CA4_b",
+     0.29
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 278.8824009673357,
+   "width_UI": 0.689545934530095,
+   "mask_margin_mV": 80.73917687283155,
+   "pass_": true,
+   "swing_mV": 284.1454028072473,
+   "overshoot_mV": 19.45872777299901,
+   "undershoot_mV": -19.468340313752275,
+   "xtalk_mV": 2.22644139829686,
+   "delay_ps": [
+    95.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA0_b",
+     0.76
+    ],
+    [
+     "DDR_CK_c_b",
+     0.71
+    ],
+    [
+     "DDR_CA3_b",
+     0.37
+    ],
+    [
+     "DDR_CA4_b",
+     0.24
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CA",
+   "label": "DDR_CA5_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 353.2226635726088,
+   "width_UI": 0.7381203801478353,
+   "mask_margin_mV": 154.62713897931457,
+   "pass_": true,
+   "swing_mV": 360.4091713606044,
+   "overshoot_mV": 27.594038865777826,
+   "undershoot_mV": -27.60615959642071,
+   "xtalk_mV": 3.132518497547249,
+   "delay_ps": [
+    95.3
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CK_c_b",
+     1.11
+    ],
+    [
+     "DDR_CA0_b",
+     0.99
+    ],
+    [
+     "DDR_CA3_b",
+     0.51
+    ],
+    [
+     "DDR_CA4_b",
+     0.34
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 325.823798863473,
+   "width_UI": 0.7434002111932418,
+   "mask_margin_mV": 104.70040054199985,
+   "pass_": true,
+   "swing_mV": 333.13435946930014,
+   "overshoot_mV": 18.060720962735864,
+   "undershoot_mV": -18.064575232760617,
+   "xtalk_mV": 3.478375319358126,
+   "delay_ps": [
+    89.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     1.76
+    ],
+    [
+     "DDR_CKE0_b",
+     1.3
+    ],
+    [
+     "DDR_CA3_b",
+     0.29
+    ],
+    [
+     "DDR_CA0_b",
+     0.13
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 280.23484610630453,
+   "width_UI": 0.706441393875396,
+   "mask_margin_mV": 70.06091060241698,
+   "pass_": true,
+   "swing_mV": 284.7860008436095,
+   "overshoot_mV": 16.144462255008374,
+   "undershoot_mV": -16.147769632390506,
+   "xtalk_mV": 2.0858977221965382,
+   "delay_ps": [
+    89.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     0.99
+    ],
+    [
+     "DDR_CKE0_b",
+     0.73
+    ],
+    [
+     "DDR_CA3_b",
+     0.24
+    ],
+    [
+     "DDR_CA0_b",
+     0.12
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CS0_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 351.0174956909733,
+   "width_UI": 0.5575501583949314,
+   "mask_margin_mV": 140.03463162837292,
+   "pass_": true,
+   "swing_mV": 361.3822577352039,
+   "overshoot_mV": 16.678690735354497,
+   "undershoot_mV": -16.682975207690966,
+   "xtalk_mV": 5.008381568091228,
+   "delay_ps": [
+    89.0
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA1_b",
+     2.6
+    ],
+    [
+     "DDR_CKE0_b",
+     1.92
+    ],
+    [
+     "DDR_CA3_b",
+     0.33
+    ],
+    [
+     "DDR_CA0_b",
+     0.15
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_b",
+   "corner": "typ",
+   "rate": 1056.0,
+   "height_mV": 327.6876434281832,
+   "width_UI": 0.7127771911298838,
+   "mask_margin_mV": 111.55615440907007,
+   "pass_": true,
+   "swing_mV": 333.2827155677003,
+   "overshoot_mV": 23.766978406651873,
+   "undershoot_mV": -23.768795858910565,
+   "xtalk_mV": 2.710487470642379,
+   "delay_ps": [
+    89.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     1.33
+    ],
+    [
+     "DDR_CA2_a",
+     1.21
+    ],
+    [
+     "DDR_CA4_b",
+     0.11
+    ],
+    [
+     "DDR_CA1_b",
+     0.06
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_b",
+   "corner": "weak_heavy",
+   "rate": 1056.0,
+   "height_mV": 281.3497591377856,
+   "width_UI": 0.6747624076029567,
+   "mask_margin_mV": 79.38544010260418,
+   "pass_": true,
+   "swing_mV": 284.9052741177667,
+   "overshoot_mV": 21.63728675857113,
+   "undershoot_mV": -21.638839759266947,
+   "xtalk_mV": 1.5306763127170848,
+   "delay_ps": [
+    89.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     0.75
+    ],
+    [
+     "DDR_CA2_a",
+     0.68
+    ],
+    [
+     "DDR_CA4_b",
+     0.06
+    ],
+    [
+     "DDR_CA1_b",
+     0.03
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CS/CKE",
+   "label": "DDR_CKE0_b",
+   "corner": "strong_light",
+   "rate": 1056.0,
+   "height_mV": 353.2872236583044,
+   "width_UI": 0.6979936642027456,
+   "mask_margin_mV": 136.25648621332383,
+   "pass_": true,
+   "swing_mV": 361.55387727137065,
+   "overshoot_mV": 24.467936084336007,
+   "undershoot_mV": -24.469911658877574,
+   "xtalk_mV": 4.006823187375109,
+   "delay_ps": [
+    89.5
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CS0_b",
+     1.97
+    ],
+    [
+     "DDR_CA2_a",
+     1.79
+    ],
+    [
+     "DDR_CA4_b",
+     0.17
+    ],
+    [
+     "DDR_CA1_b",
+     0.09
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_b",
+   "corner": "typ",
+   "rate": 2112,
+   "height_mV": 655.4495083498095,
+   "width_UI": 0.879492600422833,
+   "mask_margin_mV": 451.5043771351833,
+   "pass_": true,
+   "swing_mV": 665.1319603392858,
+   "overshoot_mV": 29.73981515528412,
+   "undershoot_mV": -29.770873251040886,
+   "xtalk_mV": 3.002207954147234,
+   "delay_ps": [
+    104.3,
+    105.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_a",
+     2.06
+    ],
+    [
+     "DDR_CA5_b",
+     0.75
+    ],
+    [
+     "DDR_CA3_b",
+     0.19
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_b",
+   "corner": "weak_heavy",
+   "rate": 2112,
+   "height_mV": 560.9944195603443,
+   "width_UI": 0.8668076109936576,
+   "mask_margin_mV": 349.1059460961328,
+   "pass_": true,
+   "swing_mV": 568.6671019649935,
+   "overshoot_mV": 28.30800206747619,
+   "undershoot_mV": -28.33432527207025,
+   "xtalk_mV": 2.4640043796660884,
+   "delay_ps": [
+    104.3,
+    105.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_a",
+     1.72
+    ],
+    [
+     "DDR_CA5_b",
+     0.58
+    ],
+    [
+     "DDR_CA3_b",
+     0.16
+    ]
+   ]
+  },
+  {
+   "iface": "LPDDR4X CK",
+   "label": "DDR_CK_t_b",
+   "corner": "strong_light",
+   "rate": 2112,
+   "height_mV": 711.7282715558601,
+   "width_UI": 0.9386892177589852,
+   "mask_margin_mV": 519.7281579139268,
+   "pass_": true,
+   "swing_mV": 721.4322740261598,
+   "overshoot_mV": 32.31704593289597,
+   "undershoot_mV": -32.35300233479255,
+   "xtalk_mV": 3.5935674372191095,
+   "delay_ps": [
+    104.3,
+    105.4
+   ],
+   "top_aggressors": [
+    [
+     "DDR_CA3_a",
+     2.44
+    ],
+    [
+     "DDR_CA5_b",
+     0.94
+    ],
+    [
+     "DDR_CA3_b",
+     0.21
+    ]
+   ]
+  }
+ ]
+}
