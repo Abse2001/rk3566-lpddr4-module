@@ -166,7 +166,7 @@ export const THGBMUG6C1LBAIL = (props: ChipProps<typeof pinLabels>) => {
   ]
 }}
       manufacturerPartNumber="THGBMUG6C1LBAIL"
-      footprint="bga153_grid14x14_p0.5mm_pad0.24mm_missing(47,48,49,50,51,52,53,60,67,74,76,77,78,79,81,88,90,91,92,93,95,102,104,105,106,107,109,116,118,119,120,121,123,130,137,144,145,146,147,148,149,150,151)_blorigin_pinnumbering(columnmajor)"
+      footprint="bga153_grid14x14_p0.5mm_pad0.25mm_missing(47,48,49,50,51,52,53,60,67,74,76,77,78,79,81,88,90,91,92,93,95,102,104,105,106,107,109,116,118,119,120,121,123,130,137,144,145,146,147,148,149,150,151)_blorigin_pinnumbering(columnmajor)"
       cadModel={{
         objUrl: "https://modelcdn.tscircuit.com/easyeda_models/assets/C7509349.obj?uuid=b39a583fdb1a4ddbbbb11a15a72ee1fd",
         stepUrl: "https://modelcdn.tscircuit.com/easyeda_models/assets/C7509349.step?uuid=b39a583fdb1a4ddbbbb11a15a72ee1fd",

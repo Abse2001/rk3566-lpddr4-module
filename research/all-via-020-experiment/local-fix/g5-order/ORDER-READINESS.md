@@ -1,14 +1,15 @@
 # Order readiness: fixed 0.20 mm board (g5)
 
 Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routing was changed for this review.
-Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.44** (latest; see the last section for what changed since v0.1.40).
+Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.46** (latest; see the last sections for what changed since v0.1.40).
+v0.1.46 enlarges the U1, U4 and U6 BGA pads to 0.25 mm (last section).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
 ## Order files (this folder)
 
 | File | What |
 |---|---|
-| `gerbers-g5.zip` | 15 Gerber/drill files built from the g5 circuit plus the silkscreen in `silkscreen/` (`make_local_board.py local-fix/g5`, `npm run fabricate`) |
+| `gerbers-g5.zip` | 15 Gerber/drill files of v0.1.46 (0.25 mm BGA pads on U1, U4, U6), from the published v0.1.46 circuit with circuit-json-to-gerber 0.0.119 (see the last section) |
 | `bom.csv` | JLC BOM, 48 lines / 236 parts, includes the HDMI protection parts (D1-D8, U8, Q2) |
 | `cpl.csv` | Placement with positions and rotations verified against JLC footprints by `source/fix-pnp.ts`: 236/236 parts |
 | `cm4-pinmap.csv` | CM4 pin map; identical to the saved board except pin 151 (CEC now through the Q2 isolation transistor, intended) |
@@ -114,3 +115,42 @@ all 6 copper layers, both masks and both pastes; drill files identical).
   JLC footprint's pads onto ours (by pin number for polarised parts), `models/apply.ts`, results in
   `models/model-placements.txt`. EasyEDA has no data for C2903663 (0201 capacitor, 79 places) or C1555 (C71); they use
   the model of C7432760 and C1549, JLC capacitors with the same body.
+
+## BGA pads 0.25 mm on U1, U4 and U6 (published as v0.1.46)
+
+JLC's engineering question on the order (SMT026121360740_Y5) flagged the small BGA pads. Their "Suggestion 1" was to
+enlarge them to 0.25 mm; v0.1.46 makes that change in the design instead of leaving it to an order note.
+
+| Part | Pads | Before | After | Paste (70 % of pad) |
+|---|---|---|---|---|
+| U1 RK3566 | 565 | 0.22 mm | 0.25 mm | 0.154 -> 0.175 mm |
+| U6 eMMC KLM8G1GETF-B041 | 153 | 0.24 mm | 0.25 mm | 0.168 -> 0.175 mm |
+| U4 SYR837 (WLCSP-20) | 20 | 0.208 mm | 0.25 mm | 0.146 -> 0.175 mm |
+
+Only those 738 pads and their 738 paste openings change: the published v0.1.45 circuit and v0.1.46 differ in exactly
+1,476 `radius` fields. Source: `imports/RK3566.tsx`, `imports/THGBMUG6C1LBAIL.tsx` (footprint `pad0.25mm`) and
+`wlcsp20Footprint` in `source/parts.tsx`.
+
+Clearance from these pads to copper of another net (top layer, unconnected balls included):
+
+| | Before | After |
+|---|---|---|
+| Pad to trace | 0.100 mm | 0.085 mm (41 places under 0.09 mm: 40 under U1, 1 under U4) |
+| Pad to via copper | 0.150 mm | 0.130 mm |
+| Pad to pad | 0.180 mm | 0.150 mm |
+| Via drill to pad | 0.200 mm | 0.180 mm |
+
+No overlaps (no shorts). Pad-to-trace and drill-to-pad are now below this board's own 0.09 mm / 0.20 mm targets; these
+are the values JLC proposed in Suggestion 1. Pictures: `bga-pads-025/before-after-U1.png`, `-U6.png`, `-U4.png` (red
+ring = gap under 0.09 mm).
+
+Gerbers: `gerbers-g5.zip` is now v0.1.46. Check of the export: the v0.1.45 circuit re-exported with the same generator
+reproduces the previous `gerbers-g5.zip` on all 15 files (drawings compared with aperture numbers resolved to sizes);
+v0.1.46 differs from it only by the 738 pads on F_Cu, F_Mask and F_Paste. Silkscreen, inner layers, bottom side and
+drills are unchanged. BOM and CPL are unchanged.
+
+Generator warning: circuit-json-to-gerber 0.0.124/0.0.125 writes the paste openings of L1-L6 (`rotated_rect`,
+0.7 x 1.4 mm and 0.84 x 1.54 mm) as 0.001 mm dots, i.e. no paste on those inductors. 0.0.119, used for
+`gerbers-g5.zip`, writes them correctly. Fab files downloaded from tscircuit.com should be checked for this, or use
+`gerbers-g5.zip`.
+

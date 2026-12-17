@@ -44,7 +44,7 @@ export function wlcsp20Footprint() {
   const pads: any[] = []
   for (let n = 1; n <= 20; n++) {
     const x = -0.8 + 0.4 * Math.floor((n - 1) / 4), y = -0.6 + 0.4 * ((n - 1) % 4)
-    pads.push(<smtpad key={n} portHints={[`pin${n}`]} pcbX={`${x}mm`} pcbY={`${y}mm`} radius="0.104mm" shape="circle" />)
+    pads.push(<smtpad key={n} portHints={[`pin${n}`]} pcbX={`${x}mm`} pcbY={`${y}mm`} radius="0.125mm" shape="circle" />)
   }
   return <footprint>{pads}<courtyardoutline outline={[{ x: -1.25, y: -1.05 }, { x: 1.25, y: -1.05 }, { x: 1.25, y: 1.05 }, { x: -1.25, y: 1.05 }, { x: -1.25, y: -1.05 }]} /></footprint>
 }
