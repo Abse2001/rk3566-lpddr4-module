@@ -1,15 +1,15 @@
 # Order readiness: fixed 0.20 mm board (g5)
 
 Board: `local-fix/copper-g5.json` (locked as `fullsim/locks/g5.json`). No routing was changed for this review.
-Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.46** (latest; see the last sections for what changed since v0.1.40).
-v0.1.46 enlarges the U1, U4 and U6 BGA pads to 0.25 mm (last section).
+Published: https://tscircuit.com/abse/rk3566-lpddr4-module **v0.1.47** (latest; see the last sections for what changed since v0.1.40).
+v0.1.46 enlarged the U1, U4 and U6 BGA pads to 0.25 mm; v0.1.47 clears every gap those larger pads made tight (last section).
 Verdict: **ready for a small prototype order** (e.g. 5 bare / 2 assembled), with the open points listed at the end.
 
 ## Order files (this folder)
 
 | File | What |
 |---|---|
-| `gerbers-g5.zip` | 15 Gerber/drill files of v0.1.46 (0.25 mm BGA pads on U1, U4, U6), from the published v0.1.46 circuit with circuit-json-to-gerber 0.0.119 (see the last section) |
+| `gerbers-g5.zip` | 15 Gerber/drill files of v0.1.47, from the published v0.1.47 circuit with circuit-json-to-gerber 0.0.119 (see the last two sections) |
 | `bom.csv` | JLC BOM, 48 lines / 236 parts, includes the HDMI protection parts (D1-D8, U8, Q2) |
 | `cpl.csv` | Placement with positions and rotations verified against JLC footprints by `source/fix-pnp.ts`: 236/236 parts |
 | `cm4-pinmap.csv` | CM4 pin map; identical to the saved board except pin 151 (CEC now through the Q2 isolation transistor, intended) |
@@ -154,3 +154,49 @@ Generator warning: circuit-json-to-gerber 0.0.124/0.0.125 writes the paste openi
 `gerbers-g5.zip`, writes them correctly. Fab files downloaded from tscircuit.com should be checked for this, or use
 `gerbers-g5.zip`.
 
+
+## BGA clearance after JLC's trace-compensation question (published as v0.1.47)
+
+JLC wrote that trace compensation (about 0.015 mm per trace edge) would bring the 0.085 mm pad-to-trace gaps of
+v0.1.46 down to about 0.07 mm, and that they would shift traces and shrink BGA pads where the room was too small.
+v0.1.47 makes those changes in the design instead, so they are known and simulated:
+
+1. **Traces nudged** (`bga-clearance-v0147/nudge2.py`): 97 top-layer traces near U1, U2, U4 and U6 moved by at most
+   0.045 mm; 2 vias (`moved-vias.json`) moved 0.005 mm with the traces attached to them on every layer. Widths,
+   layers, end connections, pads and pours are unchanged. A move is accepted only if no gap it touches gets smaller
+   than min(rule, its own value before): copper 0.1 mm, drill hole to other copper 0.2 mm, hole to hole 0.2 mm.
+2. **Pads shrunk only where nudging could not clear them** (`padfix.py`, sizes in `pad-sizes.json`): 135 of the 738
+   enlarged pads, never below the original size. 15 of them are next to a trace boxed in by a via drill at the
+   0.2 mm limit; 120 are within 0.2 mm of another net's via drill (the second row of the v0.1.46 table above).
+
+| Part | Pads shrunk | New sizes | Original | Other pads |
+|---|---|---|---|---|
+| U1 RK3566 | 123 of 565 | 0.220-0.249 mm | 0.22 mm | 0.25 mm |
+| U6 eMMC | 6 of 153 | 0.240-0.249 mm | 0.24 mm | 0.25 mm |
+| U4 SYR837 | 6 of 20 | 0.208-0.248 mm | 0.208 mm | 0.25 mm |
+
+Paste stays 70 % of each pad. Checks (scripts in `bga-clearance-v0147/`):
+
+| Check | v0.1.45 | v0.1.46 | v0.1.47 |
+|---|---|---|---|
+| Copper of different nets under 0.1 mm, all layers (`drclist.py`) | 4 (0.0999) | 119 | **0** |
+| Drill hole under 0.2 mm to other-net copper | 0 | 136 | **0** |
+| Drill hole to drill hole under 0.2 mm | 0 | 0 | **0** |
+| Nets whose pads are all joined by copper (`netconn.py`) | 238 / 238 | 238 / 238 | **238 / 238** |
+
+The netlist (all `source_*` elements), placement, J1/J2 CM4 connector pads, every non-BGA pad, pours, outline and
+holes are identical to v0.1.46. With every pad-to-trace gap at 0.1 mm or more, JLC's compensation leaves at least
+0.085 mm. Pictures: `bga-clearance-v0147/before-after-*.png` (left v0.1.46, right v0.1.47, red ring = under 0.1 mm).
+
+Signal integrity: the moved copper is `local-fix/copper-g5-v0147.json` (lock `fullsim/locks/g5v0147.json`, result
+`fullsim/results/g5v0147.json`). All 441 cases keep the same pass/fail as g5 run with the same code; the largest change
+is 1.3 mV (DQS1_t_b, ~295 mV margin). With the pad-capacitance worst case added on top (+0.02 pF at each end, about
+4x the plate estimate for 0.25 mm pads; `si-pad-capacitance-worst-case.json`), the largest change is -4.4 mV
+(HDMI 2.0, +52.7 mV left). The only fail is HDMI 1.4 with source termination off, as before.
+
+Gerbers: `gerbers-g5.zip` is v0.1.47 (circuit-json-to-gerber 0.0.119). Against v0.1.46 only F_Cu, F_Mask, F_Paste,
+the inner layers and B_Cu (traces of the 2 moved vias) and the via drill file change; silkscreen, outline, bottom
+mask and paste and the NPTH drill are identical. BOM and CPL are unchanged.
+
+Source note: the published dist circuit is the build of record. The `imports/` footprints still give one pad size per
+part (0.25 mm) and do not carry the 135 per-pad sizes or the nudged traces.
