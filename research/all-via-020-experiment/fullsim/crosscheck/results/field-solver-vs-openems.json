@@ -1,0 +1,14 @@
+{
+ "ms": {
+  "field2d_z0": 76.71,
+  "openems_z0": 68.81,
+  "field2d_ps_mm": 5.685,
+  "openems_ps_mm": 6.118
+ },
+ "sl": {
+  "field2d_z0": 61.36,
+  "openems_z0": 59.29,
+  "field2d_ps_mm": 6.836,
+  "openems_ps_mm": 7.231
+ }
+}

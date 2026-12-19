@@ -1,0 +1,200 @@
+[
+ {
+  "iface": "LPDDR4X DQ write",
+  "label": "DDR_DQ8_a",
+  "corner": "weak_heavy",
+  "fd": 17.7,
+  "ngspice": 9.0,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X DQ read",
+  "label": "DDR_DQ8_a",
+  "corner": "weak_heavy",
+  "fd": 18.2,
+  "ngspice": 9.3,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X DQS write",
+  "label": "DDR_DQS1_t_b",
+  "corner": "weak_heavy",
+  "fd": 294.5,
+  "ngspice": 288.7,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X DQS read",
+  "label": "DDR_DQS1_t_b",
+  "corner": "weak_heavy",
+  "fd": 294.9,
+  "ngspice": 288.7,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X CA",
+  "label": "DDR_CA2_b",
+  "corner": "weak_heavy",
+  "fd": 70.7,
+  "ngspice": 64.3,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X CS/CKE",
+  "label": "DDR_CS0_a",
+  "corner": "weak_heavy",
+  "fd": 67.3,
+  "ngspice": 64.1,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "LPDDR4X CK",
+  "label": "DDR_CK_t_b",
+  "corner": "weak_heavy",
+  "fd": 257.9,
+  "ngspice": 249.8,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "HDMI 1.4 3.4 Gb/s (TP1)",
+  "label": "HDMI_TX_D1",
+  "corner": "weak_heavy",
+  "fd": -29.5,
+  "ngspice": -19.8,
+  "pass_fd": false,
+  "pass_spice": false
+ },
+ {
+  "iface": "HDMI 1.4 3.4 Gb/s (TP1), TX source termination on",
+  "label": "HDMI_TX_D2",
+  "corner": "strong_light",
+  "fd": 46.3,
+  "ngspice": 11.3,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "HDMI 2.0 5.94 Gb/s (TP2_EQ mask at TP1)",
+  "label": "HDMI_TX_D1",
+  "corner": "weak_heavy",
+  "fd": 57.1,
+  "ngspice": 83.8,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "MIPI DSI 1.5 Gb/s (module part)",
+  "label": "MIPI_DSI_TX1_D1",
+  "corner": "weak_heavy",
+  "fd": 94.3,
+  "ngspice": 95.0,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "MIPI CSI 1.5 Gb/s (module part)",
+  "label": "MIPI_CSI_RX_D2",
+  "corner": "weak_heavy",
+  "fd": 89.3,
+  "ngspice": 90.8,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "PCIe 2.0 TX 5 GT/s (module part)",
+  "label": "PCIE20_TX",
+  "corner": "weak_heavy",
+  "fd": 126.0,
+  "ngspice": 126.0,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "PCIe 2.0 RX 5 GT/s (module part)",
+  "label": "PCIE20_RX",
+  "corner": "strong_light",
+  "fd": 70.5,
+  "ngspice": 69.0,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "PCIe REFCLK 100 MHz HCSL",
+  "label": "PCIE20_REFCLK",
+  "corner": "weak_heavy",
+  "fd": 943.2,
+  "ngspice": 942.3,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "USB 2.0 HS 480 Mb/s",
+  "label": "USB_OTG0",
+  "corner": "weak_heavy",
+  "fd": 114.3,
+  "ngspice": 113.8,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "eMMC HS400 write",
+  "label": "EMMC_D7",
+  "corner": "strong_light",
+  "fd": 437.9,
+  "ngspice": 425.0,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "eMMC HS400 read",
+  "label": "EMMC_D7",
+  "corner": "weak_heavy",
+  "fd": 395.7,
+  "ngspice": 393.7,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "eMMC HS400 CLK",
+  "label": "EMMC_CLK",
+  "corner": "weak_heavy",
+  "fd": 406.7,
+  "ngspice": 405.1,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "eMMC HS400 DS",
+  "label": "EMMC_DS",
+  "corner": "weak_heavy",
+  "fd": 393.9,
+  "ngspice": 392.3,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "eMMC CMD",
+  "label": "EMMC_CMD rd",
+  "corner": "strong_light",
+  "fd": 161.2,
+  "ngspice": 183.4,
+  "pass_fd": true,
+  "pass_spice": true
+ },
+ {
+  "iface": "SD SDR104 (module part + card load)",
+  "label": "CM4_SD_CLK",
+  "corner": "weak_heavy",
+  "fd": 75.3,
+  "ngspice": 79.5,
+  "pass_fd": true,
+  "pass_spice": true
+ }
+]

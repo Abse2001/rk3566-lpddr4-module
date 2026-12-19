@@ -12,14 +12,17 @@ def sha(p): return hashlib.sha256(open(p, 'rb').read()).hexdigest()
 
 def write(name, copper, pads):
     files = {'copper': os.path.abspath(copper), 'pads': os.path.abspath(pads), 'carrier_hdmi': CARRIER}
+    # paths are stored relative to this folder so the lock works in any clone
     lock = {'name': name, 'locked_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-            'files': {k: {'path': v, 'sha256': sha(v)} for k, v in files.items()}}
+            'files': {k: {'path': os.path.relpath(v, D), 'sha256': sha(v)} for k, v in files.items()}}
     os.makedirs(os.path.join(D, 'locks'), exist_ok=True)
     json.dump(lock, open(os.path.join(D, 'locks', name + '.json'), 'w'), indent=1)
     return lock
 
 def check(name):
     lock = json.load(open(os.path.join(D, 'locks', name + '.json')))
+    for f in lock['files'].values():  # resolve to absolute paths for the caller
+        f['path'] = os.path.normpath(os.path.join(D, f['path']))
     bad = [k for k, f in lock['files'].items() if not os.path.exists(f['path']) or sha(f['path']) != f['sha256']]
     if bad: raise SystemExit(f'LOCK BROKEN for {name}: {bad} changed since {lock["locked_utc"]}')
     return lock
