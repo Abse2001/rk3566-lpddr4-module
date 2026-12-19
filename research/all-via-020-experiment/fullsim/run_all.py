@@ -1,6 +1,8 @@
 """Run the whole-board SI screen on a locked board.  python3 run_all.py <lock name> [workers]
 Writes results/<name>.json and prints one PASS/FAIL line per interface."""
 import json, os, sys, time, math, concurrent.futures, traceback
+# one maths-library thread per worker; otherwise workers x BLAS threads swamp the CPU (minutes -> 30+ min)
+for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(_v, '1')
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import lock, engine, field2d
 
